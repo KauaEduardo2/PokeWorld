@@ -4,67 +4,88 @@
 
 ## Ideia central
 
-Três coisas diferentes, que não podem ser a mesma tabela:
-
-- **Deck:** a lista, uma receita editável.
-- **Montagem:** um deck físico, com as cartas e os custos daquele dia, copiados e congelados.
-- **Venda:** a transação que entrega uma ou mais montagens.
-
-Assim, editar a receita nunca altera uma venda antiga, a mesma receita pode ser vendida várias vezes com custos diferentes, e dá para saber quanto há parado em decks prontos.
+- **Deck** é a lista, editável.
+- **Venda** guarda uma cópia congelada das cartas e dos custos. Editar deck, carta ou custo depois não altera a venda.
+- **Catálogo** é de todos; **custos, decks, vendas e despesas** são de cada negócio.
 
 ```mermaid
 erDiagram
+  businesses ||--o{ members : tem
+  users ||--o{ members : participa
+  businesses ||--o{ card_costs : define
+  businesses ||--o{ decks : possui
+  businesses ||--o{ sales : realiza
+  businesses ||--o{ expenses : paga
   card_sets ||--o{ cards : contem
+  cards ||--o{ card_costs : custa
+  cards |o--o{ deck_cards : usada_em
   decks ||--o{ deck_cards : lista
-  cards ||--o{ deck_cards : usada_em
-  decks ||--o{ deck_builds : origina
-  deck_builds ||--|{ deck_build_cards : congela
-  cards |o--o{ deck_build_cards : referencia
+  deck_imports |o--o{ decks : origina
   sales ||--|{ sale_items : contem
-  deck_builds ||--o{ sale_items : entregue_em
+  decks |o--o{ sale_items : inspira
+  sale_items ||--|{ sale_item_cards : congela
 ```
 
-## Tabelas
+## Identidade (Better Auth)
 
-**card_sets:** `id`, `provider`, `external_id`, `name`, `abbreviation`, `release_date`, `symbol_url`. Único: (`provider`, `external_id`).
+`users` (com papel na plataforma), `sessions` (com negócio atual), `accounts`, `businesses` (as organizações do plugin), `members` (papel no negócio), `invitations`.
 
-**cards:** `id`, `provider` (tcgdex ou manual), `external_id`, `set_id`, `number`, `name`, `name_en`, `category`, `subtype`, `rarity`, `types`, `regulation_mark`, `image_url`, `synced_at`. Único: (`provider`, `external_id`). O nome em inglês ajuda na busca e na exportação de listas.
+## Catálogo, comum a todos
 
-**decks:** `id`, `name`, `format`, `notes`, `cover_card_id`, `archived_at`, datas.
+**format_rotations:** `format`, `marks`, `effective_from`, `source_url`. Vale a linha mais recente já em vigor. Primeira linha: Padrão, H, I e J.
 
-**deck_cards:** `deck_id`, `card_id`, `variant` (normal, reverse, holo), `quantity`, `unit_cost_cents`, `position`. Único: (`deck_id`, `card_id`, `variant`).
+**card_sets:** `external_id`, `name_pt`, `name_en`, `abbreviation`, `release_date`, `symbol_url`.
 
-**deck_builds:** `id`, `deck_id`, `deck_name`, `status` (disponível, vendida, desmontada, perdida), `built_on`, `materials_cost_cents`, `cards_cost_cents`.
+**set_aliases:** `alias`, `set_id`. Ex.: `PR-SV` para SVP.
 
-**deck_build_cards:** `build_id`, `card_id` (opcional), `card_name`, `set_name`, `set_abbreviation`, `card_number`, `category`, `image_url`, `variant`, `quantity`, `unit_cost_cents`.
+**cards:** `external_id` (único), `set_id`, `number`, `number_key` (sem zeros à esquerda), `name_pt`, `name_en`, `category`, `types`, `rarity`, `regulation_mark`, `is_basic_energy`, `dex_id`, `image_pt`, `image_en`, `active`, `synced_at`. Único: (`set_id`, `number_key`).
 
-**sales:** `id`, `sold_on`, `status` (pendente, paga, concluída, cancelada, devolvida), `payment_method`, `channel`, `fees_cents`, `shipping_cost_cents`, `notes`, datas.
+## Dados do negócio
 
-**sale_items:** `id`, `sale_id`, `build_id`, `price_cents`, `released_at`. Preenchido no cancelamento ou na devolução, `released_at` libera a montagem para nova venda.
+Todas têm `business_id` obrigatório.
 
-**expenses:** `id`, `spent_on`, `category`, `description`, `amount_cents`, datas.
+**card_costs:** `card_id`, `variant` (normal, reverse, holo), `unit_cost_cents`, `updated_at`. Único por negócio, carta e variante.
 
-**audit_log:** `id`, `entity`, `entity_id`, `action`, `before`, `after`, `user_id`, `created_at`. Guarda correções em vendas e despesas.
+**decks:** `name`, `cover_card_id`, `tone`, `source_import_id`, `notes`, `archived_at`.
 
-Mais as tabelas de usuário e sessão do Better Auth.
+**deck_cards:** `deck_id`, `card_id` (vazio enquanto pendente), `category`, `variant`, `quantity`, `position`, `original_line`, `match_status` (confirmada, escolhida, pendente).
 
-## Regras garantidas no banco
+**deck_imports:** `raw_text`, `created_by`, `created_at`. Nunca é editado.
 
-- Quantidade maior que zero; valores monetários não negativos.
-- Uma montagem só pode estar em uma venda ativa: índice único parcial em `sale_items(build_id)` onde `released_at` é nulo.
-- Montagem vendida não pode ser apagada. Deck com montagem é arquivado, não excluído.
-- Registrar venda cria montagem, cópia das cartas, venda e item em uma única transação. Uma chave de idempotência evita duplicar por clique repetido.
+**sales:** `customer_name` (opcional), `status` (proposta, confirmada, em montagem, entregue, cancelada, devolvida), `quoted_on`, `confirmed_on`, `due_on`, `delivered_on`, `paid_on`, `payment_method`, `channel`, `fees_cents`, `shipping_cost_cents`, `notes`.
 
-O índice parcial e as restrições `CHECK` podem exigir SQL escrito à mão na migração.
+**sale_items:** `sale_id`, `deck_id`, `deck_name`, `price_cents`, `materials_cost_cents`, `cards_cost_cents`, `frozen_at`.
 
-## Valores calculados
+**sale_item_cards:** `sale_item_id`, `card_id`, `card_name`, `set_abbreviation`, `card_number`, `category`, `variant`, `quantity`, `unit_cost_cents`, `image_url`.
 
-Custo de linha, lucro e margem são calculados, não digitados. Só `cards_cost_cents` fica gravado, porque deriva de linhas congeladas. Se ele divergir da soma das linhas, é defeito.
+**expenses:** `spent_on`, `category`, `description`, `amount_cents`.
+
+**audit_log:** `entity`, `entity_id`, `action`, `before`, `after`, `user_id`, `created_at`.
+
+## Pagamento separado do andamento
+
+Uma encomenda pode ser paga antes da entrega ou depois. Por isso o pagamento é uma data (`paid_on`), não mais um status. Pagamento parcial, se necessário, vira uma tabela de recebimentos.
+
+## Quando o custo congela
+
+- **Proposta:** acompanha a lista e os custos atuais.
+- **Confirmada:** cartas e custos são copiados. Exige lista sem pendências e todos os custos preenchidos.
+- **Até a entrega:** o custo copiado pode ser corrigido para o valor realmente pago, com registro em `audit_log`.
+- **Depois da entrega:** só por correção explícita, também registrada.
+
+## Garantias no banco
+
+- Chaves compostas com `business_id`: um deck de um negócio não pode aparecer na venda de outro.
+- Quantidade maior que zero; valores não negativos.
+- Venda confirmada não é apagada; é cancelada. Deck usado em venda é arquivado.
+- Confirmação em uma única transação, protegida contra clique repetido.
+
+`CHECK` pode exigir SQL escrito à mão na migração.
 
 ## Índices iniciais
 
-`sales(sold_on, id)`, `expenses(spent_on)`, `deck_builds(status)`, `cards(name)` e chaves estrangeiras. Outros só com base em consulta medida.
+`sales(business_id, paid_on)`, `sales(business_id, status)`, `expenses(business_id, spent_on)`, `cards(set_id, number_key)` e nomes de carta para busca. Outros só com medição.
 
-## Preparado para o Estoque
+## Evolução prevista
 
-Entrará `stock_movements` (carta, variante, quantidade, custo, motivo, `build_id`). Montar consome e desmontar devolve. O saldo será a soma das movimentações. Não criar antes da etapa correspondente.
+**Estoque:** `stock_movements` por negócio, carta e variante, ligado ao item vendido. Não altera as tabelas acima.

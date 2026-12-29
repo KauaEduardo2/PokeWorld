@@ -4,9 +4,63 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
-## 008. Direção visual "mesa de trabalho"
+## 014. Painel ligado aos dados por último
 
 2026-12-28 · **Proposta**
+
+- **Contexto:** o usuário listou o painel antes de vendas, decks e cartas.
+- **Decisão:** desenhar o painel na etapa 2 e ligá-lo aos dados na 5.
+- **Alternativa:** seguir a ordem listada. Exigiria dados provisórios e retrabalho.
+- **Consequência:** o painel só mostra números reais no fim do MVP.
+
+## 013. Importador só aceita correspondência completa
+
+2026-12-28 · **Proposta**, regra de não escolher em silêncio aceita
+
+- **Contexto:** sigla e número errados podem apontar para outra carta existente.
+- **Decisão:** aceitar sozinho apenas quando sigla, número e nome batem. O resto pede escolha.
+- **Alternativa:** aproximar por nome. Descartada porque erra sem avisar.
+- **Consequência:** mais confirmações manuais; equivalências conhecidas reduzem isso.
+
+## 012. Catálogo local, filtrado por marca de regulação
+
+2026-12-28 · **Proposta**, filtro por marca e idioma aceito
+
+- **Contexto:** a rotação atual (H, I e J) tem 3.381 cartas, volume pequeno.
+- **Decisão:** copiar só essas cartas e as energias básicas para o banco. Marcas ficam em tabela com data de início. Português vem do código `pt` da TCGdex.
+- **Alternativa:** consultar a API a cada busca. Mais lenta e dependente de terceiros.
+- **Consequência:** exige sincronização; cartas fora da rotação ficam inativas, não apagadas.
+
+## 011. O Pokémon do deck dá o clima
+
+2026-12-28 · **Proposta**
+
+- **Contexto:** o usuário quer minimalismo sofisticado com presença sutil do universo Pokémon.
+- **Decisão:** interface neutra, com silhueta e tom do deck em uma cena por tela.
+- **Alternativa:** ilustrações espalhadas pela interface. Descartada por competir com os dados.
+- **Consequência:** silhuetas dependem de artes de terceiros; revisar antes de abrir ao público.
+
+## 010. Venda congela as cartas ao ser confirmada
+
+2026-12-28 · **Proposta**, preservação do custo aceita
+
+- **Contexto:** a venda é sob encomenda; não há decks prontos como caso principal.
+- **Decisão:** copiar cartas e custos para a venda na confirmação. Pagamento é separado do andamento.
+- **Alternativa:** manter a montagem como entidade própria (006). Descartada por complexidade sem uso no MVP.
+- **Consequência:** o indicador de decks prontos parados sai do MVP e pode voltar com o estoque.
+
+## 009. Vários negócios com dados separados por coluna
+
+2026-12-28 · Vários negócios: aceita, a pedido do usuário. Forma técnica: **proposta**
+
+- **Contexto:** outras pessoas poderão usar a plataforma no futuro.
+- **Decisão:** `business_id` obrigatório, chaves compostas, acesso só com contexto e testes de isolamento. RLS antes do segundo negócio real.
+- **Alternativa:** um banco por negócio. Mais isolado, porém caro de operar e migrar.
+- **Consequência:** toda tabela e consulta de negócio carrega o contexto.
+
+## 008. Direção visual "mesa de trabalho"
+
+2026-12-28 · Substituída pela 011: o usuário não aprovou
 
 - **Contexto:** o usuário quer identidade própria, profissional, com o tema presente sem infantilizar.
 - **Decisão:** azul e amarelo do verso da carta, régua de 60 como assinatura, conta do período no painel.
@@ -15,7 +69,7 @@ Formato: contexto, decisão, alternativas e consequências.
 
 ## 007. Uma conta, um negócio
 
-2026-12-28 · **Proposta**
+2026-12-28 · Substituída pela 009
 
 - **Contexto:** o sistema atende o negócio do usuário.
 - **Decisão:** sem separação de dados por empresa e sem cadastro público.
@@ -24,7 +78,7 @@ Formato: contexto, decisão, alternativas e consequências.
 
 ## 006. Separar deck, montagem e venda
 
-2026-12-28 · **Proposta**
+2026-12-28 · Substituída pela 010
 
 - **Contexto:** vendas antigas precisam mostrar as cartas e os custos exatos.
 - **Decisão:** a montagem congela uma cópia das cartas; a venda aponta para ela.
@@ -33,7 +87,7 @@ Formato: contexto, decisão, alternativas e consequências.
 
 ## 005. Custo digitado em reais
 
-2026-12-28 · **Proposta**
+2026-12-28 · Aceita
 
 - **Contexto:** as fontes encontradas trazem preços em EUR e USD.
 - **Decisão:** o custo é o que o usuário pagou. Preço externo, se houver, é só referência.
@@ -42,7 +96,7 @@ Formato: contexto, decisão, alternativas e consequências.
 
 ## 004. TCGdex como fonte de cartas
 
-2026-12-28 · **Proposta**
+2026-12-28 · Aceita
 
 - **Contexto:** a Pokémon TCG API sugerida foi descontinuada e encerra em 1º de março de 2027.
 - **Decisão:** TCGdex, isolada por uma interface própria.
@@ -51,7 +105,7 @@ Formato: contexto, decisão, alternativas e consequências.
 
 ## 003. Aplicação única em Next.js com PostgreSQL
 
-2026-12-28 · **Proposta**
+2026-12-28 · Aceita
 
 - **Contexto:** um usuário, vários módulos e necessidade de manutenção simples.
 - **Decisão:** monólito modular em TypeScript, com Prisma e Better Auth.

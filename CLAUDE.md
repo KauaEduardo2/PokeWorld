@@ -4,21 +4,11 @@ Responda em português do Brasil.
 
 ## Estado do projeto
 
-Plataforma web para gerir um negócio de montagem e venda de decks de Pokémon TCG. **Em planejamento: ainda não há código.** Stack, API, banco e visual estão propostos e só valem após o aceite do usuário. Confira o status em `docs/DECISIONS.md` antes de implementar.
+Plataforma web para gerir um negócio de montagem e venda de decks de Pokémon TCG. **Em planejamento: ainda não há código.** Next.js, TCGdex e custos em reais foram aceitos; o restante só vale após o aceite. Confira o status em `docs/DECISIONS.md` antes de implementar.
 
 O plano e o progresso atuais são carregados em toda sessão:
 
 @docs/DEVELOPMENT_PLAN.md
-
-## Alerta: repositório Git externo
-
-A pasta ainda não tem repositório próprio. Comandos `git` executados aqui sobem até a pasta do usuário e atingem o repositório de **outro projeto**, com remoto corporativo.
-
-- Antes de qualquer comando Git que escreva, rode `git rev-parse --show-toplevel`. Se o resultado não for a pasta do PokeWorld, **pare**.
-- Branch, histórico e status exibidos por esse repositório não dizem nada sobre o PokeWorld.
-- Não altere o repositório externo. Criar o repositório próprio depende de aprovação (ver plano).
-
-Remova esta seção quando o PokeWorld tiver repositório próprio.
 
 ## Papel
 
@@ -77,6 +67,15 @@ Ajuste a profundidade ao tamanho da tarefa: uma correção trivial não exige pl
 - Colete o mínimo de dados pessoais e não os registre em log.
 - Audite as dependências ao adicioná-las e antes de cada entrega.
 
+## Regras do domínio
+
+- Todo dado de negócio tem `business_id`, obtido da sessão no servidor. Consulta sem contexto de negócio é defeito.
+- Dinheiro é inteiro em centavos. Custo ausente é "incompleto", nunca zero.
+- Venda confirmada não muda por alteração em deck, carta ou custo.
+- Cartas: só `pt` e `en`, só marcas em vigor em `format_rotations`, mais energias básicas. Nunca fixar letras no código.
+- O importador nunca escolhe carta duvidosa sozinho nem descarta linha.
+- Chamadas à TCGdex só em `integrations/tcgdex`.
+
 ## Dados, concorrência e desempenho
 
 - Garanta integridade no banco (chaves, unicidade, restrições), não só na aplicação.
@@ -94,7 +93,7 @@ Ajuste a profundidade ao tamanho da tarefa: uma correção trivial não exige pl
 
 ## Git
 
-Válido a partir da criação do repositório próprio:
+Repositório próprio e local em `C:\dev\PokeWorld`, sem remoto. Não criar remoto nem publicar sem autorização.
 
 - Uma branch por assunto, partindo da principal: `feature/`, `fix/`, `refactor/`, `docs/`, `chore/`.
 - Commits pequenos e coerentes, no formato Conventional Commits (`feat: ...`, `fix: ...`).

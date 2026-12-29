@@ -1,45 +1,39 @@
 # Arquitetura
 
-**Status: proposta, aguardando aprovação.** Nada foi implementado. Pesquisa feita em 2026-12-28.
+**Status:** stack e TCGdex aceitas em 2026-12-28. Isolamento por negócio, catálogo local e importador são *propostas*. Nada foi implementado.
 
 ## Resumo
 
-Um único aplicativo Next.js, dividido internamente em módulos de negócio, com PostgreSQL. Um só código, uma só linguagem e uma só publicação.
+Um único aplicativo Next.js, dividido em módulos de negócio, com PostgreSQL. Roda em `localhost` e pode ser publicado depois sem mudar a estrutura.
 
 ```mermaid
 flowchart LR
   U[Navegador] --> A[Next.js: telas e ações]
-  A --> M[Módulos de negócio]
+  A --> C[Contexto: usuário e negócio]
+  C --> M[Módulos]
   M --> DB[(PostgreSQL)]
-  M --> P[Porta do catálogo de cartas]
-  P --> T[TCGdex]
+  S[Sincronização do catálogo] --> T[TCGdex]
+  S --> DB
   U -. imagens .-> T
 ```
 
 ## Stack
 
-| Papel | Escolha | Versão | Motivo |
-|---|---|---|---|
-| Aplicação | Next.js + React | 16.5 / 19.3 | telas e servidor juntos; há projetos Next e React nesta máquina |
-| Linguagem | TypeScript, modo estrito | **6.0** | o lint oficial do Next exige menos que 6.1 |
-| Interface | Tailwind + shadcn/ui (Radix) | 4.3 | acessibilidade pronta; o visual é nosso, em tokens próprios |
-| Banco | PostgreSQL | 18 | já instalado e em execução; bom para relatórios e integridade |
-| ORM | Prisma | **7.10** | esquema legível e migrações; o Better Auth ainda não aceita a 8 |
-| Autenticação | Better Auth | 1.7 | sessões no próprio banco, sem serviço pago |
-| Validação | Zod | 4.6 | mesmo esquema no formulário e no servidor |
-| Gráficos | Recharts | 3.11 | suficiente para barras e linhas |
-| Testes | Vitest, Playwright | 5.1 / 1.66 | regra e integração; fluxos no navegador |
+| Papel | Escolha | Versão |
+|---|---|---|
+| Aplicação | Next.js + React | 16.5 / 19.3 |
+| Linguagem | TypeScript, modo estrito | **6.0**: o lint do Next exige menos que 6.1 |
+| Interface | Tailwind + shadcn/ui (Radix) | 4.3 |
+| Banco | PostgreSQL | 18, já instalado |
+| ORM | Prisma | **7.10**: o Better Auth ainda não aceita a 8 |
+| Autenticação | Better Auth, plugins `organization` e `admin` | 1.7 |
+| Validação | Zod | 4.6 |
+| Gráficos | Recharts | 3.11 |
+| Testes | Vitest, Playwright | 5.1 / 1.66 |
 
-A compatibilidade foi conferida pelas dependências declaradas no npm, ainda não por instalação. Confirmar na etapa 1.
+Compatibilidade conferida pelas dependências declaradas, ainda não por instalação.
 
-**Estado:** dados vêm do servidor; filtros ficam na URL; formulários usam estado local. TanStack Query só entra na pesquisa de cartas. Não há necessidade atual de Redux ou Zustand.
-
-### Alternativas avaliadas
-
-- **ASP.NET Core + React:** sólida, mas exige dois projetos, contrato entre eles e duas publicações, para um só usuário. O SDK do .NET não foi encontrado no terminal. É a melhor opção se você preferir C#.
-- **Vite + API Node separada:** mesma divisão, sem o ganho do .NET.
-- **Drizzle no lugar do Prisma:** mais próximo do SQL; ainda em versão 0.x.
-- **SQLite:** mais simples localmente, porém limita a publicação e os relatórios.
+Dados vêm do servidor, filtros ficam na URL e formulários usam estado local. TanStack Query só se a busca de cartas ou o construtor precisarem.
 
 ## Organização
 
@@ -47,80 +41,115 @@ A compatibilidade foi conferida pelas dependências declaradas no npm, ainda nã
 src/
   app/                 rotas e telas; sem regra de negócio
   modules/
-    cards/  decks/  sales/  expenses/  dashboard/
-      domain/          regras e cálculos puros, sem banco nem React
-      server/          casos de uso, consultas, autorização
+    identity/          sessão, negócio atual, permissões
+    catalog/           cartas, expansões, rotação, sincronização
+    decks/             listas, custos, importador
+    sales/  expenses/  dashboard/
+      domain/          regras puras, sem banco nem React
+      server/          casos de uso e consultas
       ui/              componentes do módulo
-      index.ts         única porta de entrada para os outros módulos
+      index.ts         única entrada para os outros módulos
   shared/              dinheiro, datas, erros, componentes base
-  integrations/tcgdex/ único lugar que conhece a API externa
-prisma/                esquema e migrações
-tests/                 integração e navegador
+  integrations/tcgdex/ único lugar que conhece a API
+prisma/  tests/
 ```
 
-Regras:
+- Dependência em um só sentido: Painel → Vendas → Decks → Catálogo. O lint impede atalhos.
+- Toda alteração passa por: sessão → negócio e permissão → validação → caso de uso → transação.
+- Dinheiro é inteiro em centavos. O servidor recalcula tudo.
 
-- Um módulo só importa outro pelo `index.ts`; o lint vai impedir atalhos.
-- Dependência em um só sentido: Painel → Vendas → Decks → Cartas. Estoque entrará ao lado de Decks sem alterar Vendas.
-- Alterações passam por: verificar sessão → validar com Zod → caso de uso → transação.
-- Dinheiro é inteiro em centavos. Nunca ponto flutuante.
-- O servidor recalcula custos e lucro; valores calculados no navegador são só exibição.
+## Vários negócios
+
+Um banco, tabelas compartilhadas, `business_id` obrigatório em todo dado de negócio. O catálogo de cartas é comum a todos.
+
+| Nível | Papéis | Pode |
+|---|---|---|
+| Plataforma | administrador, usuário | administrador gerencia usuários, negócios e rotação |
+| Negócio | dono, gerente, leitura | conforme o papel, só dentro do próprio negócio |
+
+- Administrar a plataforma **não** dá acesso automático às finanças de um negócio; para isso é preciso ser membro.
+- O negócio atual vem da sessão e da associação no servidor, nunca de um campo enviado pelo navegador.
+- Consultas só existem por funções que exigem o contexto do negócio.
+- Chaves estrangeiras compostas impedem, no próprio banco, ligar dados de negócios diferentes.
+- Testes criam dois negócios e provam que um não lê nem altera o outro.
+- **Segunda barreira:** regras de acesso por linha no PostgreSQL (RLS), obrigatórias antes do segundo negócio real. Não mudam as tabelas, e adiá-las mantém o MVP simples.
+
+Cadastro público desligado (`disableSignUp`) e criação de negócios bloqueada (`allowUserToCreateOrganization: false`).
 
 ## Catálogo de cartas
 
-### Por que não a Pokémon TCG API
+### Rotação, verificada em 2026-12-28
 
-A documentação oficial informa que ela está **descontinuada**: não aceita novos cadastros, e as chaves existentes funcionam só até 1º de março de 2027. Indica a migração para o Scrydex. Nos testes, 5 de 7 chamadas sem chave retornaram erro 500.
+- **Marcas válidas no formato Padrão: H, I e J**, desde 10 de abril de 2026 nos eventos presenciais. A G saiu. Confirmado no [anúncio oficial](https://www.pokemon.com/us/news/2026-pokemon-tcg-standard-format-rotation-announcement) e nos dados da TCGdex.
+- A marca K ainda não tem cartas na TCGdex. Não encontramos anúncio oficial da próxima rotação.
+- As marcas ficam em uma tabela com data de início. Uma rotação futura pode ser cadastrada antes e entra em vigor sozinha.
 
-| | TCGdex (recomendada) | Scrydex |
+**Exceções que uma regra só por letra quebraria:**
+
+- **Energias básicas não têm marca** e são válidas. Entram por regra própria, das expansões SVE e MEE.
+- **Impressões antigas** podem ser jogadas se a mesma carta tiver versão atual. Ex.: Boss's Orders PAL 172. Como a decisão é trabalhar só com as marcas atuais, o importador oferece a impressão válida equivalente.
+
+### Números medidos
+
+| Item | Resultado |
+|---|---|
+| Cartas H, I e J em inglês | 3.381 |
+| Também em português | 3.340; 41 existem só em inglês |
+| Sem imagem em português | 165, todas promocionais (SVP e MEP) |
+| Energias básicas | sem imagem na API; usam arte própria |
+| Siglas de expansão repetidas nesse recorte | nenhuma |
+
+### Idioma
+
+O código `pt-br` da TCGdex traz só 11 expansões, do jogo digital Pocket. **As cartas físicas em português estão no código `pt`.** Usaremos `pt`, com `en` como apoio e para importação. Nenhum outro idioma é consultado.
+
+### Sincronização
+
+- O catálogo permitido é pequeno, então fica copiado no nosso banco. A busca é local, rápida e funciona com a TCGdex fora do ar.
+- A carga usa consultas filtradas por marca, com poucas chamadas simultâneas. Roda por comando e ao mudar a rotação.
+- Carta que sai da rotação é marcada como inativa, nunca apagada: decks e vendas antigas dependem dela.
+- Resposta da API é validada. Falha no meio mantém o catálogo anterior.
+
+## Importador de listas
+
+1. **Ler:** cada linha vira categoria, quantidade, nome, sigla e número. O texto original é guardado intacto.
+2. **Localizar:** por sigla e número, sem depender de zeros à esquerda.
+3. **Conferir:** o nome da lista precisa bater com o da carta em inglês ou português.
+4. **Classificar:** só o que bate por completo é aceito sozinho.
+
+| Situação | Exemplo | Resultado |
 |---|---|---|
-| Custo | grátis, sem chave | a partir de US$ 29/mês, 5.000 créditos |
-| Cartas em português | sim | não encontrado |
-| Preços | EUR (Cardmarket) e USD (TCGplayer) | sim, com histórico |
-| Código | aberto, licença MIT, pode ser hospedado por nós | fechado |
+| Tudo confere | `4 Dreepy TWM 128` | aceita |
+| Nome diverge | `Dragapult ex TWM 131` (é Tatsugiri) | pede escolha |
+| Impressão fora da rotação | `Boss's Orders PAL 172` | oferece as impressões válidas |
+| Carta fora da rotação | `Nest Ball SVI 181` | avisa que não há versão válida |
+| Número ou sigla inexistente | `TWM 999` | pede busca manual |
+| Linha não reconhecida | texto solto | mostrada, nunca ignorada |
 
-### O que foi medido na TCGdex
+Energias precisam de equivalências próprias (`Basic {R} Energy`, `Basic Fire Energy` e `Fire Energy`), e promocionais podem vir com outra sigla (`PR-SV` no lugar de `SVP`).
 
-- 14.196 cartas em português; 1.164 sem imagem nesse idioma.
-- As expansões regulares de 2023 a novembro de 2026 têm todas as imagens em português. **Faltam imagens de energias básicas e de parte das promocionais.**
-- Resposta entre 0,5 e 1,6 s, com cabeçalho que impede cache HTTP. Cache nosso é obrigatório.
-- Imagens WebP em 245×337 (cerca de 19 KB) e 600×825 (cerca de 73 KB), com cache longo.
-- Informa a legalidade por formato. Nos dados, o Standard atual corresponde às marcas H, I e J.
-- Não há limite numérico publicado nem garantia de disponibilidade. Pedem uso moderado e cache.
+Um deck pode ser salvo com pendências, mas uma venda não pode ser confirmada com elas. Totais por categoria e o total de 60 são conferidos contra a lista.
 
-### Integração
-
-- A interface `CardCatalog` (buscar, obter carta, listar expansões) isola o fornecedor. Trocar de API altera só `integrations/`.
-- Chamadas saem do servidor, com tempo limite, uma nova tentativa e validação da resposta.
-- Cache: pesquisas por 24 h e expansões por 7 dias. Se a API falhar, usa o último resultado disponível.
-- Toda carta usada em um deck é gravada no nosso banco. Decks e vendas não dependem da API.
-- Cadastro manual cobre carta ausente. Carta sem imagem recebe arte própria do sistema.
-- Imagens são exibidas pelo endereço da TCGdex, sem cópia. Se o endereço sair do ar, os dados permanecem e a imagem não.
-
-### Preços
-
-Não encontramos API pública oficial com preços brasileiros; o que existe é raspagem da Liga Pokémon por terceiros, que não recomendamos sem autorização. **O custo é digitado por você, em reais.** Preços em EUR e USD podem aparecer depois como referência, com fonte e data, sem entrar no cálculo.
+Um protótipo descartável com 16 linhas inventadas mostrou esses comportamentos em dados reais. **As listas reais do usuário definirão os testes definitivos.**
 
 ## Segurança
 
-- Uma conta, sem cadastro público. Verificação de sessão em cada ação e consulta, não só na rota.
-- Limite de tentativas no login; cookies seguros e `HttpOnly`.
-- Segredos em `.env`, fora do Git, validados ao iniciar.
-- Política de conteúdo libera imagens só do próprio site e da TCGdex.
+- Sessão e negócio verificados em cada ação e consulta, não só na rota.
+- Limite de tentativas no login, cookies `HttpOnly`, segredos em `.env` fora do Git.
+- Servidor escuta só em `localhost` enquanto o uso for local.
+- Texto importado é dado não confiável: tamanho limitado e sempre exibido como texto.
 
 ## Testes
 
-- **Unidade:** cálculos de custo, lucro, margem e regras de deck.
-- **Integração:** casos de uso com PostgreSQL real em banco separado.
-- **Contrato:** respostas gravadas da TCGdex; a suíte não depende da internet.
-- **Navegador:** entrar, montar deck, vender, conferir o painel, com checagem de acessibilidade.
+- **Unidade:** dinheiro, custo, lucro, leitura de listas.
+- **Integração:** PostgreSQL real em banco separado, com isolamento entre negócios.
+- **Contrato:** respostas gravadas da TCGdex; a suíte não usa a internet.
+- **Navegador:** importar lista, resolver pendência, vender, conferir painel, com acessibilidade.
 
-## Publicação
+## Uso local e publicação
 
-Adiada. A arquitetura roda em qualquer hospedagem com Node e PostgreSQL. **Backup automático e teste de restauração são obrigatórios antes de lançar dados reais**, mesmo em uso local.
+Backup automático com restauração testada é obrigatório antes de lançar dados reais, inclusive localmente. Para publicar depois: hospedagem com Node e PostgreSQL, HTTPS, RLS e revisão de propriedade intelectual.
 
 ## Fontes
 
-- [Aviso de descontinuação da Pokémon TCG API](https://docs.pokemontcg.io/)
-- [TCGdex: perguntas frequentes](https://tcgdex.dev/faq), [imagens](https://tcgdex.dev/assets), [preços](https://tcgdex.dev/markets-prices), [código](https://github.com/tcgdex/cards-database)
-- [Scrydex: preços](https://scrydex.com/pricing)
+[Rotação 2026](https://www.pokemon.com/us/news/2026-pokemon-tcg-standard-format-rotation-announcement) · [Manual de torneios](https://www.pokemon.com/static-assets/content-assets/cms2/pdf/play-pokemon/rules/play-pokemon-tcg-tournament-handbook-en.pdf) · [TCGdex](https://tcgdex.dev/faq) · [Better Auth: organizações](https://www.better-auth.com/docs/plugins/organization) · [Better Auth: administração](https://www.better-auth.com/docs/plugins/admin) · [Aviso da API antiga](https://docs.pokemontcg.io/)
