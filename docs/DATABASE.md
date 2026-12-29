@@ -1,6 +1,6 @@
 # Banco de dados
 
-**Status:** MySQL aceito em 2026-12-28; modelagem é *proposta*. MariaDB 10.4 do XAMPP com Prisma.
+**Status:** MySQL aceito em 2026-12-28; identidade e `audit_log` implementados, o restante da modelagem é *proposta*. MariaDB 10.4 do XAMPP com Prisma.
 
 ## Ideia central
 
@@ -28,7 +28,9 @@ erDiagram
 
 ## Identidade (Better Auth)
 
-`users` (com papel na plataforma), `sessions` (com negócio atual), `accounts`, `businesses` (as organizações do plugin), `members` (papel no negócio), `invitations`.
+`users` (com papel na plataforma), `sessions` (com negócio atual), `accounts`, `businesses` (as organizações do plugin), `members` (papel no negócio), `invitations`, `verifications` e `rate_limits`. Papéis gravados: `owner` (dono), `admin` (gerente) e `member` (leitura).
+
+O esquema real está em `prisma/schema.prisma`. No MariaDB, JSON é texto longo com validação; no Prisma, declarar como `String @db.LongText` e escrever `JSON` na migração, ou a comparação acusa diferença falsa.
 
 ## Catálogo, comum a todos
 
@@ -74,6 +76,12 @@ No MariaDB do XAMPP, já instalado neste computador e visível no phpMyAdmin:
 - um usuário para o sistema, que só lê e grava dados, e outro para migrações.
 
 Tabelas InnoDB em `utf8mb4_unicode_ci`: a busca encontra "Pokémon" ao digitar "pokemon".
+
+Criados por `npm run db:setup`. O `pokeworld_shadow` é um banco auxiliar vazio, usado pelo Prisma para conferir migrações.
+
+**Nova migração:** gerar o SQL com `prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.prisma --script`, revisar, salvar em uma pasta nova e aplicar com `db:deploy`. Gerar **antes** de criar a pasta. Não usar `migrate dev`, que pode propor apagar o banco.
+
+**Volta das duas primeiras migrações:** só criam tabelas; desfazer é removê-las, o que apaga os dados.
 
 ## Quando o custo congela
 

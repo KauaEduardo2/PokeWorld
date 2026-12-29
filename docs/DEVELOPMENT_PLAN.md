@@ -2,26 +2,31 @@
 
 ## Onde paramos
 
-2026-12-28: MySQL e estilo minimalista aceitos; terceira prévia com a nova header pronta. **Aguardando aceite da header e autorização para iniciar.** Não há código.
+2026-12-28: etapas 1 e 2 na branch `feature/fundacao`, ainda sem commit do código.
 
-**Próximo passo após o aceite:** etapa 1.
+Painel, Vendas, Decks e Cartas estão completos e navegáveis com dados fictícios. **Nada é salvo:** `src/modules/example/store.tsx` guarda as mudanças na memória da página, e recarregar desfaz tudo. As regras em `catalog`, `decks` e `sales` (pasta `domain`) já são as definitivas, com testes; as próximas etapas trocam só a origem dos dados.
+
+O deck Gholdengo de exemplo está fora da rotação de propósito, para mostrar o aviso. Gardevoir ex saiu do formato e deu lugar à Mega Gardevoir ex.
+
+**Próximo passo:** colher a opinião do usuário sobre as telas e começar a etapa 3. Ao ligar cada parte ao banco, remover o trecho correspondente de `src/modules/example`.
 
 ## Etapas do MVP
 
 - [x] **0. Planejamento**
-- [ ] **1. Fundação**
+- [x] **1. Fundação**
   - Next.js, lint, testes, banco, migrações
   - Login do administrador, primeiro negócio, isolamento entre negócios
   - *Pronto quando:* build, lint, tipos e testes passam, e um teste prova que um negócio não acessa o outro
-- [ ] **2. Design system**
-  - Tokens, componentes base, navegação, cena, estados, estrutura do painel com dados de exemplo
+- [x] **2. Design system e telas com dados de exemplo**
+  - Tokens, componentes base, navegação, cena, estados
+  - Vendas, Decks, Cartas e Painel completos, sem gravar
   - *Pronto quando:* conferido em celular e computador, por teclado e com contraste medido
 - [ ] **3. Cartas e importador**
   - Rotação configurável, sincronização, busca, custos por carta
   - Importar lista, resolver pendências, criar e editar deck
   - *Pronto quando:* as listas reais do usuário importam sem nenhuma escolha errada silenciosa
 - [ ] **4. Vendas**
-  - Proposta, confirmação, andamento, pagamento, custo congelado, backup com restauração testada
+  - Proposta, confirmação, andamento, pagamento, custo congelado, correção de custo até a entrega, backup com restauração testada
   - *Pronto quando:* mudar deck ou custo não altera venda antiga, e o lucro confere com cálculo manual
 - [ ] **5. Painel com dados reais**
   - Despesas, indicadores, períodos, evolução, encomendas
@@ -38,6 +43,6 @@ Regras de construção configuráveis, estoque, administração de usuários e n
 ## Bloqueios e riscos
 
 - **Listas reais:** o usuário vai adicioná-las; necessárias para concluir a etapa 3.
-- **MariaDB do XAMPP:** criar os bancos exige o acesso de administrador local. Se houver senha, o usuário a digita uma vez. Ver cuidados em `docs/ARCHITECTURE.md`.
+- **MariaDB do XAMPP:** o usuário `root` está sem senha e o servidor aceita conexões da rede. Afeta também o `medcheck`; mudar só com autorização. Ver `docs/ARCHITECTURE.md`.
 - **TCGdex:** sem garantia; mitigada pelo catálogo local.
 - **Versões:** Prisma 8 e TypeScript 7 ainda não servem para esta stack.

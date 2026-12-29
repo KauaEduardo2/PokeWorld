@@ -1,6 +1,6 @@
 # Direção visual
 
-**Status:** direção moderna e minimalista aceita em 2026-12-28. A header e os detalhes da terceira prévia são *proposta*. Prévia: `docs/design/previas/previa-3.html` (só no disco, fora do Git, por conter imagens de terceiros).
+**Status:** direção moderna e minimalista aceita em 2026-12-28. A header e os detalhes da terceira prévia foram aceitos em seguida. Prévia: `docs/design/previas/previa-3.html` (só no disco, fora do Git, por conter imagens de terceiros).
 
 ## Conceito: o Pokémon do deck dá o clima
 
@@ -61,6 +61,15 @@ O tom muda por deck, dentro de um conjunto curto de tons prontos. Nos quatro ton
 - **Erro:** o que falhou e como seguir, sem perder o que foi digitado.
 - **Carregando:** a mesma estrutura da tela final.
 - **Carta sem imagem:** arte própria com nome e número.
+
+## Padrões de tela
+
+- **Listas:** busca e filtros no topo, guardados no endereço; quantidade encontrada anunciada; "Limpar filtros" só quando há filtro; "Mostrar mais" em vez de páginas.
+- **Formulários:** `FormField` liga rótulo, ajuda e erro. Erros aparecem ao salvar, e o foco vai ao primeiro.
+- **Dinheiro digitado:** formato `12,50`. Texto ambíguo, como `10.50`, é recusado com explicação.
+- **Custo na lista:** salva ao sair do campo ou com Enter; Esc desfaz.
+- **Janelas:** `Dialog` nativo, para ampliar uma carta ou confirmar algo que não dá para desfazer.
+- **Situação da venda:** etiqueta sempre com texto; a cor só reforça.
 
 ## Imagens
 

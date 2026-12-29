@@ -1,0 +1,35 @@
+import { randomUUID } from "node:crypto";
+import { db } from "@/shared/db";
+
+/** Esvazia o banco de testes. Recusa qualquer banco que não seja de testes. */
+export async function resetTestDatabase() {
+  const [row] = await db.$queryRaw<{ name: string }[]>`SELECT DATABASE() AS name`;
+  if (!row?.name.endsWith("_test")) throw new Error(`Recusado: "${row?.name}" não é banco de testes.`);
+
+  await db.$transaction([
+    db.rateLimit.deleteMany(),
+    db.auditLog.deleteMany(),
+    db.invitation.deleteMany(),
+    db.member.deleteMany(),
+    db.session.deleteMany(),
+    db.account.deleteMany(),
+    db.verification.deleteMany(),
+    db.user.deleteMany(),
+    db.organization.deleteMany(),
+  ]);
+}
+
+/** Cria um segundo negócio, com dono próprio, para os testes de isolamento. */
+export async function createBusinessWithOwner(name: string) {
+  const suffix = randomUUID();
+  const user = await db.user.create({ data: { id: `user-${suffix}`, name, email: `${suffix}@teste.local` } });
+  const business = await db.organization.create({
+    data: {
+      id: `business-${suffix}`,
+      name,
+      slug: suffix,
+      members: { create: { id: `member-${suffix}`, userId: user.id, role: "owner" } },
+    },
+  });
+  return { user, business };
+}

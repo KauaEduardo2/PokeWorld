@@ -1,0 +1,39 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page } from "@playwright/test";
+import { testAdmin } from "./fixtures";
+
+export async function signIn(page: Page, password = testAdmin.password) {
+  await page.goto("/entrar");
+  await page.getByLabel("E-mail").fill(testAdmin.email);
+  await page.getByLabel("Senha").fill(password);
+  await page.getByRole("button", { name: "Entrar" }).click();
+}
+
+export const violations = async (page: Page) =>
+  (await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`);
+
+export const overflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+/** Confere imagens, largura e acessibilidade da tela atual em computador e celular, e guarda as fotos. */
+export async function checkScreen(page: Page, name: string) {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    // Percorre a página para carregar as imagens que só aparecem ao rolar.
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 400) {
+        window.scrollTo(0, y);
+        await new Promise((done) => setTimeout(done, 40));
+      }
+      window.scrollTo(0, 0);
+    });
+    const broken = () =>
+      page.evaluate(() => [...document.images].filter((i) => i.offsetParent && !(i.complete && i.naturalWidth)).map((i) => i.src));
+    await expect.poll(broken, { timeout: 20_000 }).toEqual([]);
+    expect(await overflow(page), `${name} em ${width}`).toBe(0);
+    await page.waitForTimeout(900); // fim da animação de entrada, para medir contraste
+    expect(await violations(page), `${name} em ${width}`).toEqual([]);
+    await page.screenshot({ path: `test-results/${name}-${width}.png`, fullPage: true });
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+}

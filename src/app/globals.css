@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --color-paper: #fcfcfd;
+  --color-ink: #16181d;
+  --color-ink-soft: #5b616e;
+  --color-line: #e6e8ec;
+  --color-danger: #a3262c;
+  --color-gain: #1f6b45;
+}
+
+/* Tom da cena, trocado conforme o Pokémon do deck. "inline" faz cada trecho da página usar o tom mais próximo. */
+@theme inline {
+  --color-sky: var(--tone-sky);
+  --color-hill: var(--tone-hill);
+  --color-ground: var(--tone-ground);
+  --color-tone: var(--tone-ink);
+}
+
+:root {
+  --tone-sky: #ddedeb;
+  --tone-hill: #bedad6;
+  --tone-ground: #9cc6c1;
+  --tone-ink: #17595a;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--tone-ink);
+    outline-offset: 2px;
+  }
+}
+
+@utility btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 22px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease-out,
+    background-color 0.15s ease-out;
+  &:hover {
+    background: #2b2f38;
+  }
+  &:active {
+    transform: scale(0.96);
+  }
+  &:disabled {
+    background: var(--color-ink-soft);
+    cursor: progress;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@utility btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 20px;
+  border-radius: 999px;
+  border: 1.5px solid #8b919d;
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease-out,
+    border-color 0.15s ease-out;
+  &:hover {
+    border-color: var(--color-ink);
+  }
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+@utility text-link {
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #aeb4bf;
+  cursor: pointer;
+  transition: text-decoration-color 0.15s ease-out;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+@utility field {
+  min-height: 44px;
+  border-radius: 14px;
+  border: 1px solid #8b919d;
+  background: #fff;
+  padding-inline: 14px;
+  &[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+}
+
+@utility panel-warning {
+  border-radius: 20px;
+  background: #fff3dc;
+  color: #5c3d00;
+  padding: 16px 20px;
+}

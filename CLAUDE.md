@@ -4,7 +4,20 @@ Responda em português do Brasil.
 
 ## Estado do projeto
 
-Plataforma web para gerir um negócio de montagem e venda de decks de Pokémon TCG. **Em planejamento: ainda não há código.** Next.js, MySQL (MariaDB do XAMPP), TCGdex e custos em reais foram aceitos; o restante só vale após o aceite. Confira o status em `docs/DECISIONS.md` antes de implementar.
+Plataforma web para gerir um negócio de montagem e venda de decks de Pokémon TCG. Login, negócio e isolamento prontos; o restante segue o plano. Decisões e status em `docs/DECISIONS.md`.
+
+**Stack:** Next.js 16.5 (App Router), React 19, TypeScript 6.0, Tailwind 4, Prisma 7.10 com MariaDB 10.4 (XAMPP), Better Auth 1.7, Zod 4, Vitest 5, Playwright (Edge). Versões exatas no `package.json`; não subir Prisma 8 nem TypeScript 7 sem conferir compatibilidade.
+
+| Comando | Uso |
+|---|---|
+| `npm install` | instala e gera o cliente do Prisma |
+| `npm run db:setup` | cria bancos, usuários e `.env` (só na primeira vez) |
+| `npm run db:deploy` e `npm run db:deploy:test` | aplicam migrações |
+| `npm run admin:create` | primeiro administrador; o usuário digita a senha no terminal |
+| `npm run dev` | sistema em http://localhost:3000 |
+| `npm run lint`, `npm run typecheck`, `npm run build` | verificações |
+| `npm test` | unidade e integração (banco `pokeworld_test`) |
+| `npm run test:e2e` | navegador; exige `build` antes e não pode rodar junto com `npm test` |
 
 O plano e o progresso atuais são carregados em toda sessão:
 
@@ -70,6 +83,8 @@ Ajuste a profundidade ao tamanho da tarefa: uma correção trivial não exige pl
 ## Regras do domínio
 
 - Todo dado de negócio tem `business_id`, obtido da sessão no servidor. Consulta sem contexto de negócio é defeito.
+- Funções de negócio recebem `BusinessContext`, criado só por `resolveBusinessContext`. Toda página interna chama `requireBusinessContext`, mesmo dentro do layout.
+- Rota nova do Better Auth só fica acessível se entrar na lista de `src/app/api/auth/[...all]/route.ts`.
 - Dinheiro é inteiro em centavos. Custo ausente é "incompleto", nunca zero.
 - Venda confirmada não muda por alteração em deck, carta ou custo.
 - Cartas: só `pt` e `en`, só marcas em vigor em `format_rotations`, mais energias básicas. Nunca fixar letras no código.
@@ -127,14 +142,5 @@ O plugin ECC está instalado. Use a skill da etapa em vez de improvisar; as regr
 - **Código:** `ecc:nextjs-turbopack`, `ecc:react-patterns`, `ecc:prisma-patterns`, `ecc:mysql-patterns`, `ecc:database-migrations`
 - **Testes:** `ecc:tdd-workflow`, `ecc:react-testing`, `ecc:e2e-testing`
 - **Revisar:** agentes `ecc:typescript-reviewer`, `ecc:react-reviewer` e `ecc:security-reviewer`, conforme o que mudou
-
-## Quando a stack for aprovada
-
-Na mesma tarefa em que ela for aprovada:
-
-1. Substituir "Estado do projeto" pelas tecnologias e versões reais.
-2. Adicionar os comandos exatos, já testados, de instalar, executar, testar, lint e build.
-3. Trocar as regras acima por equivalentes específicas do framework e remover as que não se aplicarem.
-4. Marcar as decisões como aceitas em `docs/DECISIONS.md` e remover o aviso de proposta dos demais documentos.
 
 Mantenha este arquivo curto: ele é lido em toda sessão. Detalhes vão para `docs/`.

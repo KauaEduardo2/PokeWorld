@@ -1,6 +1,6 @@
 # Arquitetura
 
-**Status:** Next.js, MySQL e TCGdex aceitos em 2026-12-28. Isolamento por negócio, catálogo local e importador são *propostas*. Nada foi implementado.
+**Status:** Next.js, MySQL e TCGdex aceitos em 2026-12-28. Login e isolamento por negócio implementados. Catálogo local e importador são *propostas*.
 
 ## Resumo
 
@@ -75,7 +75,9 @@ Um banco, tabelas compartilhadas, `business_id` obrigatório em todo dado de neg
 - Testes criam dois negócios e provam que um não lê nem altera o outro.
 - **Sem segunda barreira no banco:** MySQL e MariaDB não têm regras de acesso por linha como o PostgreSQL. A separação depende das três proteções acima, então os testes de isolamento cobrem toda consulta nova e são obrigatórios.
 
-Cadastro público desligado (`disableSignUp`) e criação de negócios bloqueada (`allowUserToCreateOrganization: false`).
+Cadastro público desligado (`disableSignUp`) e criação de negócios bloqueada (`allowUserToCreateOrganization: false`). Só duas rotas do Better Auth respondem: entrar e sair. Pedidos de outro site são recusados antes de contar no limite, e o token da sessão só sai no cookie protegido. A credencial de migração fica em `.env.migrate`, que a aplicação não carrega.
+
+**Limite de tentativas:** 5 logins por minuto, somando todos os acessos, pois sem proxy o IP não é confiável. Ao publicar, configurar o cabeçalho de IP do proxy, ou uma pessoa poderia bloquear o login das outras.
 
 ## Catálogo de cartas
 

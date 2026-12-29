@@ -4,9 +4,18 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 018. Versões corrigidas forçadas em duas dependências
+
+2026-12-28 · Aceita (baixo risco)
+
+- **Contexto:** o Prisma 7.10.1 fixa `effect` e `mysql2` em versões com falha conhecida de severidade alta.
+- **Decisão:** forçar as corrigidas com `overrides` no `package.json`.
+- **Alternativa:** Prisma 8, ainda não aceito pelo Better Auth.
+- **Consequência:** `npm audit` sem alertas. Remover os `overrides` quando o Prisma atualizar.
+
 ## 017. Header como cena, com clima trocável
 
-2026-12-28 · **Proposta**
+2026-12-28 · Aceita
 
 - **Contexto:** o usuário aprovou o estilo minimalista, mas pediu header mais bonita e mais Pokémon ao redor da página.
 - **Decisão:** Pokémon colorido saindo da carta em uma paisagem; detalhes no menu, no fundo e no rodapé. Artes pela PokéAPI.
@@ -78,7 +87,7 @@ Formato: contexto, decisão, alternativas e consequências.
 
 ## 009. Vários negócios com dados separados por coluna
 
-2026-12-28 · Vários negócios: aceita, a pedido do usuário. Forma técnica: **proposta**
+2026-12-28 · Aceita e implementada
 
 - **Contexto:** outras pessoas poderão usar a plataforma no futuro.
 - **Decisão:** `business_id` obrigatório, chaves compostas, acesso só com contexto e testes de isolamento. A RLS prevista antes deixou de existir com a 016.

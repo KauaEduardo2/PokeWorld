@@ -24,3 +24,7 @@ Thumbs.db
 
 # previas com imagens de terceiros: ficam so no disco
 docs/design/previas/
+
+# codigo gerado
+src/generated/
+next-env.d.ts
