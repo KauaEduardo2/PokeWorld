@@ -1,10 +1,10 @@
 # Direção visual
 
-**Status: segunda proposta, aguardando aprovação.** Substitui a primeira, recusada pelo usuário. Prévia: `docs/design/previas/previa-2.html` (só no disco, fora do Git, por conter imagens de terceiros).
+**Status:** direção moderna e minimalista aceita em 2026-12-28. A header e os detalhes da terceira prévia são *proposta*. Prévia: `docs/design/previas/previa-3.html` (só no disco, fora do Git, por conter imagens de terceiros).
 
 ## Conceito: o Pokémon do deck dá o clima
 
-A interface é quase toda papel, tinta e espaço. O universo Pokémon entra por **um lugar em cada tela**: a cena no topo, onde a silhueta do Pokémon do deck surge pelo canto e o fundo assume o tom dele. Outro deck, outro Pokémon, outro clima.
+A interface é quase toda papel, tinta e espaço. O universo Pokémon entra por **um lugar em cada tela**: a cena no topo, onde o Pokémon do deck sai da carta, em uma paisagem no tom dele. Outro deck, outro Pokémon, outro clima.
 
 Isso atende aos dois pedidos ao mesmo tempo: presença do universo sem enfeite espalhado, e uso rápido, porque abaixo da cena tudo é funcional.
 
@@ -19,10 +19,14 @@ Isso atende aos dois pedidos ao mesmo tempo: presença do universo sem enfeite e
 
 ## Elementos de assinatura
 
-- **Cena:** faixa no topo com silhueta e um único número grande. Uma por tela.
+- **Cena:** header com paisagem em camadas, Pokémon colorido à frente da carta e um único número grande. Uma por tela.
+- **Escolha do clima:** os decks mais vendidos aparecem na header; clicar em um troca Pokémon, carta e cores da página.
+- **Filhote:** a primeira forma da linha evolutiva acompanha no canto do menu (só no computador).
+- **Trilha:** silhuetas dos Pokémon do período caminham na paisagem do rodapé.
+- **Poké Bola:** marca o item atual do menu e aparece em traço claro no fundo.
 - **Carta com brilho:** a carta em destaque inclina e reflete ao passar o cursor, como uma carta holográfica.
 - **Pilha de cópias:** quatro cópias aparecem como quatro cartas sobrepostas.
-- **Marcador de carta:** o item atual do menu e as etapas da encomenda usam pequenas cartas.
+- **Etapas em cartas:** o andamento da encomenda é mostrado com pequenas cartas.
 
 ## Cores
 
@@ -31,11 +35,14 @@ Isso atende aos dois pedidos ao mesmo tempo: presença do universo sem enfeite e
 | Papel | `#FCFCFD` | fundo |
 | Tinta / Tinta 2 | `#16181D` / `#5F6672` | texto, botão principal / apoio |
 | Linha | `#E6E8EC` | divisões |
-| Tom Névoa | `#E3EFEE`, `#C9DFDC`, `#17595A` | fundo da cena, silhueta, texto e gráfico |
+| Névoa | `#DDEDEB`, `#BEDAD6`, `#9CC6C1`, `#17595A` | céu, morros, texto e gráfico |
+| Rosa | `#F7E4EA`, `#EBC6D2`, `#DDA6B8`, `#8A2F50` | idem |
+| Azul | `#DFE9F8`, `#BCD0EE`, `#97B5E2`, `#234F91` | idem |
+| Ouro | `#F8EDC8`, `#EAD48E`, `#DCBE62`, `#6E5200` | idem |
 | Aviso | `#8A4B00` sobre `#FFF4E2` | pendências |
 | Ganho | `#17704A` | lucro positivo |
 
-O tom muda por deck, dentro de um conjunto curto de tons prontos. Cada tom terá contraste validado antes de entrar. Cor nunca é o único sinal de estado.
+O tom muda por deck, dentro de um conjunto curto de tons prontos. Nos quatro tons, o texto colorido tem contraste mínimo de 5:1 sobre céu e morros. Cor nunca é o único sinal de estado.
 
 ## Tipografia
 
@@ -43,7 +50,7 @@ O tom muda por deck, dentro de um conjunto curto de tons prontos. Cada tom terá
 
 ## Movimento
 
-- A silhueta entra uma vez ao abrir a tela; as cartas importadas pousam em sequência curta.
+- O Pokémon sai da carta ao abrir a tela ou trocar o clima e depois flutua devagar; as cartas importadas pousam em sequência curta.
 - O resto só reage a ações: inclinar, abrir a pilha, pressionar.
 - Quem prefere menos movimento não vê nenhuma animação.
 
@@ -57,7 +64,7 @@ O tom muda por deck, dentro de um conjunto curto de tons prontos. Cada tom terá
 
 ## Imagens
 
-Cartas vêm da TCGdex. Silhuetas são geradas a partir das artes do repositório de imagens da PokéAPI, cujo aviso declara direitos da The Pokémon Company. Adequado para uso local; revisar antes de abrir a terceiros. As silhuetas ficam atrás de uma camada própria, para que possam ser trocadas por ilustrações originais.
+Cartas vêm da TCGdex. As artes e silhuetas dos Pokémon vêm da PokéAPI, cujo aviso declara direitos da The Pokémon Company. Adequado para uso local; revisar antes de abrir a terceiros. As artes ficam atrás de uma camada própria, para que possam ser trocadas por ilustrações originais.
 
 ## Referências
 

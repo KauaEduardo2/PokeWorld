@@ -1,19 +1,20 @@
 # Arquitetura
 
-**Status:** stack e TCGdex aceitas em 2026-12-28. Isolamento por negócio, catálogo local e importador são *propostas*. Nada foi implementado.
+**Status:** Next.js, MySQL e TCGdex aceitos em 2026-12-28. Isolamento por negócio, catálogo local e importador são *propostas*. Nada foi implementado.
 
 ## Resumo
 
-Um único aplicativo Next.js, dividido em módulos de negócio, com PostgreSQL. Roda em `localhost` e pode ser publicado depois sem mudar a estrutura.
+Um único aplicativo Next.js, dividido em módulos de negócio, com MySQL. Roda em `localhost` e pode ser publicado depois sem mudar a estrutura.
 
 ```mermaid
 flowchart LR
   U[Navegador] --> A[Next.js: telas e ações]
   A --> C[Contexto: usuário e negócio]
   C --> M[Módulos]
-  M --> DB[(PostgreSQL)]
+  M --> DB[(MySQL)]
   S[Sincronização do catálogo] --> T[TCGdex]
   S --> DB
+  S --> P[PokéAPI]
   U -. imagens .-> T
 ```
 
@@ -24,8 +25,8 @@ flowchart LR
 | Aplicação | Next.js + React | 16.5 / 19.3 |
 | Linguagem | TypeScript, modo estrito | **6.0**: o lint do Next exige menos que 6.1 |
 | Interface | Tailwind + shadcn/ui (Radix) | 4.3 |
-| Banco | PostgreSQL | 18, já instalado |
-| ORM | Prisma | **7.10**: o Better Auth ainda não aceita a 8 |
+| Banco | MySQL, pelo MariaDB do XAMPP já instalado | 10.4.32 |
+| ORM | Prisma, com `@prisma/adapter-mariadb` | **7.10**: o Better Auth ainda não aceita a 8 |
 | Autenticação | Better Auth, plugins `organization` e `admin` | 1.7 |
 | Validação | Zod | 4.6 |
 | Gráficos | Recharts | 3.11 |
@@ -72,7 +73,7 @@ Um banco, tabelas compartilhadas, `business_id` obrigatório em todo dado de neg
 - Consultas só existem por funções que exigem o contexto do negócio.
 - Chaves estrangeiras compostas impedem, no próprio banco, ligar dados de negócios diferentes.
 - Testes criam dois negócios e provam que um não lê nem altera o outro.
-- **Segunda barreira:** regras de acesso por linha no PostgreSQL (RLS), obrigatórias antes do segundo negócio real. Não mudam as tabelas, e adiá-las mantém o MVP simples.
+- **Sem segunda barreira no banco:** MySQL e MariaDB não têm regras de acesso por linha como o PostgreSQL. A separação depende das três proteções acima, então os testes de isolamento cobrem toda consulta nova e são obrigatórios.
 
 Cadastro público desligado (`disableSignUp`) e criação de negócios bloqueada (`allowUserToCreateOrganization: false`).
 
@@ -110,6 +111,23 @@ O código `pt-br` da TCGdex traz só 11 expansões, do jogo digital Pocket. **As
 - Carta que sai da rotação é marcada como inativa, nunca apagada: decks e vendas antigas dependem dela.
 - Resposta da API é validada. Falha no meio mantém o catálogo anterior.
 
+### Artes dos Pokémon
+
+A TCGdex fornece cartas, não a arte do Pokémon sozinho. Ela informa o número da Pokédex de cada carta, e com ele a [PokéAPI](https://pokeapi.co/docs/v2) devolve a arte.
+
+- Formas Mega têm registro próprio (`lucario-mega`), escolhido pelo nome da carta. Sem correspondência segura, usa a forma comum.
+- A arte é buscada pelo servidor ao definir a capa do deck e guardada localmente, em tamanho reduzido.
+- Fica em `integrations/pokeapi`. Se falhar, a cena aparece só com a carta.
+
+## Cuidados com o MariaDB do XAMPP
+
+Observado nesta máquina, sem alterar nada:
+
+- **Modo estrito desligado.** Ele aceitaria valores cortados ou inválidos em silêncio. O PokéWorld liga o modo estrito na própria conexão, com teste que comprova.
+- **Aceita conexões da rede, não só deste computador.** Recomenda-se limitar a `127.0.0.1`. É uma configuração do servidor, que também atende o banco `medcheck`; só mudar com autorização.
+- **A série 10.4 não recebe mais correções.** Aceitável em uso local; exige versão atual antes de ir para a internet.
+- O PokéWorld usa bancos e usuários próprios. O `medcheck` não é tocado.
+
 ## Importador de listas
 
 1. **Ler:** cada linha vira categoria, quantidade, nome, sigla e número. O texto original é guardado intacto.
@@ -142,13 +160,13 @@ Um protótipo descartável com 16 linhas inventadas mostrou esses comportamentos
 ## Testes
 
 - **Unidade:** dinheiro, custo, lucro, leitura de listas.
-- **Integração:** PostgreSQL real em banco separado, com isolamento entre negócios.
+- **Integração:** MariaDB real em banco separado, com isolamento entre negócios.
 - **Contrato:** respostas gravadas da TCGdex; a suíte não usa a internet.
 - **Navegador:** importar lista, resolver pendência, vender, conferir painel, com acessibilidade.
 
 ## Uso local e publicação
 
-Backup automático com restauração testada é obrigatório antes de lançar dados reais, inclusive localmente. Para publicar depois: hospedagem com Node e PostgreSQL, HTTPS, RLS e revisão de propriedade intelectual.
+Backup automático com restauração testada é obrigatório antes de lançar dados reais, inclusive localmente. Para publicar depois: hospedagem com Node e MySQL 8 ou MariaDB em versão com suporte, HTTPS, revisão de segurança do isolamento e revisão de propriedade intelectual.
 
 ## Fontes
 

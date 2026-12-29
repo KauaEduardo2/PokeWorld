@@ -1,6 +1,6 @@
 # Banco de dados
 
-**Status: proposta, aguardando aprovação.** PostgreSQL 18 com Prisma.
+**Status:** MySQL aceito em 2026-12-28; modelagem é *proposta*. MariaDB 10.4 do XAMPP com Prisma.
 
 ## Ideia central
 
@@ -32,13 +32,13 @@ erDiagram
 
 ## Catálogo, comum a todos
 
-**format_rotations:** `format`, `marks`, `effective_from`, `source_url`. Vale a linha mais recente já em vigor. Primeira linha: Padrão, H, I e J.
+**format_rotations:** `format`, `effective_from`, `source_url`. **format_rotation_marks:** `rotation_id`, `mark`. Vale a linha mais recente já em vigor. Primeira linha: Padrão, H, I e J.
 
 **card_sets:** `external_id`, `name_pt`, `name_en`, `abbreviation`, `release_date`, `symbol_url`.
 
 **set_aliases:** `alias`, `set_id`. Ex.: `PR-SV` para SVP.
 
-**cards:** `external_id` (único), `set_id`, `number`, `number_key` (sem zeros à esquerda), `name_pt`, `name_en`, `category`, `types`, `rarity`, `regulation_mark`, `is_basic_energy`, `dex_id`, `image_pt`, `image_en`, `active`, `synced_at`. Único: (`set_id`, `number_key`).
+**cards:** `external_id` (único), `set_id`, `number`, `number_key` (sem zeros à esquerda), `name_pt`, `name_en`, `category`, `types` (JSON), `rarity`, `regulation_mark`, `is_basic_energy`, `dex_id`, `image_pt`, `image_en`, `active`, `synced_at`. Único: (`set_id`, `number_key`).
 
 ## Dados do negócio
 
@@ -62,9 +62,18 @@ Todas têm `business_id` obrigatório.
 
 **audit_log:** `entity`, `entity_id`, `action`, `before`, `after`, `user_id`, `created_at`.
 
-## Pagamento separado do andamento
+## Pagamento na hora
 
-Uma encomenda pode ser paga antes da entrega ou depois. Por isso o pagamento é uma data (`paid_on`), não mais um status. Pagamento parcial, se necessário, vira uma tabela de recebimentos.
+O pagamento é integral e registrado junto com a confirmação da venda, que preenche `paid_on`. A data continua separada do andamento porque a entrega pode ocorrer em outro dia. Pagamento parcial, se um dia existir, vira uma tabela de recebimentos.
+
+## Onde o banco fica
+
+No MariaDB do XAMPP, já instalado neste computador e visível no phpMyAdmin:
+
+- `pokeworld` para uso e `pokeworld_test` para testes;
+- um usuário para o sistema, que só lê e grava dados, e outro para migrações.
+
+Tabelas InnoDB em `utf8mb4_unicode_ci`: a busca encontra "Pokémon" ao digitar "pokemon".
 
 ## Quando o custo congela
 

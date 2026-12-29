@@ -4,7 +4,7 @@ Responda em português do Brasil.
 
 ## Estado do projeto
 
-Plataforma web para gerir um negócio de montagem e venda de decks de Pokémon TCG. **Em planejamento: ainda não há código.** Next.js, TCGdex e custos em reais foram aceitos; o restante só vale após o aceite. Confira o status em `docs/DECISIONS.md` antes de implementar.
+Plataforma web para gerir um negócio de montagem e venda de decks de Pokémon TCG. **Em planejamento: ainda não há código.** Next.js, MySQL (MariaDB do XAMPP), TCGdex e custos em reais foram aceitos; o restante só vale após o aceite. Confira o status em `docs/DECISIONS.md` antes de implementar.
 
 O plano e o progresso atuais são carregados em toda sessão:
 
@@ -74,7 +74,8 @@ Ajuste a profundidade ao tamanho da tarefa: uma correção trivial não exige pl
 - Venda confirmada não muda por alteração em deck, carta ou custo.
 - Cartas: só `pt` e `en`, só marcas em vigor em `format_rotations`, mais energias básicas. Nunca fixar letras no código.
 - O importador nunca escolhe carta duvidosa sozinho nem descarta linha.
-- Chamadas à TCGdex só em `integrations/tcgdex`.
+- Chamadas externas só em `integrations/tcgdex` e `integrations/pokeapi`.
+- O servidor de banco é compartilhado com outro projeto (`medcheck`): nunca tocar em outros bancos nem na configuração global sem autorização.
 
 ## Dados, concorrência e desempenho
 
@@ -123,9 +124,9 @@ O plugin ECC está instalado. Use a skill da etapa em vez de improvisar; as regr
 
 - **Planejar:** `ecc:plan`, `ecc:architecture-decision-records`
 - **Interface:** `frontend-design:frontend-design`, `ecc:frontend-design-direction`, `ecc:frontend-a11y`, `dataviz` (antes de qualquer gráfico)
-- **Código:** `ecc:nextjs-turbopack`, `ecc:react-patterns`, `ecc:prisma-patterns`, `ecc:postgres-patterns`, `ecc:database-migrations`
+- **Código:** `ecc:nextjs-turbopack`, `ecc:react-patterns`, `ecc:prisma-patterns`, `ecc:mysql-patterns`, `ecc:database-migrations`
 - **Testes:** `ecc:tdd-workflow`, `ecc:react-testing`, `ecc:e2e-testing`
-- **Revisar:** agentes `ecc:typescript-reviewer`, `ecc:react-reviewer`, `ecc:database-reviewer` e `ecc:security-reviewer`, conforme o que mudou
+- **Revisar:** agentes `ecc:typescript-reviewer`, `ecc:react-reviewer` e `ecc:security-reviewer`, conforme o que mudou
 
 ## Quando a stack for aprovada
 

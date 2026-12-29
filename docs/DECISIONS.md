@@ -4,6 +4,33 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 017. Header como cena, com clima trocável
+
+2026-12-28 · **Proposta**
+
+- **Contexto:** o usuário aprovou o estilo minimalista, mas pediu header mais bonita e mais Pokémon ao redor da página.
+- **Decisão:** Pokémon colorido saindo da carta em uma paisagem; detalhes no menu, no fundo e no rodapé. Artes pela PokéAPI.
+- **Alternativa:** só silhuetas (011). Discreta demais para o que o usuário quer.
+- **Consequência:** segunda API externa, isolada e opcional; a área de dados continua limpa.
+
+## 016. MySQL no lugar do PostgreSQL
+
+2026-12-28 · Aceita, a pedido do usuário
+
+- **Contexto:** o usuário prefere MySQL e já o tem pelo XAMPP, que na prática instala MariaDB 10.4.32.
+- **Decisão:** usar essa instalação, com bancos e usuários próprios. Substitui a parte de banco da 003.
+- **Alternativa:** PostgreSQL, que oferece regras de acesso por linha. Preterido pela familiaridade do usuário.
+- **Consequência:** o isolamento entre negócios depende da aplicação, das chaves compostas e dos testes. Modo estrito é ligado na conexão.
+
+## 015. Pagamento integral na confirmação
+
+2026-12-28 · Aceita, informada pelo usuário
+
+- **Contexto:** o usuário recebe na hora e vai começar sem histórico.
+- **Decisão:** confirmar a venda registra o pagamento. Sem parcelas, contas a receber ou importação de vendas antigas.
+- **Alternativa:** controlar valores a receber. Descartada por não existir no negócio.
+- **Consequência:** o indicador "A receber" da prévia sai do painel.
+
 ## 014. Painel ligado aos dados por último
 
 2026-12-28 · **Proposta**
@@ -33,7 +60,7 @@ Formato: contexto, decisão, alternativas e consequências.
 
 ## 011. O Pokémon do deck dá o clima
 
-2026-12-28 · **Proposta**
+2026-12-28 · Aceita, com header e detalhes revistos na 017
 
 - **Contexto:** o usuário quer minimalismo sofisticado com presença sutil do universo Pokémon.
 - **Decisão:** interface neutra, com silhueta e tom do deck em uma cena por tela.
@@ -54,7 +81,7 @@ Formato: contexto, decisão, alternativas e consequências.
 2026-12-28 · Vários negócios: aceita, a pedido do usuário. Forma técnica: **proposta**
 
 - **Contexto:** outras pessoas poderão usar a plataforma no futuro.
-- **Decisão:** `business_id` obrigatório, chaves compostas, acesso só com contexto e testes de isolamento. RLS antes do segundo negócio real.
+- **Decisão:** `business_id` obrigatório, chaves compostas, acesso só com contexto e testes de isolamento. A RLS prevista antes deixou de existir com a 016.
 - **Alternativa:** um banco por negócio. Mais isolado, porém caro de operar e migrar.
 - **Consequência:** toda tabela e consulta de negócio carrega o contexto.
 

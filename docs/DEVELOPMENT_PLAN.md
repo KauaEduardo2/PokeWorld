@@ -2,7 +2,7 @@
 
 ## Onde paramos
 
-2026-12-28: respostas do usuário incorporadas, projeto em `C:\dev\PokeWorld` com Git próprio e segunda direção visual pronta. **Aguardando aprovação do visual e da ordem de entrega** (decisões 009 a 014). Não há código.
+2026-12-28: MySQL e estilo minimalista aceitos; terceira prévia com a nova header pronta. **Aguardando aceite da header e autorização para iniciar.** Não há código.
 
 **Próximo passo após o aceite:** etapa 1.
 
@@ -33,11 +33,11 @@ O usuário listou o painel antes de vendas, decks e cartas. A aparência dele sa
 
 ## Depois do MVP
 
-Regras de construção configuráveis, estoque, administração de usuários e negócios, RLS, publicação na internet.
+Regras de construção configuráveis, estoque, administração de usuários e negócios, publicação na internet.
 
 ## Bloqueios e riscos
 
-- **Listas reais:** necessárias antes da etapa 3.
-- **PostgreSQL:** a senha do banco local será digitada pelo usuário na etapa 1.
+- **Listas reais:** o usuário vai adicioná-las; necessárias para concluir a etapa 3.
+- **MariaDB do XAMPP:** criar os bancos exige o acesso de administrador local. Se houver senha, o usuário a digita uma vez. Ver cuidados em `docs/ARCHITECTURE.md`.
 - **TCGdex:** sem garantia; mitigada pelo catálogo local.
 - **Versões:** Prisma 8 e TypeScript 7 ainda não servem para esta stack.

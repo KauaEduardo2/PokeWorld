@@ -32,7 +32,6 @@ lista (importada ou criada) → custo → preço → proposta → venda → lucr
 | Indicador | Cálculo |
 |---|---|
 | Faturamento | vendas pagas, pela data do pagamento, no fuso de São Paulo |
-| A receber | vendas confirmadas e não pagas; fora do faturamento |
 | Custo das cartas | custo congelado das cartas e materiais das vendas pagas |
 | Lucro da venda | valor − custo − taxas − frete pago por você |
 | Lucro bruto | faturamento − custo das cartas |
@@ -54,11 +53,11 @@ lista (importada ou criada) → custo → preço → proposta → venda → lucr
 - Uso local agora, com caminho aberto para publicação.
 - Interface em português, confortável no celular, meta WCAG 2.2 AA.
 
-## Em aberto
+## Confirmado em 2026-12-28
 
-1. Listas reais exportadas, para os testes do importador.
-2. Existe histórico de vendas para importar? Em que formato?
-3. Há sinal ou pagamento parcial nas encomendas? O MVP prevê pago ou não pago.
+- **Pagamento:** recebido na hora, integral. Sem sinal, parcelas ou contas a receber.
+- **Histórico:** começa do zero; não haverá importação de vendas antigas.
+- **Listas de deck:** o próprio usuário vai adicioná-las.
 
 ## Riscos conhecidos
 
