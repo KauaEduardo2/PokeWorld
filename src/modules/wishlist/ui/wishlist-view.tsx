@@ -6,9 +6,11 @@ import { emptyList } from "@/modules/decks/domain/deck";
 import { ListImport } from "@/modules/decks/ui/list-import";
 import { useWorkspace } from "@/modules/workspace/store";
 import { shortList } from "@/shared/text";
-import { PageHeader, pageClass } from "@/shared/ui/page";
-import { MAX_WISHLIST_CARDS, printName, wishlistCards, withoutCommon, type WishlistCard } from "../domain/wishlist";
+import { pageClass } from "@/shared/ui/page";
+import { toneOf, toneStyle } from "@/shared/ui/tone";
+import { MAX_WISHLIST_CARDS, printName, teamOf, wishlistCards, withoutCommon, type WishlistCard } from "../domain/wishlist";
 import { WishlistImage } from "./wishlist-image";
+import { WishlistScene } from "./wishlist-scene";
 
 /** Transforma uma lista curta em uma imagem para enviar a alguém. Nada é gravado, e a imagem só é montada quando a pessoa pede. */
 export function WishlistView() {
@@ -25,6 +27,7 @@ export function WishlistView() {
   // O catálogo pode ser recarregado com a página aberta e já não ter uma carta da lista: ela volta a ser pendente.
   const known = list.cards.filter(({ cardId }) => cardIndex.has(cardId));
   const cards = wishlistCards(known, cardIndex, useCommon);
+  const team = teamOf(cards);
   const unchanged = useCommon ? withoutCommon(cards) : [];
   const pending = list.pendingLines.length + list.cards.length - known.length;
   const blocked =
@@ -40,8 +43,8 @@ export function WishlistView() {
   }
 
   return (
-    <section className={pageClass}>
-      <PageHeader title="Wishlist" description="Cole algumas cartas e gere uma imagem com elas lado a lado, em fundo transparente." />
+    <section className={pageClass} style={toneStyle(toneOf(team[0]))}>
+      <WishlistScene pokemonIds={team.map((card) => card.pokemonId!)} />
       <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_380px]">
         <ListImport list={list} onChange={setList} loose />
         {/* A margem é a altura do rótulo: alinha o botão ao topo da caixa da lista. */}

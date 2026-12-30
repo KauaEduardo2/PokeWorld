@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { exampleCards, exampleMarks } from "@tests/support/example/data";
 import { buildImport, buildListIndex, readDeckList } from "@/modules/decks/domain/import-list";
-import { bestColumns, CARD_HEIGHT, CARD_WIDTH, MAX_WISHLIST_CARDS, wishlistCards, wishlistLayout, withoutCommon } from "./wishlist";
+import { bestColumns, CARD_HEIGHT, CARD_WIDTH, MAX_WISHLIST_CARDS, TEAM_SIZE, teamOf, wishlistCards, wishlistLayout, withoutCommon } from "./wishlist";
 
 const common = exampleCards.find((card) => card.id === "sv06-130")!;
 const fullArt = { ...common, id: "sv06-200", number: "200", commonId: common.id };
@@ -19,6 +19,11 @@ describe("wishlist", () => {
   });
   it("aponta a especial que não tem versão comum", () => {
     expect(withoutCommon(wishlistCards(list, index, true)).map((card) => card.id)).toEqual(["sv06-201"]);
+  });
+  it("leva ao topo um Pokémon de cada, na ordem da lista e no limite de um time", () => {
+    const card = (id: string, pokemonId: number | null) => ({ card: { ...common, id, pokemonId }, quantity: 1 });
+    expect(teamOf([card("a", 887), card("b", null), card("c", 887), card("d", 885)]).map(({ pokemonId }) => pokemonId)).toEqual([887, 885]);
+    expect(teamOf(Array.from({ length: 9 }, (_, position) => card(`${position}`, position + 1)))).toHaveLength(TEAM_SIZE);
   });
   it("lê linha sem quantidade só na lista avulsa, sem esperar 60 cartas", () => {
     const listIndex = buildListIndex(cards);

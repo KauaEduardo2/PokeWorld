@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Card } from "@/modules/catalog/domain/card";
 import { shortList } from "@/shared/text";
+import { PokeBall } from "@/shared/ui/poke-ball";
 import { bestColumns, printName, type WishlistCard } from "../domain/wishlist";
 import { drawWishlist, savePng } from "./draw-wishlist";
 
@@ -67,7 +68,8 @@ export function WishlistImage({ cards, fileName, onBack }: { cards: readonly Wis
       </div>
       <div className="checkerboard min-h-0 flex-1 rounded-2xl border border-line p-3">
         <div ref={area} className="relative flex size-full items-center justify-center">
-          <p role="status" className={drawing ? "sr-only" : "rounded-full bg-paper px-4 py-2 font-medium"}>
+          <p role="status" className={drawing ? "sr-only" : "flex items-center gap-2.5 rounded-full bg-paper px-4 py-2 font-medium"}>
+            {!drawing && <PokeBall className="size-6 animate-spin" />}
             {!drawing ? "Montando a imagem." : ready ? "Imagem pronta." : ""}
           </p>
           <canvas

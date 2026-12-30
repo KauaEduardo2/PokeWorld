@@ -448,6 +448,14 @@ test("endereço de venda que não existe", async ({ page }) => {
   }
 });
 
+test("menu: todos os itens cabem no celular", async ({ page }) => {
+  for (const width of [360, 375]) {
+    await page.setViewportSize({ width, height: 740 });
+    const last = await page.getByRole("navigation").getByRole("link", { name: "Wishlist" }).boundingBox();
+    expect(last!.x + last!.width, `menu em ${width}`).toBeLessThanOrEqual(width);
+  }
+});
+
 test("wishlist: gera a imagem só quando pedida, inteira na tela, e volta à lista", async ({ page }) => {
   const picture = page.getByRole("img", { name: /^Cartas da wishlist/ });
   const save = page.getByRole("button", { name: "Baixar PNG" });
@@ -475,6 +483,7 @@ test("wishlist: gera a imagem só quando pedida, inteira na tela, e volta à lis
   await field.fill(list);
   await expect(rows).toHaveCount(0);
   await expect(generate).toBeEnabled();
+  await expect(page.locator("main img[src*='official-artwork']"), "Dragapult e Dreepy saem das bolas").toHaveCount(2);
   await checkScreen(page, "Wishlist-preenchida");
   expect(large, "nada é baixado antes de pedir a imagem").toEqual([]);
 

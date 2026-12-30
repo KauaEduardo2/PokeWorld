@@ -19,6 +19,12 @@ export function wishlistCards(cards: readonly DeckCard[], index: CardIndex, useC
   return [...found.values()];
 }
 
+export const TEAM_SIZE = 6;
+
+/** Os primeiros Pokémon diferentes da lista, no máximo um time. Só enfeitam a página. */
+export const teamOf = (cards: readonly WishlistCard[]) =>
+  [...new Map(cards.flatMap(({ card }) => (card.pokemonId === null ? [] : [[card.pokemonId, card] as const]))).values()].slice(0, TEAM_SIZE);
+
 /** Full arts e promocionais que continuam como estão, por não terem versão comum no catálogo. */
 export const withoutCommon = (cards: readonly WishlistCard[]) =>
   cards.map(({ card }) => card).filter((card) => !card.basicEnergy && card.commonId === null && card.setTotal !== null && !isCommonPrint(card));
