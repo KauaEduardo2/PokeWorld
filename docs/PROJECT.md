@@ -22,6 +22,7 @@ Quase toda lista é diferente da anterior, então não existem decks salvos: cad
 | Vendas | nome livre do deck, lista importada na venda, orçamento, montagem, entrega, lucro, cartas congeladas |
 | Painel | resultado do período, evolução, encomendas em andamento, últimas vendas, mais vendidos |
 | Despesas | cadastro simples; necessário para o lucro líquido |
+| Wishlist | lista curta vira PNG transparente com as cartas lado a lado; opção de trocar full arts e promocionais pela versão comum |
 | Acesso | login do administrador principal, um negócio |
 
 **Preparado, mas sem telas no MVP:** vários usuários, vários negócios, administração da plataforma.

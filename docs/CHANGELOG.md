@@ -6,6 +6,7 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Adicionado
 
+- 2026-12-30: página Wishlist: uma lista curta vira PNG transparente com as cartas lado a lado, em tela própria que cabe inteira para tirar print, com opção de trocar full arts e promocionais pela versão comum.
 - 2026-12-29: link na carta ampliada para a página dela na Liga Pokémon, ou para a busca quando não há página conhecida.
 - 2026-12-29: custo padrão de R$ 0,50 por carta e R$ 0,01 por energia básica, editável carta a carta, com aviso na venda e na entrega.
 - 2026-12-29: custos e vendas gravados no banco, com isolamento por negócio, aviso de edição em duas abas e registro de alterações. O painel usa as vendas reais.

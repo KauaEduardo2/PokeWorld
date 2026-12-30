@@ -4,6 +4,24 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 024. Versão comum identificada pelo que a carta faz
+
+2026-12-30 · Aceita: o usuário pediu a troca de full arts na wishlist, inclusive promocionais, e respondeu ao plano com a coluna nova
+
+- **Contexto:** a wishlist troca full arts pela impressão comum. Só pelo nome, dois Pikachu ex virariam outra carta.
+- **Decisão:** a sincronização grava em `cards.gameplay_key` um resumo de nome, HP, ataques e habilidades. Impressão especial é a que passa do total da expansão ou não tem total. A comum é a da mesma expansão ou, sem ela, a mais nova.
+- **Alternativa:** comparar só o nome, sem coluna. Descartada por errar em silêncio.
+- **Consequência:** das 883 full arts, 881 trocam; Sprigatito ex ASC 251 e Pikachu ex ASC 276 ficam como estão, com aviso. Das outras 225 especiais, 146 trocam. A imagem é montada no navegador, sem dependência nova, e nada é gravado.
+
+## 023. Repositório público no GitHub
+
+2026-12-30 · Aceita, a pedido do usuário
+
+- **Contexto:** o repositório era só local. Foi recomendado que o remoto fosse privado.
+- **Decisão:** público, em `github.com/KauaEduardo2/PokeWorld`.
+- **Riscos informados e aceitos:** código, regras do negócio, e-mail dos commits, a anotação sobre o MariaDB desta máquina e o uso da marca Pokémon ficam visíveis a qualquer pessoa.
+- **Consequência:** nada de segredo ou dado real no Git. Proteger o `root` do MariaDB e reavaliar a propriedade intelectual ficam mais urgentes.
+
 ## 022. Custo padrão até alguém ajustar
 
 2026-12-29 · Aceita, a pedido do usuário

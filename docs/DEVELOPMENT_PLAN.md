@@ -2,11 +2,11 @@
 
 ## Onde paramos
 
-2026-12-30: tudo com commit na branch `feature/fundacao`, ainda sem merge na `main`: etapas 1 e 2, vendas refeitas (019), catálogo real (020), ajustes em Vendas, dropdown único e **custos e vendas gravados no banco (021)**. A `feature/wishlist` parte dela, com requisitos por definir. Não há remoto, então nada foi enviado.
+2026-12-30: tudo com commit na branch `feature/fundacao`, ainda sem merge na `main`: etapas 1 e 2, vendas refeitas (019), catálogo real (020), ajustes em Vendas, dropdown único e **custos e vendas gravados no banco (021)**. A `feature/wishlist` parte dela e tem a **página Wishlist pronta** (024), ainda sem merge, com a migração `20261230000000_card_gameplay_key` aplicada nos dois bancos e o catálogo sincronizado. As três branches estão no GitHub, em repositório público (023).
 
 As migrações `20261229010000_costs_and_sales` e `20261229020000_set_printed_total` estão aplicadas em `pokeworld_test` e `pokeworld`. Os exemplos saíram das telas e ficam em `tests/support/example`. O sistema começa sem vendas e com custo padrão nas cartas (022).
 
-**Próximo passo:** backup com restauração testada. **Não há backup ainda**: até lá, não registrar vendas que não possam ser perdidas.
+**Próximo passo:** backup com restauração testada. Há só uma cópia avulsa em `backups/`, de antes da última migração, sem teste de restauração. **Não há backup de rotina ainda**: até lá, não registrar vendas que não possam ser perdidas.
 
 **Do usuário:** conferir a importação com listas dele; ele também citou outros detalhes da tela de vendas.
 

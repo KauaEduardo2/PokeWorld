@@ -31,7 +31,7 @@ O esquema real está em `prisma/schema.prisma`. No MariaDB, JSON é texto longo 
 
 **format_rotations** e **format_rotation_marks:** vale a linha mais recente já em vigor. A primeira, com H, I e J, é criada pela migração.
 
-**card_sets** e **cards:** a chave é o identificador da TCGdex (`me02.5-142`). `image_url` guarda o endereço já escolhido e `artwork_id`, o número da arte na PokéAPI. `printed_total` é o total impresso da expansão: zero nas promocionais, vazio antes da primeira sincronização. Preenchidas só por `npm run cards:sync`.
+**card_sets** e **cards:** a chave é o identificador da TCGdex (`me02.5-142`). `image_url` guarda o endereço já escolhido e `artwork_id`, o número da arte na PokéAPI. `printed_total` é o total impresso da expansão: zero nas promocionais, vazio antes da primeira sincronização. `gameplay_key` resume o que a carta faz no jogo e é igual em todas as impressões dela (024). Preenchidas só por `npm run cards:sync`.
 
 ## Dados do negócio
 
@@ -78,7 +78,7 @@ Criados por `npm run db:setup`. O `pokeworld_shadow` é um banco auxiliar vazio,
 
 **Nova migração:** gerar o SQL com `prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.prisma --script`, revisar, salvar em uma pasta nova e aplicar com `db:deploy`. Gerar **antes** de criar a pasta. Não usar `migrate dev`, que pode propor apagar o banco.
 
-**Volta das migrações atuais:** só criam tabelas; desfazer é removê-las, o que apaga os dados. O catálogo se refaz com `npm run cards:sync`.
+**Volta das migrações atuais:** só criam tabelas ou colunas opcionais; desfazer é removê-las, o que apaga os dados. O catálogo se refaz com `npm run cards:sync`.
 
 ## Quando o custo congela
 

@@ -111,7 +111,7 @@ Ajuste a profundidade ao tamanho da tarefa: uma correção trivial não exige pl
 
 ## Git
 
-Repositório próprio e local em `C:\dev\PokeWorld`, sem remoto. Não criar remoto nem publicar sem autorização.
+Repositório em `C:\dev\PokeWorld`, com remoto **público** em `github.com/KauaEduardo2/PokeWorld` (023). Todo push é publicação: só com autorização, e sem segredos, dados reais ou imagens de terceiros.
 
 - Uma branch por assunto, partindo da principal: `feature/`, `fix/`, `refactor/`, `docs/`, `chore/`.
 - Commits pequenos e coerentes, no formato Conventional Commits (`feat: ...`, `fix: ...`).

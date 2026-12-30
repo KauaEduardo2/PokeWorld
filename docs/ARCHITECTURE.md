@@ -47,6 +47,7 @@ src/
     catalog/           cartas, expansões, rotação, sincronização
     decks/             leitura da lista, custo e arte do deck
     sales/  expenses/  dashboard/
+    wishlist/          imagem PNG de uma lista curta, sem gravar nada
     workspace/         cartas, custos e vendas carregados, compartilhados pelas telas
       domain/          regras puras, sem banco nem React
       server/          casos de uso e consultas
@@ -117,6 +118,10 @@ O código `pt-br` da TCGdex traz só 11 expansões, do jogo digital Pocket. **As
 - Resposta da API é validada. Falha no meio, ou resposta com menos da metade das cartas, mantém o catálogo anterior.
 - **Imagens:** conferidas uma a uma na primeira vez, porque a TCGdex anuncia algumas que não existem. Ordem: português da TCGdex, português da Limitless, inglês da TCGdex, inglês da Limitless. A Limitless cobre as energias básicas e quase todas as promocionais. Só 10 cartas ficam sem imagem: 7 promocionais e as 3 Mew de letra da 30C.
 - O catálogo inteiro vai para o navegador no primeiro carregamento: 3.421 cartas, 1,1 MB antes da compressão. Medido em 2026-12-29: ler uma lista leva menos de 1 ms e buscar, 9 ms. Rever se for para a internet.
+
+### Wishlist
+
+O navegador lê as imagens grandes direto da TCGdex e da Limitless, que permitem isso (CORS), e as desenha em um `canvas` transparente, só quando a pessoa pede. A tela mostra o próprio `canvas`; a conversão para PNG, que leva segundos em listas grandes, só acontece ao baixar. A tela da imagem é a mesma página com `?imagem` no endereço: voltar ou clicar no menu retorna à lista preenchida; recarregar, à lista vazia. A leitura da lista é a mesma da venda, no modo `loose`: quantidade opcional, sem esperar 60 cartas e mostrando só as linhas que dependem da pessoa. Limite de 60 cartas diferentes por imagem; as maiores saem reduzidas a 16 milhões de pixels, por causa do Safari do iPhone.
 
 ### Artes dos Pokémon
 
