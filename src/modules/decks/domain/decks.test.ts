@@ -59,6 +59,19 @@ describe("leitura de lista", () => {
   it("impressão antiga oferece as válidas sem escolher", () => {
     expect(only("3 Boss's Orders PAL 172")).toMatchObject({ status: "choose", cardId: null, options: ["me01-114", "me02.5-183", "me02.5-256"] });
   });
+  // Regressão: "4 Pokégear 3.0 SVI 186" entrava no Deck Builder e ficava pendente na venda.
+  it.each(["3 Boss's Orders PAL 172", "3 Boss's Orders", "3 Boss's Orders MEG 999"])("aceita a versão simples quando todas as opções são a mesma carta, sem impedir outra escolha: %s", (text) => {
+    const cards = exampleCards.map((card) => (card.nameEn === "Boss's Orders" ? { ...card, simpleId: "me01-114" } : card));
+    const { lines } = read(text, cards);
+    expect(lines[0]).toMatchObject({ status: "accepted", cardId: "me01-114", options: ["me01-114", "me02.5-183", "me02.5-256"], reason: expect.stringContaining("MEG 114") });
+    expect(buildImport(lines, {})).toEqual({ cards: [{ cardId: "me01-114", quantity: 3 }], pendingLines: [] });
+    expect(buildImport(lines, { [text]: "me02.5-256" }).cards).toEqual([{ cardId: "me02.5-256", quantity: 3 }]);
+    expect(buildImport(lines, { [text]: "sv06-130" }).cards).toEqual([{ cardId: "me01-114", quantity: 3 }]); // opção que não foi oferecida
+  });
+  it("nome que não bate com o número continua com a pessoa, mesmo com uma só carta possível", () => {
+    const cards = exampleCards.map((card) => (card.nameEn === "Boss's Orders" ? { ...card, simpleId: "me01-114" } : card));
+    expect(read("3 Boss's Orders TWM 128", cards).lines[0]).toMatchObject({ status: "choose", cardId: null });
+  });
   it("carta sem versão válida não é aceita", () => {
     expect(only("4 Gholdengo ex PAR 139")).toMatchObject({ status: "not-found", cardId: null });
   });

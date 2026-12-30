@@ -17,25 +17,19 @@ export function changeQuantity(cards: readonly DeckCard[], cardId: string, by: n
     .filter((card) => card.quantity > 0);
 }
 
-/** A versão simples da carta da linha. Sem a impressão pedida, só vale quando todas as opções são a mesma carta; homônimas ficam para a pessoa. */
-function simpleCardOf({ cardId, options, nameMatches }: ImportedLine, index: CardIndex): string | null {
-  if (cardId) return index.get(cardId)?.simpleId ?? cardId;
-  const [simpleId, ...others] = new Set(options.map((id) => index.get(id)?.simpleId));
-  return nameMatches && others.length === 0 ? (simpleId ?? null) : null;
-}
-
 /** Monta o deck com a lista lida, direto nas versões que o Deck Builder mostra. `swapped` conta as cópias trocadas; linha sem carta certa fica pendente. */
 export function draftFrom(lines: readonly ImportedLine[], index: CardIndex): Draft & { swapped: number } {
   const quantities = new Map<string, number>();
   const pendingLines: string[] = [];
   let swapped = 0;
   for (const line of lines) {
-    const id = simpleCardOf(line, index);
+    const id = line.cardId && (index.get(line.cardId)?.simpleId ?? line.cardId);
     if (id === null) {
       pendingLines.push(line.raw);
       continue;
     }
-    if (id !== line.cardId) swapped += line.quantity;
+    // Linha aceita com opções é a que o leitor já trocou.
+    if (id !== line.cardId || line.options.length > 0) swapped += line.quantity;
     quantities.set(id, (quantities.get(id) ?? 0) + line.quantity);
   }
   return { cards: [...quantities].map(([cardId, quantity]) => ({ cardId, quantity })), pendingLines, swapped };

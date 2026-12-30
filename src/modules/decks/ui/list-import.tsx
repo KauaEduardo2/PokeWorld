@@ -55,7 +55,7 @@ export function ListImport({ list, onChange, loose = false }: { list: DeckList; 
   const { listIndex, marks } = useWorkspace();
   const reading = useMemo(() => readDeckList(list.text, listIndex, marks, { loose }), [list.text, listIndex, marks, loose]);
   const field = useRef<HTMLTextAreaElement>(null);
-  const rows = loose ? reading.lines.filter((line) => line.cardId === null) : reading.lines;
+  const rows = loose ? reading.lines.filter((line) => line.cardId === null || line.options.length > 0) : reading.lines;
   const pending = buildImport(reading.lines, list.choices).pendingLines.length;
 
   function update(text: string, choices: DeckList["choices"]) {
@@ -118,7 +118,8 @@ function ImportedRow({ line, choice, onChoose }: { line: ImportedLine; choice: s
   const { cardIndex } = useWorkspace();
   const group = useId();
   const chosen = choice && line.options.includes(choice) ? choice : null;
-  const card = cardIndex.get(line.cardId ?? chosen ?? "");
+  const selected = chosen ?? line.cardId;
+  const card = cardIndex.get(selected ?? "");
 
   return (
     <li className="py-3">
@@ -127,11 +128,13 @@ function ImportedRow({ line, choice, onChoose }: { line: ImportedLine; choice: s
         <div className="min-w-0 flex-1">
           <p className="font-semibold break-words">{card ? `${line.quantity} ${card.name}` : line.raw}</p>
           {card && <p className="text-sm text-ink-soft">{line.raw}</p>}
-          {line.reason && <p className={`text-sm ${card ? "text-ink-soft" : "text-danger"}`}>{line.reason}</p>}
+          {/* O aviso da troca deixa de valer quando a pessoa escolhe outra. */}
+          {line.reason && !(chosen && line.cardId) && <p className={`text-sm ${card ? "text-ink-soft" : "text-danger"}`}>{line.reason}</p>}
         </div>
-        <p className={`text-sm font-semibold ${card ? "text-gain" : "text-danger"}`}>{card ? (line.cardId ? "Confere" : "Escolhida") : "Pendente"}</p>
+        <p className={`text-sm font-semibold ${card ? "text-gain" : "text-danger"}`}>{!card ? "Pendente" : chosen ? "Escolhida" : line.options.length > 0 ? "Trocada" : "Confere"}</p>
       </div>
-      {line.options.length > 0 && (
+      {/* Linha aceita só mostra o seletor quando há outra impressão para escolher. */}
+      {line.options.length > (line.cardId ? 1 : 0) && (
         <fieldset className="mt-3 pl-12">
           <legend className="sr-only">Impressão para {line.raw}</legend>
           <div className="flex flex-wrap gap-3">
@@ -140,7 +143,7 @@ function ImportedRow({ line, choice, onChoose }: { line: ImportedLine; choice: s
               if (!option) return null;
               return (
                 <label key={id} className="w-24 cursor-pointer rounded-xl p-1.5 text-center text-sm outline-2 outline-transparent transition-[outline-color] has-checked:outline-ink has-focus-visible:outline-tone">
-                  <input type="radio" name={group} checked={chosen === id} onChange={() => onChoose(id)} className="sr-only" />
+                  <input type="radio" name={group} checked={selected === id} onChange={() => onChoose(id)} className="sr-only" />
                   <CardImage card={option} />
                   <span className="mt-1 block">
                     <span className="sr-only">{option.name} </span>

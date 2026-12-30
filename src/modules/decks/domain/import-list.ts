@@ -11,7 +11,7 @@ export type ImportedLine = {
   status: "accepted" | "choose" | "not-found" | "unread";
   cardId: string | null;
   reason: string | null;
-  /** Impressões possíveis; a pessoa escolhe, o sistema nunca. */
+  /** Impressões possíveis; a pessoa escolhe. Em linha aceita, são as outras opções de uma impressão que foi trocada. */
   options: string[];
   /** As opções têm o nome escrito na linha: a dúvida é só qual impressão. */
   nameMatches: boolean;
@@ -84,12 +84,22 @@ function readLine(raw: string, index: ListIndex, marks: readonly string[]): Read
     return { quantity, status: "accepted", cardId: energy.id, reason: null, options: [], nameMatches: true };
   }
 
-  const playable = (index.byName.get(normalizeText(name)) ?? []).filter((card) => isInRotation(card, marks)).map((card) => card.id);
+  const candidates = (index.byName.get(normalizeText(name)) ?? []).filter((card) => isInRotation(card, marks));
+  const playable = candidates.map((card) => card.id);
+
+  /** Sem a impressão pedida: quando todas as opções são a mesma carta, entra a versão simples; homônimas ficam para a pessoa. */
+  const offer = (reason: string): Reading => {
+    const [simpleId, ...others] = new Set(candidates.map((card) => card.simpleId));
+    const simple = others.length === 0 ? candidates.find((card) => card.id === simpleId) : undefined;
+    return simple
+      ? { quantity, status: "accepted", cardId: simple.id, reason: `Sem a impressão pedida, usei ${simple.setCode} ${simple.number}, a mesma carta.`, options: playable, nameMatches: true }
+      : { quantity, status: "choose", cardId: null, reason, options: playable, nameMatches: true };
+  };
 
   if (printed && isNamed(printed, name)) {
     if (isInRotation(printed, marks)) return { quantity, status: "accepted", cardId: printed.id, reason: null, options: [], nameMatches: true };
     return playable.length > 0
-      ? { quantity, status: "choose", cardId: null, reason: "Esta impressão saiu da rotação. Escolha uma válida.", options: playable, nameMatches: true }
+      ? offer("Esta impressão saiu da rotação. Escolha uma válida.")
       : { quantity, status: "not-found", cardId: null, reason: "Saiu da rotação e não tem versão válida.", options: [], nameMatches: true };
   }
   if (printed) {
@@ -98,7 +108,7 @@ function readLine(raw: string, index: ListIndex, marks: readonly string[]): Read
     return { quantity, status: options.length > 0 ? "choose" : "not-found", cardId: null, reason, options, nameMatches: false };
   }
   return playable.length > 0
-    ? { quantity, status: "choose", cardId: null, reason: "Não achei esta impressão. Escolha uma da mesma carta.", options: playable, nameMatches: true }
+    ? offer("Não achei esta impressão. Escolha uma da mesma carta.")
     : { quantity, status: "not-found", cardId: null, reason: "Não achei esta carta.", options: [], nameMatches: false };
 }
 
@@ -114,10 +124,9 @@ export type ListLine = {
 /** `choices` é indexado pelo texto da linha, que continua valendo se outras linhas entrarem ou saírem. */
 export function resolveLines(lines: readonly ImportedLine[], choices: Readonly<Record<string, string>>): ListLine[] {
   return lines.map(({ raw, quantity, cardId, options }) => {
-    if (cardId) return { raw, quantity, cardId, chosen: false };
     const choice = Object.hasOwn(choices, raw) ? choices[raw] : undefined;
     const valid = choice !== undefined && options.includes(choice);
-    return { raw, quantity, cardId: valid ? choice : null, chosen: valid };
+    return { raw, quantity, cardId: valid ? choice : cardId, chosen: valid };
   });
 }
 
