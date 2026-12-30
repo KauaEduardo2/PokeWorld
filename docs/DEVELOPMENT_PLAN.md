@@ -12,6 +12,8 @@ A situação Cancelada ignora o período.
 
 A `feature/design-page-cartas` parte da `feature/ajustes-tela-vendas` e tem o **topo temático de Cartas** pronto, e o custo padrão de R$ 5,00 nos Pokémon ex (027), com lint, tipos, testes e build aprovados. Enviada ao GitHub e ainda sem merge.
 
+A `feature/integracao-whatsapp-wishlist` parte da `feature/design-page-cartas` e tem o botão **Enviar no WhatsApp** na imagem da wishlist (028): copia a imagem e abre o WhatsApp Web. Enviado ao GitHub e ainda sem merge; falta o usuário conferir a colagem em um grupo real.
+
 **Pendente em Vendas:** as Server Actions de venda não têm teste próprio.
 
 As migrações `20261229010000_costs_and_sales` e `20261229020000_set_printed_total` estão aplicadas em `pokeworld_test` e `pokeworld`. Os exemplos saíram das telas e ficam em `tests/support/example`. O sistema começa sem vendas e com custo padrão nas cartas (022).
@@ -20,7 +22,7 @@ As migrações `20261229010000_costs_and_sales` e `20261229020000_set_printed_to
 
 **Do usuário:** conferir a importação com listas dele; ele também citou outros detalhes da tela de vendas.
 
-**Conhecido:** o teste de navegador de busca em Cartas falhou uma vez e passou nas 5 repetições; suspeita (não confirmada) de o campo ser recriado logo após "Limpar filtros". "Limpar filtros" perde o foco do teclado em Vendas e Cartas; o botão Voltar do navegador não avisa sobre formulário preenchido. No Deck Builder, arrastar o painel com mouse se perde se o primeiro movimento já sai do cabeçalho (inferido do teste; no toque não deve ocorrer).
+**Conhecido:** o teste de navegador de busca em Cartas falhou uma vez e passou nas 5 repetições; suspeita (não confirmada) de o campo ser recriado logo após "Limpar filtros". O teste do lixinho em Vendas falhou uma vez na suíte completa (a lista não recebeu o foco depois de cancelar) e passou em 4 execuções isoladas; causa não investigada. "Limpar filtros" perde o foco do teclado em Vendas e Cartas; o botão Voltar do navegador não avisa sobre formulário preenchido. No Deck Builder, arrastar o painel com mouse se perde se o primeiro movimento já sai do cabeçalho (inferido do teste; no toque não deve ocorrer).
 
 ## Etapas do MVP
 

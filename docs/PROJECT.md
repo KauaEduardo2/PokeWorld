@@ -22,7 +22,7 @@ Quase toda lista é diferente da anterior, então não existem decks salvos: cad
 | Vendas | nome livre do deck, lista importada na venda, orçamento, montagem, entrega, lucro, cartas congeladas |
 | Painel | resultado do período, evolução, encomendas em andamento, últimas vendas, mais vendidos |
 | Despesas | cadastro simples; necessário para o lucro líquido |
-| Wishlist | lista curta vira PNG transparente com as cartas lado a lado; opção de trocar full arts e promocionais pela versão comum |
+| Wishlist | lista curta vira PNG transparente com as cartas lado a lado; opção de trocar full arts e promocionais pela versão comum; botão que copia a imagem e abre o WhatsApp Web |
 | Deck Builder | monta um deck de 60 cartas do zero ou de uma lista importada, avisa quando não tem 60 cartas e copia a lista; não salva decks |
 | Acesso | login do administrador principal, um negócio |
 

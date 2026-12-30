@@ -124,6 +124,8 @@ O código `pt-br` da TCGdex traz só 11 expansões, do jogo digital Pocket. **As
 
 O navegador lê as imagens grandes direto da TCGdex e da Limitless, que permitem isso (CORS), e as desenha em um `canvas` transparente, só quando a pessoa pede. A tela mostra o próprio `canvas`; a conversão para PNG, que leva segundos em listas grandes, só acontece ao baixar. A tela da imagem é a mesma página com `?imagem` no endereço: voltar ou clicar no menu retorna à lista preenchida; recarregar, à lista vazia. A leitura da lista é a mesma da venda, no modo `loose`: quantidade opcional, sem esperar 60 cartas e mostrando só as linhas que dependem da pessoa. Limite de 60 cartas diferentes por imagem; as maiores saem reduzidas a 16 milhões de pixels, por causa do Safari do iPhone.
 
+**WhatsApp:** o sistema só copia a imagem e abre `web.whatsapp.com` (`integrations/whatsapp.ts`); nada é enviado por ele (028). A cópia leva fundo branco, porque a transparência pode virar preto na conversa. A aba só abre depois da cópia, que o navegador recusa quando a página perde o foco; se ele barrar a aba, há um link no aviso. Medido em 2026-12-30: 0,8 s do clique à aba aberta, com 16 milhões de pixels. Copiar exige HTTPS ou `localhost`.
+
 ### Deck Builder
 
 - **Regras:** `summarizeDeck` conta e `deck-rules.ts` decide o que barra mais uma cópia (4 por nome, 1 ACE SPEC). A lista exportada (`export-list.ts`) é o inverso de `readDeckList`, e um teste passa o catálogo de exemplo inteiro pelos dois.

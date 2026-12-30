@@ -4,6 +4,15 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 028. Wishlist no WhatsApp com envio assistido
+
+2026-12-30 · Aceita, escolhida pelo usuário entre três opções
+
+- **Contexto:** o usuário manda a imagem da wishlist, com a palavra "Want", nos grupos das lojas, e queria um clique que enviasse a todos.
+- **Decisão:** o botão copia a imagem e abre o WhatsApp Web. A pessoa cola, escreve a legenda, escolhe os grupos e envia.
+- **Alternativas:** API oficial da Meta, que exige conta comercial oficial, limita grupos a 8 participantes e, segundo relatos, não entra em grupos existentes; biblioteca não oficial (Baileys), que faria o envio direto, mas contraria as regras do WhatsApp e pode levar ao bloqueio do número.
+- **Consequência:** sem dependência, credencial nem dado gravado. A pessoa repete a colagem em cada grupo.
+
 ## 027. Pokémon ex tem custo padrão de R$ 5,00
 
 2026-12-30 · Aceita, a pedido do usuário
