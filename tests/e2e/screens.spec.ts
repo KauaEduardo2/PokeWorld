@@ -66,7 +66,7 @@ test.describe(() => {
     await page.getByLabel(/^Buscar/).fill("mega absol");
     await expect(page).toHaveURL(/busca=mega\+absol/);
     const cost = page.getByLabel("Custo de Mega Absol ex, em reais");
-    await expect(cost).toHaveValue("0,50");
+    await expect(cost).toHaveValue("5,00");
     await expect(page.getByRole("paragraph").filter({ hasText: /^Custo padrão$/ })).toBeVisible();
     await cost.fill("10.50");
     await cost.press("Enter");
@@ -82,7 +82,7 @@ test.describe(() => {
     // Apagar volta ao padrão.
     await cost.fill("");
     await cost.press("Enter");
-    await expect(cost).toHaveValue("0,50");
+    await expect(cost).toHaveValue("5,00");
 
     await page.waitForTimeout(300);
     await go(page, "Cartas");

@@ -26,8 +26,9 @@ describe("custo padrão", () => {
     const { costCents, standardCost } = withCost(exampleCards.find((card) => card.id === id)!, own);
     return [costCents, standardCost];
   };
-  it("vale R$ 0,50 para Pokémon e Treinador e R$ 0,01 para energia básica", () => {
-    expect(cost("sv06-130", null)).toEqual([50, true]);
+  it("vale R$ 5,00 para Pokémon ex, R$ 0,50 para o resto e R$ 0,01 para energia básica", () => {
+    expect(cost("sv06-130", null)).toEqual([500, true]);
+    expect(cost("sv06-128", null)).toEqual([50, true]);
     expect(cost("me01-119", null)).toEqual([50, true]);
     expect(cost("mee-005", null)).toEqual([1, false]);
   });

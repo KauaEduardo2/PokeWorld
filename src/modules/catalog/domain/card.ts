@@ -39,12 +39,19 @@ export type Card = {
 
 /** Valores definidos pelo usuário: energia básica costuma ser dada de graça. */
 const STANDARD_COST_CENTS = 50;
+const EX_COST_CENTS = 500;
 const BASIC_ENERGY_COST_CENTS = 1;
+
+/** Pokémon ex, em qualquer impressão. O nome em inglês sempre termina assim; o em português, nem sempre. */
+const isEx = (card: Pick<Card, "category" | "nameEn">) => card.category === "pokemon" && card.nameEn.endsWith(" ex");
+
+const standardCents = (card: Pick<Card, "category" | "nameEn" | "basicEnergy">) =>
+  card.basicEnergy ? BASIC_ENERGY_COST_CENTS : isEx(card) ? EX_COST_CENTS : STANDARD_COST_CENTS;
 
 /** Aplica o custo do negócio à carta; `null` volta ao padrão. */
 export const withCost = (card: Omit<Card, "costCents" | "standardCost">, ownCents: number | null): Card => ({
   ...card,
-  costCents: ownCents ?? (card.basicEnergy ? BASIC_ENERGY_COST_CENTS : STANDARD_COST_CENTS),
+  costCents: ownCents ?? standardCents(card),
   standardCost: ownCents === null && !card.basicEnergy,
 });
 

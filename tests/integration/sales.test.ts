@@ -190,7 +190,7 @@ describe("isolamento e permissão", () => {
   it("um negócio não vê nem altera o do outro, e cada um tem a própria numeração", async () => {
     const mine = await readyToDeliver(shop);
     const other = await createContext("Loja B");
-    expect([await listSales(other), await getSale(other, mine.id), await costOf(other, dragapult)]).toEqual([[], null, 50]);
+    expect([await listSales(other), await getSale(other, mine.id), await costOf(other, dragapult)]).toEqual([[], null, 500]);
     await expect(editSale(other, mine, content())).rejects.toThrow(/não existe/);
     await expect(changeStatus(other, mine, "cancelled")).rejects.toThrow(/não existe/);
 

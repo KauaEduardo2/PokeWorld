@@ -42,7 +42,7 @@ Quase toda lista é diferente da anterior, então não existem decks salvos: cad
 | Margem líquida | lucro líquido ÷ faturamento |
 | Ticket médio | faturamento ÷ vendas entregues |
 
-- Carta sem custo próprio usa o padrão: R$ 0,50, ou R$ 0,01 se for energia básica (022). A venda avisa quantas estão assim.
+- Carta sem custo próprio usa o padrão: R$ 5,00 se for Pokémon ex, R$ 0,01 se for energia básica e R$ 0,50 nas demais (022, 027). A venda avisa quantas estão assim.
 - Linha da lista sem carta definida deixa o custo incompleto, nunca zero.
 - Venda cancelada sai do faturamento, inclusive depois de entregue.
 - Frete e taxas pagos pelo negócio não são descontados do lucro, por escolha do usuário (019).

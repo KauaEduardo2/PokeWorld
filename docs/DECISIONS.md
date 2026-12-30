@@ -4,6 +4,15 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 027. Pokémon ex tem custo padrão de R$ 5,00
+
+2026-12-30 · Aceita, a pedido do usuário
+
+- **Contexto:** as cartas ex custam bem mais que R$ 0,50, e o padrão inflava o lucro. Ajusta a 022.
+- **Decisão:** sem custo próprio, Pokémon ex (nome em inglês terminado em " ex") vale R$ 5,00. Calculado ao ler, em `withCost`, como os outros padrões.
+- **Alternativa:** gravar R$ 5,00 nas cartas no banco. Descartada: passariam por custo conferido, sairiam do aviso e as ex novas ficariam de fora.
+- **Consequência:** sem migração. Eram 614 cartas, nenhuma com custo próprio. Vendas não entregues passam a usar o valor novo; as entregues não mudam.
+
 ## 026. Cancelada sai da lista, e o lixinho cancela
 
 2026-12-30 · Aceita, escolhida pelo usuário entre duas opções

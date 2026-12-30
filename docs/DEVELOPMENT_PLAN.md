@@ -10,7 +10,7 @@ A `feature/ajustes-tela-vendas` parte da `feature/deck-builder`, pois a `main` a
 
 A situação Cancelada ignora o período.
 
-A `feature/design-page-cartas` parte da `feature/ajustes-tela-vendas` e tem o **topo temático de Cartas** pronto, com lint, tipos, testes e build aprovados.
+A `feature/design-page-cartas` parte da `feature/ajustes-tela-vendas` e tem o **topo temático de Cartas** pronto, e o custo padrão de R$ 5,00 nos Pokémon ex (027), com lint, tipos, testes e build aprovados. Enviada ao GitHub e ainda sem merge.
 
 **Pendente em Vendas:** as Server Actions de venda não têm teste próprio.
 

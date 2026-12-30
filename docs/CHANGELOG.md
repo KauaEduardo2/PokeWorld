@@ -9,6 +9,10 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 - 2026-12-30: repetir a gravação de uma venda, quando a resposta se perdeu depois de uma rotação, deixa de acusar mudança em outra aba.
 - 2026-12-30: um período inventado no endereço de Vendas vale como "Este mês".
 
+### Alterado
+
+- 2026-12-30: o custo padrão dos Pokémon ex passa de R$ 0,50 para R$ 5,00, inclusive nas vendas ainda não entregues.
+
 ### Adicionado
 
 - 2026-12-30: topo temático em Cartas: os Pokémon das cartas mais caras da lista saem das próprias cartas e dão a cor da página; o aviso de custo padrão vira um botão que filtra.

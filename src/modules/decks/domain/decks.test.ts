@@ -19,7 +19,7 @@ describe("resumo do deck", () => {
   });
   it("soma o custo padrão e aponta quais cartas o usam", () => {
     const deck = summary({ cards: [{ cardId: "me01-086", quantity: 2 }, { cardId: "sv06-130", quantity: 1 }], pendingLines: [] });
-    expect(deck.costCents).toBe(1950); // 2 x 0,50 + 18,50
+    expect(deck.costCents).toBe(2850); // 2 x 5,00 + 18,50
     expect(deck.standardCost.map((card) => card.id)).toEqual(["me01-086"]);
   });
   it("conta cópias pelo nome, somando impressões e poupando energia básica", () => {
