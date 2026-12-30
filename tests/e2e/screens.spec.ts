@@ -714,6 +714,8 @@ test("deck builder no celular: o catálogo sobe sobre o deck e a página não ro
   const grip = page.getByText("Adicionar cartas");
   const top = async () => (await grip.boundingBox())!.y;
   const drag = async (by: number) => {
+    // Com o painel ainda em movimento, o clique cairia fora do cabeçalho.
+    await grip.evaluate((el) => Promise.all(el.closest("[data-snap]")!.getAnimations().map((animation) => animation.finished)));
     const box = (await grip.boundingBox())!;
     await page.mouse.move(box.x + 20, box.y + 10);
     await page.mouse.down();
