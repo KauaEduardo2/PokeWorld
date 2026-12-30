@@ -4,7 +4,7 @@ import { summarizeDeck } from "@/modules/decks/domain/deck";
 import { buildImport, buildListIndex, readDeckList } from "@/modules/decks/domain/import-list";
 import { exampleCards, exampleMarks, exampleSales, exampleToday } from "@tests/support/example/data";
 import {
-  bestSellers, canEdit, deliverSale, deliveryBlockers, filterSales, moveSale, periodRange, periodTotals, saleFigures, statusFilters, statusLabels, type Sale, type SaleDetail,
+  bestSellers, canEdit, deliverSale, deliveryBlockers, filterSales, moveSale, periodRange, periodTotals, saleFigures, statusLabels, type Sale, type SaleDetail,
 } from "./sale";
 
 const index = new Map(exampleCards.map((card) => [card.id, card]));
@@ -34,8 +34,8 @@ describe("custo da venda", () => {
 });
 
 describe("andamento", () => {
-  it("só oferece as quatro situações do negócio no filtro", () => {
-    expect(statusFilters.map((status) => statusLabels[status])).toEqual(["Orçamento", "Em montagem", "Concluído", "Entregue"]);
+  it("oferece no filtro as quatro situações e as canceladas", () => {
+    expect(Object.values(statusLabels)).toEqual(["Orçamento", "Em montagem", "Concluído", "Entregue", "Cancelada"]);
   });
   it("monta e conclui com pendências, mas não entrega", () => {
     const pending = { ...done, list: { ...list, pendingLines: ["1 X"] } };
@@ -91,9 +91,19 @@ describe("filtros", () => {
 
   it("combina busca e situação", () => {
     const sales = [quote, { ...delivered, id: 2, customer: "José" }, { ...moveSale(quote, "cancelled"), id: 3 }];
-    expect(ids(sales, {})).toEqual([2, 3, 1]);
+    expect(ids(sales, {})).toEqual([2, 1]);
     expect(ids(sales, { search: "jose" })).toEqual([2]);
     expect(ids(sales, { status: "quote" })).toEqual([1]);
+  });
+  it("venda cancelada só aparece quando pedida", () => {
+    const sales = [quote, { ...moveSale(quote, "cancelled"), id: 3, customer: "José" }];
+    expect(ids(sales, {})).toEqual([1]);
+    expect(ids(sales, { search: "jose" })).toEqual([]);
+    expect(ids(sales, { status: "cancelled" })).toEqual([3]);
+  });
+  it("cancelada aparece em qualquer período", () => {
+    const sales = [{ ...moveSale(quote, "cancelled"), id: 3 }];
+    expect(ids(sales, { status: "cancelled", period: "este-mes" }, "2027-02-10")).toEqual([3]);
   });
   it("encomenda aberta não some quando o mês vira", () => {
     const sales = [{ ...done, id: 1 }, { ...delivered, id: 2 }];

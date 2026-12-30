@@ -1,9 +1,8 @@
 // Dados fictícios, só para os testes. Nunca vão ao banco de uso.
 import { isInRotation, withCost } from "@/modules/catalog/domain/card";
 import type { DeckCard, DeckList } from "@/modules/decks/domain/deck";
-import { lastMonths } from "@/modules/dashboard/domain/results";
 import type { SaleDetail, SaleStatus } from "@/modules/sales/domain/sale";
-import { dayToDate, toDay } from "@/shared/date";
+import { dayToDate, lastMonths, toDay } from "@/shared/date";
 import cards from "./cards.json";
 import lists from "./deck-lists.json";
 

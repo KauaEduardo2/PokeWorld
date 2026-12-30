@@ -16,6 +16,7 @@ import { Scene } from "@/shared/ui/scene";
 import { toneOf, toneStyle } from "@/shared/ui/tone";
 import { canEdit, deliveryBlockers, progress, statusLabels, type Sale, type SaleDetail } from "../domain/sale";
 import { changeStatusAction } from "../server/actions";
+import { CancelSaleDialog } from "./cancel-sale-dialog";
 import { StatusBadge } from "./status-badge";
 
 const titleId = "sale-title";
@@ -27,7 +28,8 @@ export function SaleView({ sale: loaded }: { sale: SaleDetail }) {
 
   const cover = cardIndex.get(sale.coverCardId ?? "");
   const { costCents, profitCents } = figuresOf(sale);
-  const standard = canEdit(sale) ? summaryOf(sale.list).standardCost.length : 0;
+  const summary = canEdit(sale) ? summaryOf(sale.list) : null;
+  const standard = summary?.standardCost.length ?? 0;
   const cancelled = sale.status === "cancelled";
   const soldCards = new Map(sale.soldCards?.map((line) => [line.cardId, line]));
   const lines: CardLine[] = resolveCards(sale.soldCards ?? sale.list.cards, cardIndex).map(({ card, quantity }) => {
@@ -56,7 +58,7 @@ export function SaleView({ sale: loaded }: { sale: SaleDetail }) {
 
       <div className="space-y-10 py-8 md:px-4">
         {!cancelled && <Progress sale={sale} />}
-        <Actions sale={sale} />
+        <Actions sale={sale} summary={summary} />
 
         <div className="grid gap-10 lg:grid-cols-2">
           <section>
@@ -148,14 +150,15 @@ const next: Partial<Record<Sale["status"], { to: "assembling" | "done"; label: s
 
 const standardCostText = (count: number) => (count === 1 ? "1 carta está com o custo padrão." : `${count} cartas estão com o custo padrão.`);
 
-function Actions({ sale }: { sale: SaleDetail }) {
-  const { cardIndex, marks, keepSale, summaryOf } = useWorkspace();
+/** `summary` só existe enquanto a venda pode ser editada. */
+function Actions({ sale, summary }: { sale: SaleDetail; summary: ReturnType<ReturnType<typeof useWorkspace>["summaryOf"]> | null }) {
+  const { cardIndex, marks, keepSale } = useWorkspace();
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [dialog, setDialog] = useState<"deliver" | "cancel" | null>(null);
   if (sale.status === "cancelled") return null;
   const step = next[sale.status];
-  const standard = canEdit(sale) ? summaryOf(sale.list).standardCost.length : 0;
+  const standard = summary?.standardCost.length ?? 0;
   const blocked = deliveryBlockers(sale.list, cardIndex, marks).length > 0;
 
   /** Com a gravação a caminho, fechar a janela daria a impressão de ter desistido. */
@@ -175,15 +178,14 @@ function Actions({ sale }: { sale: SaleDetail }) {
       return;
     }
     keepSale(result.value);
-    // O botão usado pode sumir com a mudança; o título é um lugar estável para o foco.
-    requestAnimationFrame(() => document.getElementById(titleId)?.focus());
+    focusTitle();
   }
 
   return (
     <div>
-      {canEdit(sale) && (
+      {summary && (
         <div className="mb-4 empty:hidden">
-          <DeckIssues list={sale.list} summary={summaryOf(sale.list)} editHref={`/vendas/${sale.id}/editar`} />
+          <DeckIssues list={sale.list} summary={summary} editHref={`/vendas/${sale.id}/editar`} />
           {sale.status === "done" && blocked && <p className="mt-3">Para entregar, todas as cartas precisam estar definidas.</p>}
         </div>
       )}
@@ -209,7 +211,14 @@ function Actions({ sale }: { sale: SaleDetail }) {
             Editar
           </Link>
         )}
-        <button type="button" className="btn-secondary text-danger" onClick={() => setDialog("cancel")}>
+        <button
+          type="button"
+          className="btn-secondary text-danger"
+          onClick={() => {
+            setFailure(null);
+            setDialog("cancel");
+          }}
+        >
           Cancelar venda
         </button>
       </div>
@@ -230,25 +239,14 @@ function Actions({ sale }: { sale: SaleDetail }) {
         </Dialog>
       )}
       {dialog === "cancel" && (
-        <Dialog label="Cancelar venda" onClose={closeDialog}>
-          <h2 className="text-2xl font-semibold tracking-tight">Cancelar esta venda?</h2>
-          <p className="mt-2 text-ink-soft">
-            {sale.status === "delivered" ? "Ela sai do faturamento. Devolva o Pix ao cliente por fora: o sistema não faz isso. " : ""}
-            Uma venda cancelada não pode ser reaberta.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-2">
-            <button type="button" className="btn-secondary" aria-disabled={saving} onClick={closeDialog}>
-              Manter como está
-            </button>
-            <button type="button" className="btn-secondary text-danger" aria-disabled={saving} onClick={() => change("cancelled")}>
-              {saving ? "Salvando" : "Cancelar venda"}
-            </button>
-          </div>
-        </Dialog>
+        <CancelSaleDialog sale={sale} onClose={() => setDialog(null)} onFailure={setFailure} onCancelled={focusTitle} />
       )}
     </div>
   );
 }
+
+// O botão usado pode sumir com a mudança; o título é um lugar estável para o foco.
+const focusTitle = () => requestAnimationFrame(() => document.getElementById(titleId)?.focus());
 
 /** A venda usa uma carta que entrou no catálogo depois que esta aba abriu: só a página inteira a traz. */
 export function ReloadPage() {

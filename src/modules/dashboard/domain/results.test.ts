@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { artworkUrl } from "@/integrations/pokeapi/images";
 import { formatCents } from "@/shared/money";
 import { averageTicket, netProfit } from "@/modules/sales/domain/sale";
-import { changePercent, describeChange, lastMonths, monthName } from "./results";
+import { changePercent, describeChange, monthName } from "./results";
+import { lastMonths } from "@/shared/date";
 
 describe("resultado do mês", () => {
   it("confere com a conta feita à mão", () => {

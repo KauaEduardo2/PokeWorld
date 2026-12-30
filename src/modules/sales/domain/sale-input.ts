@@ -19,4 +19,6 @@ export type SaleContent = z.output<typeof saleContentSchema>;
 export type SaleContentInput = z.input<typeof saleContentSchema>;
 
 export const saleKeySchema = z.object({ id: z.int().positive().max(4_294_967_295), version: z.int().positive() });
+/** A venda e a versão que a pessoa estava vendo. */
+export type SaleKey = z.output<typeof saleKeySchema>;
 export const nextStatusSchema = z.enum(["assembling", "done", "delivered", "cancelled"]);

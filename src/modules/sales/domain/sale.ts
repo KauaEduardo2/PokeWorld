@@ -1,5 +1,6 @@
 import type { CardIndex } from "@/modules/catalog/domain/card";
 import { resolveCards, summarizeDeck, type DeckList } from "@/modules/decks/domain/deck";
+import { lastMonths, monthRange } from "@/shared/date";
 import { BusinessError } from "@/shared/errors";
 import { matchesSearch, normalizeText } from "@/shared/text";
 
@@ -14,8 +15,6 @@ export type SaleStatus = keyof typeof statusLabels;
 
 /** Caminho normal de uma encomenda, na ordem. */
 export const progress: SaleStatus[] = ["quote", "assembling", "done", "delivered"];
-/** Cancelada não é etapa: aparece na lista, mas não no filtro. */
-export const statusFilters = progress;
 
 const transitions: Record<SaleStatus, SaleStatus[]> = {
   quote: ["assembling", "cancelled"],
@@ -27,6 +26,8 @@ const transitions: Record<SaleStatus, SaleStatus[]> = {
 
 /** Cópia da carta no momento da entrega. */
 export type SoldCard = { cardId: string; quantity: number; name: string; setCode: string; number: string; unitCostCents: number };
+
+export const soldCost = (cards: readonly SoldCard[]) => cards.reduce((sum, card) => sum + card.unitCostCents * card.quantity, 0);
 
 /** Uma venda nas listas e no painel. */
 export type Sale = {
@@ -81,8 +82,7 @@ export function deliverSale(sale: SaleDetail, cards: CardIndex, marks: readonly 
   const soldCards = resolveCards(sale.list.cards, cards).map(({ card, quantity }) => ({
     cardId: card.id, quantity, name: card.name, setCode: card.setCode, number: card.number, unitCostCents: card.costCents,
   }));
-  const soldCostCents = soldCards.reduce((sum, card) => sum + card.unitCostCents * card.quantity, 0);
-  return { ...sale, status: "delivered", deliveredOn: day, soldCards, soldCostCents };
+  return { ...sale, status: "delivered", deliveredOn: day, soldCards, soldCostCents: soldCost(soldCards) };
 }
 
 /** Demais mudanças de andamento. A entrega tem função própria porque congela os custos. */
@@ -135,25 +135,26 @@ export type Period = keyof typeof periodLabels;
 
 export function periodRange(period: string, today: string): [from: string, to: string] {
   if (period === "tudo") return ["0000-01-01", "9999-12-31"];
-  const month = today.slice(0, 7);
-  if (period !== "mes-passado") return [`${month}-01`, `${month}-31`];
-  const previous = new Date(`${month}-01T00:00:00Z`);
-  previous.setUTCMonth(previous.getUTCMonth() - 1);
-  const text = previous.toISOString().slice(0, 7);
-  return [`${text}-01`, `${text}-31`];
+  const [previous, current] = lastMonths(today, 2);
+  return monthRange((period === "mes-passado" ? previous : current)!);
 }
 
-export type SaleFilter = { search: string; period: string; status: string };
+type SaleFilter = { search: string; period: string; status: string };
 
 /** A venda pertence ao dia da entrega; antes dela, ao dia em que foi feita. */
 export const saleDay = (sale: Sale) => sale.deliveredOn ?? sale.quotedOn;
 export const newestFirst = (a: Sale, b: Sale) => saleDay(b).localeCompare(saleDay(a)) || b.id - a.id;
 
+/** Sem situação escolhida valem as vendas em uso: cancelada fica de fora. */
+export const isListed = (sale: Pick<Sale, "status">, status = "") => (status ? sale.status === status : sale.status !== "cancelled");
+
 export function filterSales(sales: readonly Sale[], filter: SaleFilter, today: string) {
   const [from, to] = periodRange(filter.period, today);
   // Encomenda aberta é trabalho deste mês, mesmo que tenha começado em outro.
-  const inPeriod = (sale: Sale) => (saleDay(sale) >= from && saleDay(sale) <= to) || (filter.period === "este-mes" && isOpen(sale));
+  // Cancelada é consulta de arquivo: quem a pede vê todas, para não sumir a que acabou de sair de "em aberto".
+  const inPeriod = (sale: Sale) =>
+    filter.status === "cancelled" || (saleDay(sale) >= from && saleDay(sale) <= to) || (filter.period === "este-mes" && isOpen(sale));
   return sales
-    .filter((sale) => matchesSearch(filter.search, sale.customer, sale.deckName) && inPeriod(sale) && (!filter.status || sale.status === filter.status))
+    .filter((sale) => matchesSearch(filter.search, sale.customer, sale.deckName) && inPeriod(sale) && isListed(sale, filter.status))
     .toSorted(newestFirst);
 }

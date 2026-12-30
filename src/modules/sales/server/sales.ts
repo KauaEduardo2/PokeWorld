@@ -10,11 +10,10 @@ import { writeInBusiness } from "@/modules/identity/server/write";
 import { businessDay, dayToDate, toDay } from "@/shared/date";
 import { db } from "@/shared/db";
 import { BusinessError } from "@/shared/errors";
-import { canEdit, deliverSale, moveSale, type Sale, type SaleDetail, type SaleStatus, type SoldCard } from "../domain/sale";
-import type { SaleContent } from "../domain/sale-input";
+import { canEdit, deliverSale, moveSale, soldCost, type Sale, type SaleDetail, type SaleStatus, type SoldCard } from "../domain/sale";
+import { saleKeySchema, type SaleContent, type SaleKey } from "../domain/sale-input";
 
 type Tx = Prisma.TransactionClient;
-type SaleKey = { id: number; version: number };
 
 const summary = {
   number: true, version: true, customerName: true, deckName: true, coverCardId: true, status: true,
@@ -65,6 +64,12 @@ export async function listSales({ businessId }: BusinessContext): Promise<Sale[]
 
 export const getSale = ({ businessId }: BusinessContext, id: number) => readSale(db, businessId, id);
 
+/** A venda do endereço, ou `null` quando o número não existe ou nem é um número. */
+export async function findSale(context: BusinessContext, address: string) {
+  const id = saleKeySchema.shape.id.safeParse(Number(address));
+  return id.success ? getSale(context, id.data) : null;
+}
+
 async function readSale(client: Pick<Tx, "sale">, businessId: string, id: number): Promise<SaleDetail | null> {
   const row = await client.sale.findUnique({
     where: { businessId_number: { businessId, number: id } },
@@ -80,7 +85,7 @@ async function readSale(client: Pick<Tx, "sale">, businessId: string, id: number
     notes: row.notes ?? "",
     list: toDeckList(row.listText, row.cards.map(toLine)),
     soldCards,
-    soldCostCents: soldCards && soldCards.reduce((sum, card) => sum + card.unitCostCents * card.quantity, 0),
+    soldCostCents: soldCards && soldCost(soldCards),
   };
 }
 

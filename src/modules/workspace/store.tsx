@@ -8,6 +8,7 @@ import { buildCoverIndex } from "@/modules/decks/domain/cover";
 import { summarizeDeck, type DeckList } from "@/modules/decks/domain/deck";
 import { buildListIndex } from "@/modules/decks/domain/import-list";
 import { bestSellers, isOpen, saleFigures, type Sale, type SaleDetail } from "@/modules/sales/domain/sale";
+import { monthRange } from "@/shared/date";
 import type { ActionResult } from "@/shared/errors";
 
 /** O que o servidor carrega ao abrir o sistema. */
@@ -94,7 +95,7 @@ function useWorkspaceState({ cards: loadedCards, marks, sales: loadedSales, toda
       today,
       summaryOf: (list: Pick<DeckList, "cards" | "pendingLines">) => summarizeDeck(list, cardIndex, marks),
       figuresOf: (sale: Pick<Sale, "list" | "soldCostCents" | "priceCents">) => saleFigures(sale, cardIndex, marks),
-      bestOfMonth: bestSellers(sales, `${today.slice(0, 7)}-01`),
+      bestOfMonth: bestSellers(sales, monthRange(today.slice(0, 7))[0]),
       /** Cartas das encomendas abertas. */
       neededCards: new Set(openSales.flatMap((sale) => linesOf(sale).map((card) => card.cardId))),
       /** Encomendas abertas que levam a carta. */

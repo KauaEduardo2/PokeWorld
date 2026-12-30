@@ -4,7 +4,7 @@ import { useId, useMemo, useRef } from "react";
 import { CardImage } from "@/modules/catalog/ui/card-image";
 import { useWorkspace } from "@/modules/workspace/store";
 import { FormField } from "@/shared/ui/form-field";
-import { MAX_LIST_LENGTH, type DeckList } from "../domain/deck";
+import { DECK_SIZE, MAX_LIST_LENGTH, type DeckList } from "../domain/deck";
 import { buildImport, readDeckList, type ImportedLine } from "../domain/import-list";
 
 const deckTexts = {
@@ -93,7 +93,7 @@ export function ListImport({ list, onChange, loose = false }: { list: DeckList; 
         <>
           {!reading.sizeMatches && (
             <p className="panel-warning mt-3">
-              {reading.declaredTotal === null ? "O deck deveria ter 60 cartas." : `A lista diz ter ${reading.declaredTotal} cartas, mas li ${reading.size}.`}
+              {reading.declaredTotal === null ? `O deck deveria ter ${DECK_SIZE} cartas.` : `A lista diz ter ${reading.declaredTotal} cartas, mas li ${reading.size}.`}
             </p>
           )}
           {rows.length > 0 && (

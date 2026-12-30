@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { findCover } from "@/modules/decks/domain/cover";
-import { emptyList, type DeckList } from "@/modules/decks/domain/deck";
+import { emptyList } from "@/modules/decks/domain/deck";
 import { DeckArt } from "@/modules/decks/ui/deck-art";
 import { ListImport } from "@/modules/decks/ui/list-import";
 import { send, useWorkspace } from "@/modules/workspace/store";
@@ -28,10 +28,6 @@ export function SaleForm({ sale: loaded }: { sale?: SaleDetail }) {
   return <Form sale={sale} />;
 }
 
-/** Só o que a pessoa preenche: serve para saber se há algo a perder. */
-const contentOf = (deckName: string, customer: string, dueOn: string, price: string, notes: string, list: DeckList) =>
-  JSON.stringify([deckName, customer, dueOn, price, notes, list.text, list.choices]);
-
 function Form({ sale }: { sale: SaleDetail | undefined }) {
   const router = useRouter();
   const { coverIndex, figuresOf, keepSale } = useWorkspace();
@@ -41,7 +37,8 @@ function Form({ sale }: { sale: SaleDetail | undefined }) {
   const [price, setPrice] = useState(centsToInput(sale?.priceCents ?? null));
   const [notes, setNotes] = useState(sale?.notes ?? "");
   const [list, setList] = useState(sale?.list ?? emptyList);
-  const content = contentOf(deckName, customer, dueOn, price, notes, list);
+  // Só o que a pessoa preenche: serve para saber se há algo a perder.
+  const content = JSON.stringify([deckName, customer, dueOn, price, notes, list.text, list.choices]);
   const [initialContent] = useState(content);
   const [submitted, setSubmitted] = useState(false);
   const [progress, setProgress] = useState<"editing" | "saving" | "saved">("editing");
@@ -83,8 +80,8 @@ function Form({ sale }: { sale: SaleDetail | undefined }) {
     }
     setProgress("saving");
     setFailure(null);
-    const content = { deckName, customer, dueOn: dueOn || null, priceCents, notes, list: { text: list.text, choices: list.choices } };
-    const result = await send(sale ? editSaleAction({ id: sale.id, version: sale.version }, content) : createSaleAction(creationKey, content));
+    const input = { deckName, customer, dueOn: dueOn || null, priceCents, notes, list: { text: list.text, choices: list.choices } };
+    const result = await send(sale ? editSaleAction({ id: sale.id, version: sale.version }, input) : createSaleAction(creationKey, input));
     if (!result.ok) {
       setProgress("editing");
       setFailure(result.error);

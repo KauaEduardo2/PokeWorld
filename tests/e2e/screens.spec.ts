@@ -116,7 +116,7 @@ test("busca: digitar logo após clicar no menu não perde letras", async ({ page
 
 test("vendas: filtros só com o que o negócio usa", async ({ page }) => {
   await go(page, "Vendas");
-  await expect(page.getByLabel("Situação").locator("option")).toHaveText(["Todas", "Orçamento", "Em montagem", "Concluído", "Entregue"]);
+  await expect(page.getByLabel("Situação").locator("option")).toHaveText(["Ativas", "Orçamento", "Em montagem", "Concluído", "Entregue", "Cancelada"]);
   await expect(page.getByLabel("Deck", { exact: true })).toHaveCount(0);
   await expect(page.getByLabel("Pagamento")).toHaveCount(0);
   await expect(page.getByRole("navigation").getByRole("link", { name: "Decks" })).toHaveCount(0);
@@ -188,6 +188,93 @@ test("vendas: os números acompanham os filtros, e a lista vazia oferece saída"
   await expect(figure("Total vendido")).toHaveText(total!);
   await expect(page.getByLabel(/^Buscar/)).toHaveValue("");
   await expect(page.getByRole("group", { name: "Lista de vendas" })).toBeFocused();
+});
+
+test("vendas: a rota das encomendas conta por etapa e filtra a lista", async ({ page }) => {
+  await go(page, "Vendas");
+  const route = page.getByRole("group", { name: "Andamento das encomendas" });
+  await expect(route.getByRole("button")).toHaveCount(4);
+  const quote = route.getByRole("button", { name: /^Orçamento/ });
+  await expect(quote).toHaveAccessibleName("Orçamento 2 vendas");
+  await quote.press("Enter");
+  await expect(quote).toHaveAttribute("aria-pressed", "true");
+  await expect(quote).toBeFocused();
+  await expect(page).toHaveURL(/situacao=quote/);
+  await expect(page.getByLabel("Situação")).toHaveValue("quote");
+  await expect(page.getByRole("status")).toHaveText("2 vendas");
+  // As outras paradas continuam contadas com uma etapa escolhida.
+  await expect(route.getByRole("button", { name: /^Concluído/ })).toHaveAccessibleName("Concluído 1 venda");
+  await page.waitForTimeout(900);
+  expect(await violations(page)).toEqual([]);
+  // Sair com o cursor não refaz a entrada dos Pokémon.
+  const done = route.getByRole("button", { name: /^Concluído/ });
+  await done.hover();
+  await page.mouse.move(0, 0);
+  expect(await done.locator("img").first().evaluate((img) => img.getAnimations().length && img.getAnimations().filter((animation) => animation.playState === "running").length)).toBe(0);
+  // Nenhum desenho invade a parada vizinha, em nenhuma largura.
+  for (const width of [360, 768, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const spills = await route.getByRole("button").evaluateAll((stops) =>
+      stops.flatMap((stop) => {
+        const box = stop.getBoundingClientRect();
+        return [...stop.querySelectorAll("img")].filter((img) => img.offsetParent && (img.getBoundingClientRect().left < box.left - 1 || img.getBoundingClientRect().right > box.right + 1)).map(() => stop.textContent);
+      }),
+    );
+    expect(spills, `em ${width}`).toEqual([]);
+  }
+  await quote.press("Enter");
+  await expect(quote).toHaveAttribute("aria-pressed", "false");
+  await expect(page).not.toHaveURL(/situacao/);
+});
+
+test.describe(() => {
+  test.use({ shop: "lixeira" });
+
+  test("vendas: o lixinho cancela pela lista, e a cancelada só volta quando pedida", async ({ page }) => {
+    await go(page, "Vendas");
+    // A lista mostra o desenho do Pokémon no lugar do recorte da carta.
+    await expect(page.getByRole("row", { name: /venda 86/ }).locator('img[src*="official-artwork"]')).toHaveCount(1);
+    const link = page.getByRole("link", { name: /venda 86$/ });
+    const trash = page.getByRole("button", { name: /^Cancelar venda 86,/ });
+    const count = page.getByRole("status");
+    const before = parseInt((await count.textContent())!);
+
+    await trash.press("Enter");
+    const dialog = page.getByRole("dialog", { name: "Cancelar venda" });
+    await expect(dialog).toContainText("Venda 86, Mega Gardevoir ex");
+    await page.waitForTimeout(400);
+    expect(await violations(page)).toEqual([]);
+    await dialog.getByRole("button", { name: "Manter como está" }).click();
+    await expect(trash).toBeFocused();
+    await expect(link).toBeVisible();
+
+    // Sem servidor: o aviso diz qual venda e recebe o foco, para não ficar fora da tela.
+    await page.route("**/vendas", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
+    await trash.click();
+    await dialog.getByRole("button", { name: "Cancelar venda" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Venda 86: Sem resposta do servidor" })).toBeFocused();
+    await expect(link).toBeVisible();
+    await page.unroute("**/vendas");
+
+    await trash.click();
+    await dialog.getByRole("button", { name: "Cancelar venda" }).click();
+    await expect(link).toHaveCount(0);
+    await expect(count).toHaveText(`${before - 1} vendas`);
+    await expect(page.getByRole("group", { name: "Lista de vendas" })).toBeFocused();
+
+    // Gravada: continua fora depois de recarregar, e aparece quando pedida, sem lixinho.
+    await page.reload();
+    await expect(link).toHaveCount(0);
+    await page.getByLabel("Situação").selectOption("cancelled");
+    await expect(link).toBeVisible();
+    await expect(trash).toHaveCount(0);
+
+    await page.getByLabel("Situação").selectOption("");
+    for (const width of [360, 390, 768]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await overflow(page), `em ${width}`).toBe(0);
+    }
+  });
 });
 
 test("formulário de venda: avisa antes de descartar o que foi digitado", async ({ page }) => {
@@ -439,6 +526,16 @@ test.describe(() => {
     await page.getByLabel("Valor da venda, em reais").fill("299");
     await page.getByRole("button", { name: "Salvar orçamento" }).click();
     await expect(page.getByText(/^Venda 1,/)).toBeVisible();
+
+    // Só com canceladas, as telas dizem isso e mostram onde elas estão.
+    await go(page, "Vendas");
+    await page.getByRole("button", { name: /^Cancelar venda 1,/ }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Cancelar venda" }).click();
+    await expect(page.getByRole("heading", { name: "Nenhuma venda ativa" })).toBeVisible();
+    await page.getByRole("button", { name: "Ver canceladas" }).click();
+    await expect(page.getByRole("link", { name: /venda 1$/ })).toBeVisible();
+    await page.getByRole("navigation").getByRole("link", { name: "Painel" }).click();
+    await expect(page.getByRole("heading", { name: "Nenhuma venda ativa" })).toBeVisible();
   });
 });
 

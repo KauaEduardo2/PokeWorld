@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useWorkspace } from "@/modules/workspace/store";
-import { averageTicket, isOpen, netProfit, newestFirst, periodTotals } from "@/modules/sales/domain/sale";
+import { averageTicket, isListed, isOpen, netProfit, newestFirst, periodTotals } from "@/modules/sales/domain/sale";
 import { SalesTable } from "@/modules/sales/ui/sales-table";
+import { lastMonths, monthRange } from "@/shared/date";
 import { formatCents } from "@/shared/money";
 import { EmptyState, Figures } from "@/shared/ui/page";
-import { changePercent, describeChange, lastMonths, monthName } from "../domain/results";
+import { changePercent, describeChange, monthName } from "../domain/results";
 import { Hero } from "./hero";
 import { Orders } from "./orders";
 import { ResultsChart } from "./results-chart";
@@ -16,12 +17,12 @@ const MONTHS = 6;
 
 export function DashboardView() {
   const { sales, today } = useWorkspace();
-  const months = lastMonths(today, MONTHS).map((month) => ({ month, ...periodTotals(sales, `${month}-01`, `${month}-31`) }));
+  const months = lastMonths(today, MONTHS).map((month) => ({ month, ...periodTotals(sales, ...monthRange(month)) }));
   const [previous, current] = months.slice(-2);
   if (!previous || !current) throw new Error("O painel precisa de dois meses de dados.");
   const profit = netProfit(current);
   const ticket = averageTicket(current);
-  const latest = sales.toSorted(newestFirst).slice(0, 5);
+  const latest = sales.filter((sale) => isListed(sale)).toSorted(newestFirst).slice(0, 5);
 
   return (
     <>
@@ -60,9 +61,9 @@ export function DashboardView() {
         {latest.length > 0 ? (
           <SalesTable sales={latest} />
         ) : (
-          <EmptyState title="Nenhuma venda ainda">
+          <EmptyState title={sales.length === 0 ? "Nenhuma venda ainda" : "Nenhuma venda ativa"}>
             <Link href="/vendas/nova" className="btn-secondary">
-              Criar a primeira venda
+              {sales.length === 0 ? "Criar a primeira venda" : "Criar uma venda"}
             </Link>
           </EmptyState>
         )}
