@@ -112,6 +112,8 @@ describe("criação e edição", () => {
     try {
       const edited = await editSale(shop, seen, content({ customer: "Bia" }));
       expect(edited).toMatchObject({ customer: "Bia", coverCardId: dragapult, list: seen.list });
+      // A resposta se perdeu: repetir não é conflito, mesmo com a lista relida hoje saindo diferente.
+      expect(await editSale(shop, seen, content({ customer: "Bia" }))).toEqual(edited);
       // Mudou a lista: aí sim vale a rotação nova.
       const relisted = await editSale(shop, edited, content({ list: { text: "2 Dragapult ex TWM 130", choices: {} } }));
       expect(relisted.list.pendingLines).toEqual(["2 Dragapult ex TWM 130"]);
@@ -126,6 +128,8 @@ describe("criação e edição", () => {
     expect(log).not.toMatch(/Fulana|Flores/);
   });
   it("recusa conteúdo inválido", () => {
+    // Sem este controle, uma base inválida faria todos os casos passarem.
+    expect(saleContentSchema.safeParse({ ...content(), customer: "" }).success).toBe(true);
     for (const wrong of [{ priceCents: -1 }, { priceCents: 1.5 }, { deckName: "  " }, { dueOn: "2026-02-30" }, { dueOn: "0026-12-01" }, { list: { text: "x".repeat(10_001), choices: {} } }]) {
       expect(saleContentSchema.safeParse({ ...content(), customer: "", ...wrong }).success).toBe(false);
     }

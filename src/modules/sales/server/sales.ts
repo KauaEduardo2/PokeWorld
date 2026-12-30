@@ -142,10 +142,11 @@ async function finish(tx: Tx, context: BusinessContext, id: number, action: stri
   return saved;
 }
 
-const isSame = (sale: SaleDetail, { fields, lines }: Prepared) =>
+/** Se a venda gravada já é o que a pessoa enviou. Lista intocada não é relida, então texto e escolhas iguais bastam. */
+const isSame = (sale: SaleDetail, { fields, lines, choices }: Prepared) =>
   sale.customer === fields.customerName && sale.deckName === fields.deckName && sale.priceCents === fields.priceCents &&
   sale.notes === (fields.notes ?? "") && sale.dueOn === (fields.dueOn && toDay(fields.dueOn)) &&
-  JSON.stringify(sale.list) === JSON.stringify(toDeckList(fields.listText, lines));
+  (sameList(sale, fields.listText, choices) || JSON.stringify(sale.list) === JSON.stringify(toDeckList(fields.listText, lines)));
 
 /**
  * Cria um orçamento. A mesma chave nunca cria duas vendas: se a resposta se perdeu e a pessoa salvou de novo,
