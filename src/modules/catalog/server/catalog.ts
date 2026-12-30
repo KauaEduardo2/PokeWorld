@@ -4,6 +4,7 @@ import type { BusinessContext } from "@/modules/identity/server/context";
 import { businessDay, dayToDate } from "@/shared/date";
 import { db } from "@/shared/db";
 import { withCost, type Card, type CardCategory } from "../domain/card";
+import { findCommonVersions } from "../domain/common-version";
 
 /** Marcas da rotação mais recente já em vigor. */
 export async function currentMarks(now = new Date()): Promise<string[]> {
@@ -18,7 +19,7 @@ export async function currentMarks(now = new Date()): Promise<string[]> {
 
 const withSet = { set: { select: { namePt: true, code: true, printedTotal: true } } } as const;
 
-const toCard = (row: Prisma.CardGetPayload<{ include: typeof withSet }>, ownCents: number | null): Card =>
+const toCard = (row: Prisma.CardGetPayload<{ include: typeof withSet }>, ownCents: number | null, commonId: string | null = null): Card =>
   withCost({
     id: row.id,
     name: row.namePt,
@@ -33,6 +34,7 @@ const toCard = (row: Prisma.CardGetPayload<{ include: typeof withSet }>, ownCent
     pokemonId: row.artworkId,
     energyType: row.energyType,
     image: row.imageUrl,
+    commonId,
   }, ownCents);
 
 /**
@@ -51,7 +53,8 @@ export async function loadCatalog({ businessId }: BusinessContext): Promise<{ ca
     db.cardCost.findMany({ where: { businessId }, select: { cardId: true, unitCostCents: true } }),
   ]);
   const costOf = new Map(costs.map((cost) => [cost.cardId, cost.unitCostCents]));
-  return { cards: rows.map((row) => toCard(row, costOf.get(row.id) ?? null)), marks, loadedAt };
+  const commonOf = findCommonVersions(rows.map((row) => ({ ...row, setTotal: row.set.printedTotal })));
+  return { cards: rows.map((row) => toCard(row, costOf.get(row.id) ?? null, commonOf.get(row.id) ?? null)), marks, loadedAt };
 }
 
 /** Algumas cartas, dentro de uma gravação: o custo é o do momento em que o negócio foi travado. */

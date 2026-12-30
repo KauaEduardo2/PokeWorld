@@ -21,6 +21,8 @@ export type Card = {
   energyType: string | null;
   /** Endereço de uma das fontes liberadas; ver integrations/card-images. */
   image: string | null;
+  /** Em full art, promocional e afins: a impressão comum da mesma carta. `null` se já é comum ou se não há outra. Só `loadCatalog` preenche. */
+  commonId: string | null;
   /** O custo definido pelo negócio ou, sem ele, o padrão. */
   costCents: number;
   /** Ainda no valor padrão, à espera de alguém conferir. Energia básica não entra: o padrão dela já é o custo certo. */

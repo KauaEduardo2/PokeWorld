@@ -8,6 +8,7 @@ const items = [
   { href: "/", label: "Painel" },
   { href: "/vendas", label: "Vendas" },
   { href: "/cartas", label: "Cartas" },
+  { href: "/wishlist", label: "Wishlist" },
 ];
 
 export function MainNav() {

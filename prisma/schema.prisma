@@ -211,6 +211,8 @@ model Card {
   artworkId      Int?     @map("artwork_id")
   energyType     String?  @map("energy_type") @db.VarChar(16)
   imageUrl       String?  @map("image_url") @db.VarChar(255)
+  /// Resumo do que a carta faz no jogo: impressões da mesma carta têm o mesmo. Vazia em energia básica.
+  gameplayKey    String?  @map("gameplay_key") @db.Char(16)
   /// Carta que saiu da rotação fica inativa, nunca é apagada.
   active         Boolean  @default(true)
   updatedAt      DateTime @updatedAt @map("updated_at")

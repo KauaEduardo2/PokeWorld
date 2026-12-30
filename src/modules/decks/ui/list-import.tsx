@@ -7,7 +7,10 @@ import { FormField } from "@/shared/ui/form-field";
 import { MAX_LIST_LENGTH, type DeckList } from "../domain/deck";
 import { buildImport, readDeckList, type ImportedLine } from "../domain/import-list";
 
-const sample = `Pokémon: 3
+const deckTexts = {
+  label: "Lista do deck",
+  hint: "Cole a lista exportada do Pokémon TCG Live. Para corrigir uma linha, mude o texto.",
+  sample: `Pokémon: 3
 4 Dreepy TWM 128
 4 Drakloak TWM 129
 3 Dragapult ex TWM 130
@@ -19,17 +22,31 @@ Trainer: 2
 Energy: 1
 4 Basic {P} Energy MEE 5
 
-Total Cards: 22`;
+Total Cards: 22`,
+};
 
-/** Campo para colar a lista. A leitura acompanha o texto; em caso de dúvida, a pessoa escolhe a carta. */
-export function ListImport({ list, onChange }: { list: DeckList; onChange: (list: DeckList) => void }) {
+const looseTexts: typeof deckTexts = {
+  label: "Lista de cartas",
+  hint: "Uma carta por linha: nome, sigla e número. A quantidade é opcional.",
+  sample: `2 Dragapult ex TWM 200
+Dreepy TWM 128
+Ultra Ball MEG 131`,
+};
+
+/**
+ * Campo para colar a lista. A leitura acompanha o texto; em caso de dúvida, a pessoa escolhe a carta.
+ * `loose`: cartas avulsas, e não um deck. Só mostra as linhas que dependem da pessoa.
+ */
+export function ListImport({ list, onChange, loose = false }: { list: DeckList; onChange: (list: DeckList) => void; loose?: boolean }) {
   const { listIndex, marks } = useWorkspace();
-  const reading = useMemo(() => readDeckList(list.text, listIndex, marks), [list.text, listIndex, marks]);
+  const reading = useMemo(() => readDeckList(list.text, listIndex, marks, { loose }), [list.text, listIndex, marks, loose]);
   const field = useRef<HTMLTextAreaElement>(null);
+  const texts = loose ? looseTexts : deckTexts;
+  const rows = loose ? reading.lines.filter((line) => line.cardId === null) : reading.lines;
   const pending = buildImport(reading.lines, list.choices).pendingLines.length;
 
   function update(text: string, choices: DeckList["choices"]) {
-    const { lines } = readDeckList(text, listIndex, marks);
+    const { lines } = readDeckList(text, listIndex, marks, { loose });
     // Só guarda escolhas de linhas presentes: a de uma lista apagada não pode valer para a próxima.
     const kept = Object.fromEntries(Object.entries(choices).filter(([raw]) => lines.some((line) => line.raw === raw)));
     onChange({ text, choices: kept, ...buildImport(lines, kept) });
@@ -37,7 +54,7 @@ export function ListImport({ list, onChange }: { list: DeckList; onChange: (list
 
   return (
     <div>
-      <FormField label="Lista do deck" hint="Cole a lista exportada do Pokémon TCG Live. Para corrigir uma linha, mude o texto.">
+      <FormField label={texts.label} hint={texts.hint}>
         {(props) => (
           <textarea
             {...props}
@@ -56,7 +73,7 @@ export function ListImport({ list, onChange }: { list: DeckList; onChange: (list
           type="button"
           className="btn-secondary mt-3"
           onClick={() => {
-            update(sample, {});
+            update(texts.sample, {});
             field.current?.focus(); // este botão some com o texto preenchido
           }}
         >
@@ -79,16 +96,18 @@ export function ListImport({ list, onChange }: { list: DeckList; onChange: (list
               {reading.declaredTotal === null ? "O deck deveria ter 60 cartas." : `A lista diz ter ${reading.declaredTotal} cartas, mas li ${reading.size}.`}
             </p>
           )}
-          <ul className="mt-5 divide-y divide-line border-y border-line" aria-label="Cartas da lista">
-            {reading.lines.map((line) => (
-              <ImportedRow
-                key={line.line}
-                line={line}
-                choice={list.choices[line.raw]}
-                onChoose={(cardId) => update(list.text, { ...list.choices, [line.raw]: cardId })}
-              />
-            ))}
-          </ul>
+          {rows.length > 0 && (
+            <ul className="mt-5 divide-y divide-line border-y border-line" aria-label="Cartas da lista">
+              {rows.map((line) => (
+                <ImportedRow
+                  key={line.line}
+                  line={line}
+                  choice={list.choices[line.raw]}
+                  onChoose={(cardId) => update(list.text, { ...list.choices, [line.raw]: cardId })}
+                />
+              ))}
+            </ul>
+          )}
         </>
       )}
     </div>

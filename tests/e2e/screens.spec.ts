@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test as base, type Page } from "@playwright/test";
 import { dashboardTitle, sessionFile, type Shop } from "./fixtures";
 import { checkScreen, overflow, violations } from "./helpers";
@@ -35,6 +36,7 @@ for (const [path, name, heading] of [
   ["/vendas/86", "Venda", "Mega Gardevoir ex"],
   ["/vendas/86/editar", "Venda-editar", "Editar venda"],
   ["/cartas", "Cartas", "Cartas"],
+  ["/wishlist", "Wishlist", "Wishlist"],
 ] as const) {
   test(`tela ${name}: imagens carregam, nada estoura e é acessível`, async ({ page }) => {
     await page.goto(path);
@@ -444,4 +446,141 @@ test("endereço de venda que não existe", async ({ page }) => {
     await page.goto(`/vendas/${id}`);
     await expect(page.getByRole("heading", { name: /não existe/ })).toBeVisible();
   }
+});
+
+test("wishlist: gera a imagem só quando pedida, inteira na tela, e volta à lista", async ({ page }) => {
+  const picture = page.getByRole("img", { name: /^Cartas da wishlist/ });
+  const save = page.getByRole("button", { name: "Baixar PNG" });
+  const generate = page.getByRole("button", { name: "Gerar imagem" });
+  const field = page.getByLabel("Lista de cartas");
+  const large: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().startsWith("https://assets.tcgdex.net/")) large.push(request.url());
+  });
+  await go(page, "Wishlist");
+  await expect(generate).toBeDisabled();
+
+  await field.fill("Dreepy TWM 128\nCarta Que Não Existe");
+  await expect(page.getByText("Defina a linha pendente para gerar a imagem.")).toBeVisible();
+  // Só aparecem as linhas que dependem da pessoa; as que conferem não ocupam a tela.
+  const rows = page.getByRole("list", { name: "Cartas da lista" }).getByRole("listitem");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("Carta Que Não Existe");
+  await expect(generate).toBeDisabled();
+  await field.fill("Dreepy TWM 128\nDragapult ex TWM 999");
+  await rows.getByRole("radio", { name: /TWM 200$/ }).check({ force: true });
+  await expect(generate).toBeEnabled();
+
+  const list = "2 Dragapult ex TWM 200\nDragapult ex TWM 130\nDreepy TWM 128\nBasic Psychic Energy MEE 13";
+  await field.fill(list);
+  await expect(rows).toHaveCount(0);
+  await expect(generate).toBeEnabled();
+  await checkScreen(page, "Wishlist-preenchida");
+  expect(large, "nada é baixado antes de pedir a imagem").toEqual([]);
+
+  await generate.press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "Imagem da wishlist" })).toBeFocused();
+  await expect(picture).toHaveAccessibleName("Cartas da wishlist: 2 Dragapult ex, 1 Dragapult ex, 1 Dreepy, 1 Energia Psíquica", { timeout: 20_000 });
+  expect(await readPng(page)).toEqual({ width: 4 * 600 + 3 * 30, height: 838, corner: 0, gap: 0, card: 255 });
+  await checkScreen(page, "Wishlist-imagem");
+  await fitsScreen();
+
+  await page.goBack();
+  await expect(field).toHaveValue(list);
+  await expect(generate).toBeFocused();
+  const common = page.getByRole("button", { name: "Usar versões comuns" });
+  await common.press("Enter");
+  await expect(common).toHaveAttribute("aria-pressed", "true");
+  await generate.click();
+  await expect(picture).toHaveAccessibleName("Cartas da wishlist: 3 Dragapult ex, 1 Dreepy, 1 Energia Psíquica", { timeout: 20_000 });
+  expect(await readPng(page)).toMatchObject({ width: 3 * 600 + 2 * 30, corner: 0, card: 255 });
+  await page.getByRole("button", { name: "Voltar à lista" }).click();
+  await expect(field).toHaveValue(list);
+  await expect(common).toHaveAttribute("aria-pressed", "true");
+
+  // O menu também volta à lista, e o "voltar" depois dele reabre a imagem. Recarregar começa do zero.
+  await generate.click();
+  await expect(picture).toBeVisible({ timeout: 20_000 });
+  await go(page, "Wishlist");
+  await expect(field).toHaveValue(list);
+  await page.goBack();
+  await expect(picture).toBeVisible({ timeout: 20_000 });
+  await page.reload();
+  await expect(field).toHaveValue("");
+
+  /** Sem rolagem em nenhum tamanho, com a imagem toda visível. */
+  async function fitsScreen() {
+    for (const [width, height] of [[1440, 900], [1366, 650], [768, 1024], [390, 844], [360, 640]] as const) {
+      await page.setViewportSize({ width, height });
+      // Ao mudar o tamanho, as cartas são rearrumadas e a imagem é refeita: vale a que ficou pronta.
+      await expect(async () => {
+        const extra = await page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight);
+        expect(extra, `rolagem em ${width}x${height}`).toBe(0);
+        const box = await picture.boundingBox();
+        expect(box, `imagem em ${width}x${height}`).not.toBeNull();
+        expect(box!.y + box!.height).toBeLessThanOrEqual(height);
+        expect(box!.height).toBeGreaterThan(150);
+      }).toPass({ timeout: 10_000 });
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
+
+  async function readPng(current: Page) {
+    const downloading = current.waitForEvent("download");
+    await save.click();
+    const file = await downloading;
+    await expect(save).toBeFocused();
+    expect(file.suggestedFilename()).toMatch(/^wishlist-\d{4}-\d{2}-\d{2}\.png$/);
+    const bytes = await readFile(await file.path());
+    expect(bytes.subarray(1, 4).toString()).toBe("PNG");
+    // Opacidade no canto da primeira carta, no vão entre as duas primeiras e no meio da primeira.
+    return current.evaluate(async (base64) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob());
+      const context = new OffscreenCanvas(image.width, image.height).getContext("2d")!;
+      context.drawImage(image, 0, 0);
+      const alpha = (x: number, y: number) => context.getImageData(x, y, 1, 1).data[3];
+      return { width: image.width, height: image.height, corner: alpha(1, 1), gap: alpha(615, 400), card: alpha(300, 400) };
+    }, bytes.toString("base64"));
+  }
+});
+
+test("wishlist: carta sem imagem sai com o nome, e falha da rede permite repetir", async ({ page }) => {
+  const picture = page.getByRole("img", { name: /^Cartas da wishlist/ });
+  const field = page.getByLabel("Lista de cartas");
+  const generate = page.getByRole("button", { name: "Gerar imagem" });
+  const source = /assets\.tcgdex\.net\/pt\/sv\/sv06\/128\//;
+  await go(page, "Wishlist");
+
+  await page.route(source, (route) => route.fulfill({ status: 404, headers: { "access-control-allow-origin": "*" } }));
+  await field.fill("Dreepy TWM 128\nDragapult ex TWM 130");
+  await generate.click();
+  await expect(page.getByText("Sem imagem disponível, sai só com o nome: Dreepy TWM 128.")).toBeVisible({ timeout: 20_000 });
+  await expect(picture).toBeVisible();
+  await page.screenshot({ path: "test-results/Wishlist-sem-imagem.png" });
+
+  await page.unroute(source);
+  await page.route(source, (route) => route.abort());
+  await page.getByRole("button", { name: "Voltar à lista" }).click();
+  await field.fill("Dreepy TWM 128");
+  await generate.click();
+  const alert = page.getByRole("alert").filter({ hasText: "Não consegui montar a imagem" });
+  await expect(alert).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("button", { name: "Baixar PNG" })).toBeDisabled();
+  await page.unroute(source);
+  await alert.getByRole("button", { name: "Tentar de novo" }).press("Enter");
+  await expect(picture).toBeVisible({ timeout: 20_000 });
+  await expect(alert).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: "Imagem da wishlist" })).toBeFocused();
+
+  // Rearrumar as cartas sem internet mantém a imagem que já estava pronta.
+  await page.getByRole("button", { name: "Voltar à lista" }).click();
+  await field.fill("Dreepy TWM 128\nDragapult ex TWM 130");
+  await generate.click();
+  await expect(picture).toBeVisible({ timeout: 20_000 });
+  await page.route(source, (route) => route.abort());
+  const failed = page.waitForEvent("console", (message) => message.text().includes("Falha ao consultar"));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await failed;
+  await expect(picture).toBeVisible();
+  await expect(alert).toHaveCount(0);
 });

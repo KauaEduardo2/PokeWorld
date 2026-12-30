@@ -17,6 +17,8 @@ export type DeckList = {
   pendingLines: string[];
 };
 
+export const emptyList: DeckList = { text: "", choices: {}, cards: [], pendingLines: [] };
+
 export function resolveCards(cards: readonly DeckCard[], index: CardIndex) {
   return cards.map(({ cardId, quantity }) => {
     const card = index.get(cardId);

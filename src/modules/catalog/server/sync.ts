@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { cardImageUrl, isKnownCardImage, limitlessImage } from "@/integrations/card-images";
 import { mapLimited, request } from "@/integrations/http";
 import { artworkIdFor } from "@/integrations/pokeapi/artwork-id";
@@ -74,13 +75,24 @@ export async function downloadCatalog(marks: readonly string[], checkedImages: R
       namePt: translated?.name ?? card.name,
       category: categories[card.category],
       regulationMark: card.regulationMark ?? null,
-      isBasicEnergy: card.category === "Energy" && isBasicEnergyName(card.name),
+      isBasicEnergy: isBasicEnergy(card),
       artworkId: card.category === "Pokemon" ? artworkIdFor(card.name, card.dexId?.[0], artworks) : null,
       energyType: card.types?.[0]?.toLowerCase() ?? null,
       imageUrl,
+      gameplayKey: gameplayKeyOf(card),
     };
   });
   return { sets: [...sets.values()], cards };
+}
+
+const isBasicEnergy = ({ category, name }: TcgdexCard) => category === "Energy" && isBasicEnergyName(name);
+
+/** Mesmo nome não basta: há Pokémon homônimos com ataques diferentes, até na mesma expansão. */
+function gameplayKeyOf(card: TcgdexCard) {
+  if (isBasicEnergy(card)) return null;
+  const { name, hp, attacks = [], abilities = [] } = card;
+  const rules = [name, hp ?? null, attacks.map((attack) => [attack.name ?? null, attack.damage ?? null]), abilities.map((ability) => ability.name ?? null)];
+  return createHash("sha256").update(JSON.stringify(rules)).digest("hex").slice(0, 16);
 }
 
 /** As promocionais não têm total impresso, embora a fonte às vezes informe um. */
@@ -94,7 +106,7 @@ function fetchSetsInPortuguese(setIds: readonly string[], portuguese: readonly T
 
 const energyDetail = (card: TcgdexBrief, set: TcgdexSet): TcgdexCard => ({ ...card, category: "Energy", set: { id: set.id } });
 
-const fields = ["setId", "number", "nameEn", "namePt", "category", "regulationMark", "isBasicEnergy", "artworkId", "energyType", "imageUrl"] as const;
+const fields = ["setId", "number", "nameEn", "namePt", "category", "regulationMark", "isBasicEnergy", "artworkId", "energyType", "imageUrl", "gameplayKey"] as const;
 
 /** Grava só o que mudou, tudo junto ou nada. Carta que não veio fica inativa. */
 export async function saveCatalog({ sets, cards }: Catalog, client: PrismaClient = db) {

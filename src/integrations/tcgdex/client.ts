@@ -23,6 +23,9 @@ const cardDetail = z.object({
   types: z.array(z.string()).optional(),
   energyType: z.string().optional(),
   regulationMark: z.string().optional(),
+  hp: z.number().optional(),
+  attacks: z.array(z.object({ name: z.string().optional(), damage: z.union([z.number(), z.string()]).optional() })).optional(),
+  abilities: z.array(z.object({ name: z.string().optional() })).optional(),
   set: z.object({ id: z.string() }),
 });
 

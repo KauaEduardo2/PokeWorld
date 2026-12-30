@@ -1,0 +1,107 @@
+import { useEffect, useRef, useState } from "react";
+import type { Card } from "@/modules/catalog/domain/card";
+import { shortList } from "@/shared/text";
+import { bestColumns, printName, type WishlistCard } from "../domain/wishlist";
+import { drawWishlist, savePng } from "./draw-wishlist";
+
+type Drawing = { ok: boolean; missing: Card[] };
+
+/** A imagem pronta, inteira na tela e sem rolagem, para baixar ou capturar. */
+export function WishlistImage({ cards, fileName, onBack }: { cards: readonly WishlistCard[]; fileName: string; onBack: () => void }) {
+  const [attempt, setAttempt] = useState(0);
+  const [drawing, setDrawing] = useState<Drawing | null>(null);
+  const [saving, setSaving] = useState<"idle" | "saving" | "failed">("idle");
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [columns, setColumns] = useState<number | null>(null);
+  const area = useRef<HTMLDivElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => title.current?.focus(), []);
+  // Só a janela muda a arrumação: seguir a própria área redesenharia sem parar quando um aviso a encolhesse.
+  useEffect(() => {
+    const arrange = () => area.current && setColumns(bestColumns(cards.length, { width: area.current.clientWidth, height: area.current.clientHeight }));
+    arrange();
+    window.addEventListener("resize", arrange);
+    return () => window.removeEventListener("resize", arrange);
+  }, [cards.length]);
+  useEffect(() => {
+    if (columns === null) return;
+    const request = new AbortController();
+    drawWishlist(canvas.current!, cards, columns, request.signal)
+      .then((missing) => missing && setDrawing({ ok: true, missing }))
+      .catch((error: unknown) => {
+        console.error(error);
+        // Ao rearrumar, uma falha não tira da tela a imagem que já estava pronta.
+        if (!request.signal.aborted) setDrawing((shown) => (shown?.ok ? shown : { ok: false, missing: [] }));
+      });
+    return () => request.abort();
+  }, [cards, columns, attempt]);
+
+  const ready = drawing?.ok === true;
+
+  async function download() {
+    if (saving === "saving") return;
+    setSaving("saving");
+    try {
+      await savePng(canvas.current!, fileName);
+      setSaving("idle");
+    } catch (error) {
+      console.error(error);
+      setSaving("failed");
+    }
+  }
+
+  return (
+    // A altura desconta o menu do celular, que fica no topo, e as margens da página.
+    <section className="flex h-[calc(100dvh-8rem)] min-h-72 flex-col gap-3 md:h-[calc(100dvh-1.5rem)]">
+      <div className="flex flex-wrap items-center gap-2">
+        <h1 ref={title} tabIndex={-1} className="mr-auto text-2xl font-semibold tracking-tight outline-none">
+          Imagem da wishlist
+        </h1>
+        <button type="button" onClick={onBack} className="btn-secondary">
+          Voltar à lista
+        </button>
+        <button type="button" onClick={download} disabled={!ready} aria-disabled={saving === "saving"} className="btn-primary">
+          {saving === "saving" ? "Gerando PNG" : "Baixar PNG"}
+        </button>
+      </div>
+      <div className="checkerboard min-h-0 flex-1 rounded-2xl border border-line p-3">
+        <div ref={area} className="relative flex size-full items-center justify-center">
+          <p role="status" className={drawing ? "sr-only" : "rounded-full bg-paper px-4 py-2 font-medium"}>
+            {!drawing ? "Montando a imagem." : ready ? "Imagem pronta." : ""}
+          </p>
+          <canvas
+            ref={canvas}
+            role="img"
+            aria-label={`Cartas da wishlist: ${cards.map(({ card, quantity }) => `${quantity} ${card.name}`).join(", ")}`}
+            className={`absolute inset-0 size-full object-contain ${ready ? "" : "hidden"}`}
+          />
+          {drawing && !ready && (
+            <div role="alert" className="panel-danger">
+              <p>Não consegui montar a imagem. Confira a internet e tente de novo.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setDrawing(null);
+                  setAttempt(attempt + 1);
+                  title.current?.focus(); // este botão some durante a tentativa
+                }}
+                className="btn-secondary mt-3 text-ink"
+              >
+                Tentar de novo
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+      {saving === "failed" && (
+        <p role="alert" className="panel-danger">
+          Não consegui gerar o PNG. Tente de novo ou tire um print da tela.
+        </p>
+      )}
+      {drawing && drawing.missing.length > 0 && (
+        <p className="panel-warning">Sem imagem disponível, {drawing.missing.length === 1 ? "sai" : "saem"} só com o nome: {shortList(drawing.missing.map(printName))}.</p>
+      )}
+    </section>
+  );
+}

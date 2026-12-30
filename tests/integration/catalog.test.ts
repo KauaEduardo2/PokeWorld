@@ -7,7 +7,7 @@ import { createContext, resetTestDatabase } from "../support/database";
 const set = { id: "sv06", nameEn: "Twilight Masquerade", namePt: "Máscaras do Crepúsculo", code: "TWM", releaseDate: new Date("2024-05-24"), printedTotal: 167 };
 const card = (number: string, changes: Partial<CatalogCard> = {}): CatalogCard => ({
   id: `sv06-${number}`, setId: "sv06", number, nameEn: "Dreepy", namePt: "Dreepy", category: "pokemon", regulationMark: "H",
-  isBasicEnergy: false, artworkId: 885, energyType: "dragon", imageUrl: null, ...changes,
+  isBasicEnergy: false, artworkId: 885, energyType: "dragon", imageUrl: null, gameplayKey: null, ...changes,
 });
 
 beforeEach(resetTestDatabase);
@@ -40,6 +40,16 @@ describe("gravação do catálogo", () => {
       { id: "sv06-129", name: "Novo nome", setCode: "TWM", costCents: 50 },
     ]);
     expect(await saveCatalog({ sets: [set], cards: first })).toMatchObject({ created: 0, updated: 2, retired: 0 });
+  });
+  it("entrega em cada carta especial a versão comum", async () => {
+    await saveCatalog({ sets: [set], cards: [card("130", { gameplayKey: "dragapult" }), card("200", { gameplayKey: "dragapult" }), card("201", { gameplayKey: "outra" })] });
+    const { cards } = await loadCatalog(await createContext("Loja A"));
+    expect(cards.map(({ id, commonId }) => [id, commonId])).toEqual([["sv06-130", null], ["sv06-200", "sv06-130"], ["sv06-201", null]]);
+  });
+  it("preenche a chave da versão comum em carta que já estava no banco", async () => {
+    await saveCatalog({ sets: [set], cards: [card("130")] });
+    expect(await saveCatalog({ sets: [set], cards: [card("130", { gameplayKey: "dragapult" })] })).toMatchObject({ created: 0, updated: 1 });
+    expect(await db.card.findUnique({ where: { id: "sv06-130" } })).toMatchObject({ gameplayKey: "dragapult" });
   });
   it("recusa resposta vazia ou muito menor, sem mexer no que há", async () => {
     await saveCatalog({ sets: [set], cards: ["1", "2", "3", "4"].map((number) => card(number)) });
@@ -87,6 +97,19 @@ describe("download do catálogo", () => {
     expect(cards.find((item) => item.id === "sv06-128")).toMatchObject({ category: "pokemon", artworkId: 885, energyType: "dragon", imageUrl: "https://assets.tcgdex.net/pt/sv/sv06/128" });
     expect(cards.find((item) => item.id === "mee-013")).toMatchObject({ namePt: "Energia Psíquica", isBasicEnergy: true, regulationMark: null, imageUrl: expect.stringMatching(/MEE_013_R_PT_LG\.png$/) });
     expect(cards.find((item) => item.id === "sve-013")).toMatchObject({ isBasicEnergy: true, imageUrl: null });
+  });
+  it("reconhece a mesma carta em outra impressão pelo que ela faz, e não só pelo nome", async () => {
+    const detail = (id: string, damage: number) => ({ ...(responses["/en/cards/sv06-128"] as object), id, localId: id.split("-")[1], hp: 70, attacks: [{ name: "Bite", damage }] });
+    stub({
+      "/en/cards?regulationMark=eq:H": ["sv06-128", "sv06-190", "sv06-191"].map((id) => brief(id, "Dreepy")),
+      "/en/cards/sv06-128": detail("sv06-128", 40), "/en/cards/sv06-190": detail("sv06-190", 40), "/en/cards/sv06-191": detail("sv06-191", 50),
+    });
+    const { cards } = await downloadCatalog(["H"]);
+    const key = (id: string) => cards.find((item) => item.id === id)!.gameplayKey;
+    expect(key("sv06-128")).toMatch(/^[0-9a-f]{16}$/);
+    expect(key("sv06-190")).toBe(key("sv06-128"));
+    expect(key("sv06-191")).not.toBe(key("sv06-128"));
+    expect(key("mee-013")).toBeNull();
   });
   it("troca de fonte quando a imagem anunciada não existe, sem repetir a conferência já feita", async () => {
     const image = async (checked?: Set<string>) => (await downloadCatalog(["H"], checked)).cards.find((item) => item.id === "sv06-128")!.imageUrl;

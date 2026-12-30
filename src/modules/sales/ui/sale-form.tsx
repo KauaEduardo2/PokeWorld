@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { findCover } from "@/modules/decks/domain/cover";
-import type { DeckList } from "@/modules/decks/domain/deck";
+import { emptyList, type DeckList } from "@/modules/decks/domain/deck";
 import { DeckArt } from "@/modules/decks/ui/deck-art";
 import { ListImport } from "@/modules/decks/ui/list-import";
 import { send, useWorkspace } from "@/modules/workspace/store";
@@ -17,8 +17,6 @@ import { UnsavedGuard } from "@/shared/ui/unsaved-guard";
 import { canEdit, isPlausibleDay, type SaleDetail } from "../domain/sale";
 import { createSaleAction, editSaleAction } from "../server/actions";
 import { ReloadPage, SaleNotFound } from "./sale-view";
-
-const emptyList: DeckList = { text: "", choices: {}, cards: [], pendingLines: [] };
 
 /** Cria um orçamento ou altera uma encomenda que ainda não foi entregue. */
 export function SaleForm({ sale: loaded }: { sale?: SaleDetail }) {

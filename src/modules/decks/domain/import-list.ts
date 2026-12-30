@@ -43,7 +43,8 @@ export function buildListIndex(cards: readonly Card[]): ListIndex {
   return { byName, energies, byPrint: new Map(cards.map((card) => [printKey(card.setCode, card.number), card])) };
 }
 
-export function readDeckList(text: string, index: ListIndex, marks: readonly string[]) {
+/** `loose`: cartas avulsas, e não um deck. Linha sem quantidade vale uma carta, e não se esperam 60. */
+export function readDeckList(text: string, index: ListIndex, marks: readonly string[], { loose = false } = {}) {
   const lines: ImportedLine[] = [];
   let declaredTotal: number | null = null;
 
@@ -55,11 +56,11 @@ export function readDeckList(text: string, index: ListIndex, marks: readonly str
       declaredTotal = Number(total[2]);
       return;
     }
-    lines.push({ line: position + 1, raw, ...readLine(raw, index, marks) });
+    lines.push({ line: position + 1, raw, ...readLine(loose && !/^\d{1,2}x?\s/.test(raw) ? `1 ${raw}` : raw, index, marks) });
   });
 
   const size = lines.reduce((sum, line) => sum + line.quantity, 0);
-  return { lines, size, declaredTotal, sizeMatches: size === (declaredTotal ?? DECK_SIZE) };
+  return { lines, size, declaredTotal, sizeMatches: size === (declaredTotal ?? (loose ? size : DECK_SIZE)) };
 }
 
 type Reading = Omit<ImportedLine, "line" | "raw">;

@@ -11,9 +11,9 @@ import lists from "./deck-lists.json";
 export const exampleToday = "2026-12-28";
 export const exampleMarks: readonly string[] = ["H", "I", "J"];
 const setTotals: Record<string, number> = { TWM: 167, MEG: 132, ASC: 217 };
-type RawCard = Omit<Parameters<typeof withCost>[0], "setTotal"> & { costCents: number | null };
+type RawCard = Omit<Parameters<typeof withCost>[0], "setTotal" | "commonId"> & { costCents: number | null };
 /** Todas com custo próprio, menos Mega Absol ex, que fica no padrão. Inclui algumas fora da rotação. */
-export const exampleCards = (cards as RawCard[]).map(({ costCents, ...card }) => withCost({ ...card, setTotal: setTotals[card.setCode] ?? 100 }, costCents));
+export const exampleCards = (cards as RawCard[]).map(({ costCents, ...card }) => withCost({ ...card, commonId: null, setTotal: setTotals[card.setCode] ?? 100 }, costCents));
 
 type Template = { name: string; coverCardId: string; priceCents: number; cards: DeckCard[] };
 
