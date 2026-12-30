@@ -1,6 +1,6 @@
 # Arquitetura
 
-**Status:** Next.js, MySQL e TCGdex aceitos em 2026-12-28. Login e isolamento por negócio implementados. Catálogo local e importador são *propostas*.
+**Status:** Next.js, MySQL e TCGdex aceitos em 2026-12-28. Login e isolamento por negócio implementados. Catálogo local e importador implementados em 2026-12-29.
 
 ## Resumo
 
@@ -15,7 +15,8 @@ flowchart LR
   S[Sincronização do catálogo] --> T[TCGdex]
   S --> DB
   S --> P[PokéAPI]
-  U -. imagens .-> T
+  A -. imagens .-> T
+  A -. imagens .-> L[Limitless]
 ```
 
 ## Stack
@@ -24,15 +25,15 @@ flowchart LR
 |---|---|---|
 | Aplicação | Next.js + React | 16.5 / 19.3 |
 | Linguagem | TypeScript, modo estrito | **6.0**: o lint do Next exige menos que 6.1 |
-| Interface | Tailwind + shadcn/ui (Radix) | 4.3 |
+| Interface | Tailwind, com componentes próprios | 4.3 |
 | Banco | MySQL, pelo MariaDB do XAMPP já instalado | 10.4.32 |
 | ORM | Prisma, com `@prisma/adapter-mariadb` | **7.10**: o Better Auth ainda não aceita a 8 |
 | Autenticação | Better Auth, plugins `organization` e `admin` | 1.7 |
 | Validação | Zod | 4.6 |
-| Gráficos | Recharts | 3.11 |
+| Gráficos | SVG próprio | |
 | Testes | Vitest, Playwright | 5.1 / 1.66 |
 
-Compatibilidade conferida pelas dependências declaradas, ainda não por instalação.
+Versões instaladas e conferidas por build e testes.
 
 Dados vêm do servidor, filtros ficam na URL e formulários usam estado local. TanStack Query só se a busca de cartas ou o construtor precisarem.
 
@@ -44,20 +45,22 @@ src/
   modules/
     identity/          sessão, negócio atual, permissões
     catalog/           cartas, expansões, rotação, sincronização
-    decks/             listas, custos, importador
+    decks/             leitura da lista, custo e arte do deck
     sales/  expenses/  dashboard/
+    workspace/         cartas, custos e vendas carregados, compartilhados pelas telas
       domain/          regras puras, sem banco nem React
       server/          casos de uso e consultas
       ui/              componentes do módulo
-      index.ts         única entrada para os outros módulos
   shared/              dinheiro, datas, erros, componentes base
-  integrations/tcgdex/ único lugar que conhece a API
+  integrations/        únicos lugares que conhecem TCGdex, Limitless e PokéAPI
 prisma/  tests/
 ```
 
-- Dependência em um só sentido: Painel → Vendas → Decks → Catálogo. O lint impede atalhos.
+- Dependência em um só sentido: Painel → Vendas → Decks → Catálogo. Os módulos importam arquivos uns dos outros direto, e o sentido depende de revisão. O lint só impede que `app/` e `ui/` acessem o banco.
 - Toda alteração passa por: sessão → negócio e permissão → validação → caso de uso → transação.
 - Dinheiro é inteiro em centavos. O servidor recalcula tudo.
+- As telas gravam por *server actions* (`server/actions.ts` de cada módulo), sempre dentro de `runAction`: sessão, validação com Zod e resposta `{ ok, value | error }`. Só recusa prevista (`BusinessError`) chega à tela; o resto vai para o log.
+- O layout carrega cartas, custos e vendas de uma vez. Depois de gravar, a tela usa a venda devolvida pelo servidor. Outra aba busca a mudança ao voltar a ser usada, menos no formulário, e a versão da venda impede que ela sobrescreva algo.
 
 ## Vários negócios
 
@@ -99,7 +102,7 @@ Cadastro público desligado (`disableSignUp`) e criação de negócios bloqueada
 | Cartas H, I e J em inglês | 3.381 |
 | Também em português | 3.340; 41 existem só em inglês |
 | Sem imagem em português | 165, todas promocionais (SVP e MEP) |
-| Energias básicas | sem imagem na API; usam arte própria |
+| Energias básicas | 40, sem imagem na API; usam a fonte reserva |
 | Siglas de expansão repetidas nesse recorte | nenhuma |
 
 ### Idioma
@@ -109,17 +112,28 @@ O código `pt-br` da TCGdex traz só 11 expansões, do jogo digital Pocket. **As
 ### Sincronização
 
 - O catálogo permitido é pequeno, então fica copiado no nosso banco. A busca é local, rápida e funciona com a TCGdex fora do ar.
-- A carga usa consultas filtradas por marca, com poucas chamadas simultâneas. Roda por comando e ao mudar a rotação.
-- Carta que sai da rotação é marcada como inativa, nunca apagada: decks e vendas antigas dependem dela.
-- Resposta da API é validada. Falha no meio mantém o catálogo anterior.
+- A carga usa consultas filtradas por marca, com poucas chamadas simultâneas. Roda por `npm run cards:sync`: na primeira vez, ao sair uma expansão e ao mudar a rotação. Levou cerca de dois minutos.
+- Carta que sai da rotação é marcada como inativa, nunca apagada: vendas antigas dependem dela.
+- Resposta da API é validada. Falha no meio, ou resposta com menos da metade das cartas, mantém o catálogo anterior.
+- **Imagens:** conferidas uma a uma na primeira vez, porque a TCGdex anuncia algumas que não existem. Ordem: português da TCGdex, português da Limitless, inglês da TCGdex, inglês da Limitless. A Limitless cobre as energias básicas e quase todas as promocionais. Só 10 cartas ficam sem imagem: 7 promocionais e as 3 Mew de letra da 30C.
+- O catálogo inteiro vai para o navegador no primeiro carregamento: 3.421 cartas, 1,1 MB antes da compressão. Medido em 2026-12-29: ler uma lista leva menos de 1 ms e buscar, 9 ms. Rever se for para a internet.
 
 ### Artes dos Pokémon
 
 A TCGdex fornece cartas, não a arte do Pokémon sozinho. Ela informa o número da Pokédex de cada carta, e com ele a [PokéAPI](https://pokeapi.co/docs/v2) devolve a arte.
 
 - Formas Mega têm registro próprio (`lucario-mega`), escolhido pelo nome da carta. Sem correspondência segura, usa a forma comum.
-- A arte é buscada pelo servidor ao definir a capa do deck e guardada localmente, em tamanho reduzido.
+- O número da arte é definido na sincronização. A imagem vem do site da PokéAPI, reduzida pelo Next.js.
 - Fica em `integrations/pokeapi`. Se falhar, a cena aparece só com a carta.
+
+### Preço na Liga Pokémon
+
+O modal da carta tem um link para a página dela na Liga, onde o preço é consultado. O sistema só monta o endereço, em `integrations/liga-pokemon`: o site bloqueia acesso automático e não é consultado.
+
+- Formato: nome em inglês, número e total impresso, mais sigla e número. Promocionais usam `∞` no lugar do total.
+- O total impresso vem da sincronização (`card_sets.printed_total`).
+- Conferido em 2026-12-29 com um [catálogo público de links](https://github.com/BrenoVns/pokemon), de outubro: 3.262 cartas idênticas. As 109 da DLR que faltavam nele seguem o mesmo formato, sem conferência.
+- As outras 50 abrem a busca pelo nome, com outro texto no botão: energias básicas, três Mew de letra e impressões ausentes do catálogo. A sigla MEE, na Liga, é de outro produto.
 
 ## Cuidados com o MariaDB do XAMPP
 
@@ -143,14 +157,14 @@ Observado nesta máquina, sem alterar nada:
 | Nome diverge | `Dragapult ex TWM 131` (é Tatsugiri) | pede escolha |
 | Impressão fora da rotação | `Boss's Orders PAL 172` | oferece as impressões válidas |
 | Carta fora da rotação | `Nest Ball SVI 181` | avisa que não há versão válida |
-| Número ou sigla inexistente | `TWM 999` | pede busca manual |
+| Número ou sigla inexistente | `TWM 999` | oferece outras impressões da mesma carta, se houver |
 | Linha não reconhecida | texto solto | mostrada, nunca ignorada |
 
-Energias precisam de equivalências próprias (`Basic {R} Energy`, `Basic Fire Energy` e `Fire Energy`), e promocionais podem vir com outra sigla (`PR-SV` no lugar de `SVP`).
+Energia básica usa a impressão pedida; sem ela, a mais nova, porque todas valem o mesmo no jogo. Há equivalências de nome (`Basic {R} Energy`, `Basic Fire Energy` e `Fire Energy`), e promocionais podem vir com outra sigla (`PR-SV` no lugar de `SVP`).
 
-Um deck pode ser salvo com pendências, mas uma venda não pode ser confirmada com elas. Totais por categoria e o total de 60 são conferidos contra a lista.
+A lista é colada na própria venda e relida a cada mudança do texto. A venda pode ser salva com pendências, mas não entregue com elas. Totais por categoria e o total de 60 são conferidos contra a lista.
 
-Um protótipo descartável com 16 linhas inventadas mostrou esses comportamentos em dados reais. **As listas reais do usuário definirão os testes definitivos.**
+Conferido em 2026-12-29 com 12 listas públicas de torneio: das 296 linhas, 294 foram aceitas e 2 pediram escolha (impressão antiga), sem nenhuma errada. Toda carta do catálogo também é reconhecida pela própria linha, em português e em inglês. **As listas reais do usuário definirão os testes definitivos.**
 
 ## Segurança
 

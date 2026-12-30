@@ -1,29 +1,24 @@
 # Banco de dados
 
-**Status:** MySQL aceito em 2026-12-28; identidade e `audit_log` implementados, o restante da modelagem é *proposta*. MariaDB 10.4 do XAMPP com Prisma.
+**Status:** MySQL aceito em 2026-12-28; identidade, `audit_log`, catálogo, custos e vendas implementados; `expenses` ainda é *proposta*. MariaDB 10.4 do XAMPP com Prisma.
 
 ## Ideia central
 
-- **Deck** é a lista, editável.
-- **Venda** guarda uma cópia congelada das cartas e dos custos. Editar deck, carta ou custo depois não altera a venda.
-- **Catálogo** é de todos; **custos, decks, vendas e despesas** são de cada negócio.
+- **Venda** tem nome de deck livre e a própria lista, editável até a entrega. Não há decks salvos.
+- **Na entrega**, cartas e custos são congelados. Mudar o custo da carta depois não altera a venda.
+- **Catálogo** é de todos; **custos, vendas e despesas** são de cada negócio.
 
 ```mermaid
 erDiagram
   businesses ||--o{ members : tem
   users ||--o{ members : participa
   businesses ||--o{ card_costs : define
-  businesses ||--o{ decks : possui
   businesses ||--o{ sales : realiza
   businesses ||--o{ expenses : paga
   card_sets ||--o{ cards : contem
   cards ||--o{ card_costs : custa
-  cards |o--o{ deck_cards : usada_em
-  decks ||--o{ deck_cards : lista
-  deck_imports |o--o{ decks : origina
-  sales ||--|{ sale_items : contem
-  decks |o--o{ sale_items : inspira
-  sale_items ||--|{ sale_item_cards : congela
+  cards |o--o{ sale_cards : usada_em
+  sales ||--o{ sale_cards : lista
 ```
 
 ## Identidade (Better Auth)
@@ -34,39 +29,41 @@ O esquema real está em `prisma/schema.prisma`. No MariaDB, JSON é texto longo 
 
 ## Catálogo, comum a todos
 
-**format_rotations:** `format`, `effective_from`, `source_url`. **format_rotation_marks:** `rotation_id`, `mark`. Vale a linha mais recente já em vigor. Primeira linha: Padrão, H, I e J.
+**format_rotations** e **format_rotation_marks:** vale a linha mais recente já em vigor. A primeira, com H, I e J, é criada pela migração.
 
-**card_sets:** `external_id`, `name_pt`, `name_en`, `abbreviation`, `release_date`, `symbol_url`.
-
-**set_aliases:** `alias`, `set_id`. Ex.: `PR-SV` para SVP.
-
-**cards:** `external_id` (único), `set_id`, `number`, `number_key` (sem zeros à esquerda), `name_pt`, `name_en`, `category`, `types` (JSON), `rarity`, `regulation_mark`, `is_basic_energy`, `dex_id`, `image_pt`, `image_en`, `active`, `synced_at`. Único: (`set_id`, `number_key`).
+**card_sets** e **cards:** a chave é o identificador da TCGdex (`me02.5-142`). `image_url` guarda o endereço já escolhido e `artwork_id`, o número da arte na PokéAPI. `printed_total` é o total impresso da expansão: zero nas promocionais, vazio antes da primeira sincronização. Preenchidas só por `npm run cards:sync`.
 
 ## Dados do negócio
 
 Todas têm `business_id` obrigatório.
 
-**card_costs:** `card_id`, `variant` (normal, reverse, holo), `unit_cost_cents`, `updated_at`. Único por negócio, carta e variante.
+### Custos e vendas
 
-**decks:** `name`, `cover_card_id`, `tone`, `source_import_id`, `notes`, `archived_at`.
+**card_costs:** um custo por carta em cada negócio. Sem linha, vale o custo padrão, calculado na leitura (022). Não separa normal, reverse e holo: a lista importada não traz essa informação e nenhuma tela a usa.
 
-**deck_cards:** `deck_id`, `card_id` (vazio enquanto pendente), `category`, `variant`, `quantity`, `position`, `original_line`, `match_status` (confirmada, escolhida, pendente).
+**sales:** numerada por negócio (1, 2, 3...). Guarda cliente, deck, capa, situação, datas, valor, observações e o texto colado, intacto. `creation_key` impede que um envio repetido crie duas vendas; `version` impede que uma aba antiga apague mudanças de outra.
 
-**deck_imports:** `raw_text`, `created_by`, `created_at`. Nunca é editado.
+**sale_cards:** uma linha para cada linha da lista, inclusive as pendentes (sem carta) e as não entendidas (quantidade zero). `chosen` marca a impressão escolhida pela pessoa. Na entrega, recebe nome, sigla, número e custo da carta, que não mudam mais.
 
-**sales:** `customer_name` (opcional), `status` (proposta, confirmada, em montagem, entregue, cancelada, devolvida), `quoted_on`, `confirmed_on`, `due_on`, `delivered_on`, `paid_on`, `payment_method`, `channel`, `fees_cents`, `shipping_cost_cents`, `notes`.
+**Como grava:**
 
-**sale_items:** `sale_id`, `deck_id`, `deck_name`, `price_cents`, `materials_cost_cents`, `cards_cost_cents`, `frozen_at`.
-
-**sale_item_cards:** `sale_item_id`, `card_id`, `card_name`, `set_abbreviation`, `card_number`, `category`, `variant`, `quantity`, `unit_cost_cents`, `image_url`.
+- O servidor relê a lista com o próprio catálogo. Do navegador vêm só o texto, as escolhas e os campos.
+- Toda gravação passa por `writeInBusiness`, que confere o papel e trava a linha do negócio antes de ler. As gravações de um negócio entram em fila; as de outro não esperam.
+- Criar: usa o próximo número e grava venda e linhas juntas. A mesma `creation_key` devolve a venda já criada.
+- Editar: só antes da entrega e na versão atual; troca as linhas na mesma transação. Se texto e escolhas não mudaram, as linhas ficam como estavam.
+- Entregar: confere pendências, congela e muda a situação em uma transação. O segundo clique é recusado.
+- Cancelar: muda só a situação. Se já foi entregue, mantém data e custos.
+- Quem tem papel de leitura não grava. Toda alteração vai para `audit_log`, sem nome do cliente nem observações.
+- Carta que sair da rotação continua sendo carregada para o negócio que a tem em alguma venda.
+- Data de entrega e de orçamento é o dia em São Paulo.
 
 **expenses:** `spent_on`, `category`, `description`, `amount_cents`.
 
 **audit_log:** `entity`, `entity_id`, `action`, `before`, `after`, `user_id`, `created_at`.
 
-## Pagamento na hora
+## Pagamento
 
-O pagamento é integral e registrado junto com a confirmação da venda, que preenche `paid_on`. A data continua separada do andamento porque a entrega pode ocorrer em outro dia. Pagamento parcial, se um dia existir, vira uma tabela de recebimentos.
+Sempre Pix, integral, contado na entrega. Por isso `delivered_on` também é a data do faturamento, sem coluna de pagamento.
 
 ## Onde o banco fica
 
@@ -81,28 +78,29 @@ Criados por `npm run db:setup`. O `pokeworld_shadow` é um banco auxiliar vazio,
 
 **Nova migração:** gerar o SQL com `prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.prisma --script`, revisar, salvar em uma pasta nova e aplicar com `db:deploy`. Gerar **antes** de criar a pasta. Não usar `migrate dev`, que pode propor apagar o banco.
 
-**Volta das duas primeiras migrações:** só criam tabelas; desfazer é removê-las, o que apaga os dados.
+**Volta das migrações atuais:** só criam tabelas; desfazer é removê-las, o que apaga os dados. O catálogo se refaz com `npm run cards:sync`.
 
 ## Quando o custo congela
 
-- **Proposta:** acompanha a lista e os custos atuais.
-- **Confirmada:** cartas e custos são copiados. Exige lista sem pendências e todos os custos preenchidos.
-- **Até a entrega:** o custo copiado pode ser corrigido para o valor realmente pago, com registro em `audit_log`.
-- **Depois da entrega:** só por correção explícita, também registrada.
+- **Até a entrega:** acompanha a lista e os custos atuais. Pendências e custos no padrão só geram aviso.
+- **Na entrega:** cartas e custos são copiados. Exige lista sem pendências.
+- **Depois:** só por correção explícita, registrada em `audit_log`.
 
 ## Garantias no banco
 
-- Chaves compostas com `business_id`: um deck de um negócio não pode aparecer na venda de outro.
-- Quantidade maior que zero; valores não negativos.
-- Venda confirmada não é apagada; é cancelada. Deck usado em venda é arquivado.
-- Confirmação em uma única transação, protegida contra clique repetido.
+- Chaves compostas com `business_id`: uma carta de venda não pode apontar para a venda de outro negócio.
+- Quantidade maior que zero em toda linha com carta; valores entre zero e R$ 999.999,99.
+- Entregue exige data de entrega; venda em aberto não pode ter uma.
+- Linha congelada por inteiro ou nada.
+- Venda não é apagada; é cancelada.
+- Entrega em uma única transação, protegida contra clique repetido.
 
 `CHECK` pode exigir SQL escrito à mão na migração.
 
 ## Índices iniciais
 
-`sales(business_id, paid_on)`, `sales(business_id, status)`, `expenses(business_id, spent_on)`, `cards(set_id, number_key)` e nomes de carta para busca. Outros só com medição.
+`sales(business_id, delivered_on)`, `sales(business_id, status)`, `expenses(business_id, spent_on)`, `cards(set_id, number)`, único. A busca roda no navegador, sem índice por nome. Outros só com medição.
 
 ## Evolução prevista
 
-**Estoque:** `stock_movements` por negócio, carta e variante, ligado ao item vendido. Não altera as tabelas acima.
+**Estoque:** `stock_movements` por negócio, carta e variante, ligado à carta vendida. Não altera as tabelas acima.

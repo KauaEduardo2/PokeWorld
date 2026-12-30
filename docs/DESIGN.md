@@ -41,8 +41,9 @@ Isso atende aos dois pedidos ao mesmo tempo: presença do universo sem enfeite e
 | Ouro | `#F8EDC8`, `#EAD48E`, `#DCBE62`, `#6E5200` | idem |
 | Aviso | `#8A4B00` sobre `#FFF4E2` | pendências |
 | Ganho | `#17704A` | lucro positivo |
+| Situações | pares `-soft` e `-ink` em `globals.css` | neutro: orçamento; aviso: em montagem; info: concluído; sucesso: entregue; perigo: cancelada |
 
-O tom muda por deck, dentro de um conjunto curto de tons prontos. Nos quatro tons, o texto colorido tem contraste mínimo de 5:1 sobre céu e morros. Cor nunca é o único sinal de estado.
+O tom vem do tipo de energia do Pokémon, dentro de um conjunto curto de tons prontos; sem Pokémon, névoa. Nos quatro tons, o texto colorido tem contraste mínimo de 5:1 sobre céu e morros. Cor nunca é o único sinal de estado.
 
 ## Tipografia
 
@@ -56,7 +57,7 @@ O tom muda por deck, dentro de um conjunto curto de tons prontos. Nos quatro ton
 
 ## Estados
 
-- **Vazio:** silhueta e uma ação. Ex.: "Nenhum deck ainda. Cole uma lista para começar."
+- **Vazio:** silhueta e uma ação. Ex.: "Nenhuma venda com esses filtros."
 - **Pendência:** explica o motivo e mostra as opções com imagem.
 - **Erro:** o que falhou e como seguir, sem perder o que foi digitado.
 - **Carregando:** a mesma estrutura da tela final.
@@ -64,16 +65,18 @@ O tom muda por deck, dentro de um conjunto curto de tons prontos. Nos quatro ton
 
 ## Padrões de tela
 
-- **Listas:** busca e filtros no topo, guardados no endereço; quantidade encontrada anunciada; "Limpar filtros" só quando há filtro; "Mostrar mais" em vez de páginas.
-- **Formulários:** `FormField` liga rótulo, ajuda e erro. Erros aparecem ao salvar, e o foco vai ao primeiro.
+- **Listas:** busca e filtros no topo, guardados no endereço; quantidade encontrada anunciada; "Limpar filtros" só quando há filtro; "Mostrar mais" em vez de páginas. Números no topo resumem a lista filtrada.
+- **Formulários:** `FormField` liga rótulo, ajuda e erro. Erros aparecem ao salvar, e o foco vai ao primeiro. Sair com algo digitado pede confirmação (`UnsavedGuard`); o "voltar" do navegador não é coberto.
+- **Dropdown:** sempre o `Select` de `src/shared/ui/select.tsx` (`SelectField` nos filtros); o lint recusa `<select>` solto. A seta é própria, a 14 px da borda, igual ao recuo do texto. A lista aberta tem o mesmo contorno e raio do campo, com ✓ na opção escolhida. É o `<select>` nativo estilizado por CSS (`base-select`): navegador sem suporte mostra a lista do sistema.
+- **Nova venda:** o nome do deck traz o Pokémon, a carta e o tom enquanto a pessoa digita. No celular, a cena fica acima dos campos.
 - **Dinheiro digitado:** formato `12,50`. Texto ambíguo, como `10.50`, é recusado com explicação.
-- **Custo na lista:** salva ao sair do campo ou com Enter; Esc desfaz.
+- **Custo na lista:** salva ao sair do campo ou com Enter; Esc desfaz; apagar volta ao custo padrão, indicado abaixo do campo.
 - **Janelas:** `Dialog` nativo, para ampliar uma carta ou confirmar algo que não dá para desfazer.
 - **Situação da venda:** etiqueta sempre com texto; a cor só reforça.
 
 ## Imagens
 
-Cartas vêm da TCGdex. As artes e silhuetas dos Pokémon vêm da PokéAPI, cujo aviso declara direitos da The Pokémon Company. Adequado para uso local; revisar antes de abrir a terceiros. As artes ficam atrás de uma camada própria, para que possam ser trocadas por ilustrações originais.
+Cartas vêm da TCGdex e, quando falta a imagem, da Limitless. As artes e silhuetas dos Pokémon vêm da PokéAPI, cujo aviso declara direitos da The Pokémon Company. Adequado para uso local; revisar antes de abrir a terceiros. As artes ficam atrás de uma camada própria, para que possam ser trocadas por ilustrações originais.
 
 ## Referências
 

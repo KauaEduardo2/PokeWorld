@@ -4,15 +4,35 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ## Não lançado
 
-### Alterado
-
-- 2026-12-28: projeto movido para `C:\dev\PokeWorld`, com repositório Git próprio.
-- 2026-12-28: planejamento revisto com as decisões do usuário e segunda direção visual.
-
 ### Adicionado
 
+- 2026-12-29: link na carta ampliada para a página dela na Liga Pokémon, ou para a busca quando não há página conhecida.
+- 2026-12-29: custo padrão de R$ 0,50 por carta e R$ 0,01 por energia básica, editável carta a carta, com aviso na venda e na entrega.
+- 2026-12-29: custos e vendas gravados no banco, com isolamento por negócio, aviso de edição em duas abas e registro de alterações. O painel usa as vendas reais.
+- 2026-12-29: catálogo real no banco (3.421 cartas H, I e J e energias básicas), com `npm run cards:sync`. A importação, a tela de Cartas e a arte do deck passam a usá-lo.
+- 2026-12-29: filtro "Falta o custo nas vendas em aberto" em Cartas.
 - 2026-12-28: telas completas com dados de exemplo, sem gravar: vendas (resumo, filtros, andamento, nova venda), decks (página, edição, duplicação, importação por lista) e cartas (filtros, custo na lista, carta ampliada). O painel usa as mesmas vendas.
 - 2026-12-28: telas de painel, vendas, decks e cartas com dados de exemplo.
 - 2026-12-28: login, primeiro administrador, contexto do negócio, registro de alterações e telas de entrada e início.
 - 2026-12-28: planejamento do produto, com propostas de arquitetura, banco e design, e prévia visual do painel.
 - 2026-12-28: `CLAUDE.md` e documentação inicial em `docs/`.
+
+### Corrigido
+
+- 2026-12-29: a importação não achava cartas fora dos exemplos e trocava a impressão das energias, que agora têm imagem.
+- 2026-12-29: os números do topo de Vendas ignoravam a busca e a situação.
+- 2026-12-29: sair do formulário de venda descartava o que foi digitado sem avisar.
+- 2026-12-29: a busca podia perder letras ao digitar logo após clicar no menu.
+
+### Alterado
+
+- 2026-12-29: todos os dropdowns usam um componente único, com a seta afastada da borda e a lista aberta no design do sistema.
+- 2026-12-29: lista de vendas vazia explica o motivo e oferece uma ação; Cancelada ganha cor própria.
+- 2026-12-29: vendas refeitas: nome de deck livre, lista colada na própria venda, quatro situações, Pix e custos contados na entrega, arte pelo nome.
+- 2026-12-28: projeto movido para `C:\dev\PokeWorld`, com repositório Git próprio.
+- 2026-12-28: planejamento revisto com as decisões do usuário e segunda direção visual.
+
+### Removido
+
+- 2026-12-29: dados de exemplo das telas; seguem só nos testes.
+- 2026-12-29: telas de Decks, filtros de deck e pagamento, taxas, envio e devolução.

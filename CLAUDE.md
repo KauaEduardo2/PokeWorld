@@ -14,6 +14,7 @@ Plataforma web para gerir um negócio de montagem e venda de decks de Pokémon T
 | `npm run db:setup` | cria bancos, usuários e `.env` (só na primeira vez) |
 | `npm run db:deploy` e `npm run db:deploy:test` | aplicam migrações |
 | `npm run admin:create` | primeiro administrador; o usuário digita a senha no terminal |
+| `npm run cards:sync` | baixa ou atualiza o catálogo de cartas (cerca de 2 min) |
 | `npm run dev` | sistema em http://localhost:3000 |
 | `npm run lint`, `npm run typecheck`, `npm run build` | verificações |
 | `npm test` | unidade e integração (banco `pokeworld_test`) |
@@ -85,11 +86,12 @@ Ajuste a profundidade ao tamanho da tarefa: uma correção trivial não exige pl
 - Todo dado de negócio tem `business_id`, obtido da sessão no servidor. Consulta sem contexto de negócio é defeito.
 - Funções de negócio recebem `BusinessContext`, criado só por `resolveBusinessContext`. Toda página interna chama `requireBusinessContext`, mesmo dentro do layout.
 - Rota nova do Better Auth só fica acessível se entrar na lista de `src/app/api/auth/[...all]/route.ts`.
-- Dinheiro é inteiro em centavos. Custo ausente é "incompleto", nunca zero.
-- Venda confirmada não muda por alteração em deck, carta ou custo.
+- Dinheiro é inteiro em centavos. Carta sem custo próprio usa o padrão de `withCost`; lista com pendência é "incompleto", nunca zero.
+- Não há decks salvos: cada venda tem nome livre e a própria lista.
+- Venda entregue não muda por alteração em carta ou custo. O Pix conta na entrega.
 - Cartas: só `pt` e `en`, só marcas em vigor em `format_rotations`, mais energias básicas. Nunca fixar letras no código.
 - O importador nunca escolhe carta duvidosa sozinho nem descarta linha.
-- Chamadas externas só em `integrations/tcgdex` e `integrations/pokeapi`.
+- Chamadas externas só em `src/integrations`. Fonte nova de imagem entra em `card-images.ts` e no `next.config.ts`.
 - O servidor de banco é compartilhado com outro projeto (`medcheck`): nunca tocar em outros bancos nem na configuração global sem autorização.
 
 ## Dados, concorrência e desempenho

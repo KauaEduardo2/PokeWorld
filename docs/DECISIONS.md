@@ -4,6 +4,42 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 022. Custo padrão até alguém ajustar
+
+2026-12-29 · Aceita, a pedido do usuário
+
+- **Contexto:** ninguém preenche 3.421 custos antes de vender. Fontes externas só têm preços em euro e dólar (005).
+- **Decisão:** sem custo próprio, a carta vale R$ 0,50; energia básica, R$ 0,01, pois costuma ser dada. O padrão é calculado ao ler, em `withCost`, e não gravado: carta nova já nasce com ele. Custo digitado sempre prevalece; apagar volta ao padrão.
+- **Alternativa:** gravar o valor em todas as cartas. Descartada porque não distinguiria o que foi conferido nem cobriria cartas novas.
+- **Consequência:** carta cara esquecida no padrão infla o lucro, e a entrega congela esse valor. Por isso a venda e a confirmação de entrega dizem quantas cartas estão no padrão. Os dois valores valem para todos os negócios; viram configuração se surgir outro.
+
+## 021. Custos e vendas gravados, uma gravação por vez em cada negócio
+
+2026-12-29 · Aceita: o usuário aprovou as tabelas e a criação nos dois bancos
+
+- **Contexto:** custos e vendas sumiam ao recarregar. Numeração, edição em duas abas e entrega precisam resistir a repetição e simultaneidade.
+- **Decisão:** toda gravação trava a linha do negócio antes de ler. Venda tem versão, que barra a aba antiga, e chave de criação, que barra duplicata. Lista intocada mantém as cartas definidas, mesmo após uma rotação.
+- **Alternativa:** travar só a venda e os custos de cada carta. Descartada: mais combinações de trava para um ganho que um negócio pequeno não percebe.
+- **Consequência:** duas pessoas do mesmo negócio gravam em fila, por instantes. As telas buscam mudanças ao voltar para a janela, não em tempo real; o formulário aberto não se atualiza sozinho.
+
+## 020. Catálogo no banco, com fonte reserva de imagens
+
+2026-12-29 · Aceita: o usuário pediu as cartas reais e autorizou outras fontes
+
+- **Contexto:** a TCGdex tem todas as cartas H, I e J, mas nenhuma imagem de energia básica e poucas de promocionais.
+- **Decisão:** copiar o catálogo da TCGdex para o banco por comando. Imagem que falta vem da Limitless, em português quando existe.
+- **Alternativas:** Scrydex, só em inglês; pokemontcg.io, sem as energias atuais. A Limitless tinha as 40 em português.
+- **Consequência:** a Limitless não oferece API nem garantia; se a imagem sumir, a próxima sincronização a retira e volta a arte própria. O catálogo só se atualiza quando o comando roda.
+
+## 019. Venda com lista própria, sem decks salvos
+
+2026-12-29 · Aceita, a pedido do usuário
+
+- **Contexto:** cerca de 98% das listas mudam de uma venda para outra, e todo pagamento é por Pix.
+- **Decisão:** a venda tem nome de deck livre e a própria lista. Situações: orçamento, em montagem, concluído e entregue, com cancelamento em qualquer uma. Pix e custos valem na entrega; até lá, tudo é editável. Saem decks, forma de pagamento, taxas, envio e devolução. Substitui a 015 e o momento do congelamento da 010.
+- **Alternativa:** manter decks como modelos opcionais. Descartada pelo custo de telas pouco usadas.
+- **Consequência:** frete pago pelo negócio não reduz o lucro mostrado. Os mais vendidos são agrupados pelo nome escrito. A arte vem do nome ou, sem Pokémon nele, da lista.
+
 ## 018. Versões corrigidas forçadas em duas dependências
 
 2026-12-28 · Aceita (baixo risco)
@@ -33,7 +69,7 @@ Formato: contexto, decisão, alternativas e consequências.
 
 ## 015. Pagamento integral na confirmação
 
-2026-12-28 · Aceita, informada pelo usuário
+2026-12-28 · Substituída pela 019
 
 - **Contexto:** o usuário recebe na hora e vai começar sem histórico.
 - **Decisão:** confirmar a venda registra o pagamento. Sem parcelas, contas a receber ou importação de vendas antigas.
@@ -78,7 +114,7 @@ Formato: contexto, decisão, alternativas e consequências.
 
 ## 010. Venda congela as cartas ao ser confirmada
 
-2026-12-28 · **Proposta**, preservação do custo aceita
+2026-12-28 · Aceita; desde a 019, congela na entrega
 
 - **Contexto:** a venda é sob encomenda; não há decks prontos como caso principal.
 - **Decisão:** copiar cartas e custos para a venda na confirmação. Pagamento é separado do andamento.

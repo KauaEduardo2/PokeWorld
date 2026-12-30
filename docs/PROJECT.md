@@ -10,15 +10,16 @@ Atualizado em 2026-12-28. Itens marcados como *proposta* aguardam aprovação.
 
 A venda é principalmente **sob encomenda**. O cliente envia uma lista, ou o vendedor cria uma e oferece. O fluxo central é:
 
-lista (importada ou criada) → custo → preço → proposta → venda → lucro
+nome do deck e lista colada na venda → custo → preço → orçamento → montagem → entrega e Pix → lucro
+
+Quase toda lista é diferente da anterior, então não existem decks salvos: cada venda tem a sua.
 
 ## MVP
 
 | Módulo | Entra no MVP |
 |---|---|
-| Cartas | busca em português e inglês, só cartas da rotação atual, custo manual por carta |
-| Decks | criar, editar, importar lista, ver cartas, custo total, cartas sem custo |
-| Vendas | proposta, encomenda, entrega, pagamento, taxas, frete, lucro, cartas congeladas |
+| Cartas | busca em português e inglês, só cartas da rotação atual, custo manual por carta, link para o preço na Liga Pokémon |
+| Vendas | nome livre do deck, lista importada na venda, orçamento, montagem, entrega, lucro, cartas congeladas |
 | Painel | resultado do período, evolução, encomendas em andamento, últimas vendas, mais vendidos |
 | Despesas | cadastro simples; necessário para o lucro líquido |
 | Acesso | login do administrador principal, um negócio |
@@ -31,16 +32,18 @@ lista (importada ou criada) → custo → preço → proposta → venda → lucr
 
 | Indicador | Cálculo |
 |---|---|
-| Faturamento | vendas pagas, pela data do pagamento, no fuso de São Paulo |
-| Custo das cartas | custo congelado das cartas e materiais das vendas pagas |
-| Lucro da venda | valor − custo − taxas − frete pago por você |
+| Faturamento | vendas entregues, pela data da entrega, no fuso de São Paulo |
+| Custo das cartas | custo congelado das cartas e materiais das vendas entregues |
+| Lucro da venda | valor − custo das cartas |
 | Lucro bruto | faturamento − custo das cartas |
 | Lucro líquido | soma do lucro das vendas − despesas do período |
 | Margem líquida | lucro líquido ÷ faturamento |
-| Ticket médio | faturamento ÷ vendas pagas |
+| Ticket médio | faturamento ÷ vendas entregues |
 
-- Carta sem custo nunca conta como zero em silêncio: o total aparece como incompleto.
-- Venda devolvida sai do faturamento; taxas e fretes já pagos continuam como prejuízo.
+- Carta sem custo próprio usa o padrão: R$ 0,50, ou R$ 0,01 se for energia básica (022). A venda avisa quantas estão assim.
+- Linha da lista sem carta definida deixa o custo incompleto, nunca zero.
+- Venda cancelada sai do faturamento, inclusive depois de entregue.
+- Frete e taxas pagos pelo negócio não são descontados do lucro, por escolha do usuário (019).
 - O lucro é gerencial. Não substitui apuração contábil ou fiscal.
 
 ## Requisitos confirmados
@@ -55,7 +58,7 @@ lista (importada ou criada) → custo → preço → proposta → venda → lucr
 
 ## Confirmado em 2026-12-28
 
-- **Pagamento:** recebido na hora, integral. Sem sinal, parcelas ou contas a receber.
+- **Pagamento:** só Pix, integral, contado como recebido na entrega (revisto em 2026-12-29).
 - **Histórico:** começa do zero; não haverá importação de vendas antigas.
 - **Listas de deck:** o próprio usuário vai adicioná-las.
 

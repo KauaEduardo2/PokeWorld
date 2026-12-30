@@ -2,13 +2,15 @@
 
 ## Onde paramos
 
-2026-12-28: etapas 1 e 2 na branch `feature/fundacao`, ainda sem commit do código.
+2026-12-30: tudo com commit na branch `feature/fundacao`, ainda sem merge na `main`: etapas 1 e 2, vendas refeitas (019), catálogo real (020), ajustes em Vendas, dropdown único e **custos e vendas gravados no banco (021)**. A `feature/wishlist` parte dela, com requisitos por definir. Não há remoto, então nada foi enviado.
 
-Painel, Vendas, Decks e Cartas estão completos e navegáveis com dados fictícios. **Nada é salvo:** `src/modules/example/store.tsx` guarda as mudanças na memória da página, e recarregar desfaz tudo. As regras em `catalog`, `decks` e `sales` (pasta `domain`) já são as definitivas, com testes; as próximas etapas trocam só a origem dos dados.
+As migrações `20261229010000_costs_and_sales` e `20261229020000_set_printed_total` estão aplicadas em `pokeworld_test` e `pokeworld`. Os exemplos saíram das telas e ficam em `tests/support/example`. O sistema começa sem vendas e com custo padrão nas cartas (022).
 
-O deck Gholdengo de exemplo está fora da rotação de propósito, para mostrar o aviso. Gardevoir ex saiu do formato e deu lugar à Mega Gardevoir ex.
+**Próximo passo:** backup com restauração testada. **Não há backup ainda**: até lá, não registrar vendas que não possam ser perdidas.
 
-**Próximo passo:** colher a opinião do usuário sobre as telas e começar a etapa 3. Ao ligar cada parte ao banco, remover o trecho correspondente de `src/modules/example`.
+**Do usuário:** conferir a importação com listas dele; ele também citou outros detalhes da tela de vendas.
+
+**Conhecido:** o teste de navegador de busca em Cartas falhou uma vez e passou nas 5 repetições; suspeita (não confirmada) de o campo ser recriado logo após "Limpar filtros". "Limpar filtros" perde o foco do teclado em Vendas e Cartas; o botão Voltar do navegador não avisa sobre formulário preenchido.
 
 ## Etapas do MVP
 
@@ -19,22 +21,23 @@ O deck Gholdengo de exemplo está fora da rotação de propósito, para mostrar 
   - *Pronto quando:* build, lint, tipos e testes passam, e um teste prova que um negócio não acessa o outro
 - [x] **2. Design system e telas com dados de exemplo**
   - Tokens, componentes base, navegação, cena, estados
-  - Vendas, Decks, Cartas e Painel completos, sem gravar
+  - Vendas, Cartas e Painel completos, sem gravar
   - *Pronto quando:* conferido em celular e computador, por teclado e com contraste medido
 - [ ] **3. Cartas e importador**
-  - Rotação configurável, sincronização, busca, custos por carta
-  - Importar lista, resolver pendências, criar e editar deck
+  - Feito: rotação configurável, sincronização, busca, importação com o catálogo real, pendências, custos por carta
+  - Falta: o usuário conferir com as listas dele
   - *Pronto quando:* as listas reais do usuário importam sem nenhuma escolha errada silenciosa
 - [ ] **4. Vendas**
-  - Proposta, confirmação, andamento, pagamento, custo congelado, correção de custo até a entrega, backup com restauração testada
-  - *Pronto quando:* mudar deck ou custo não altera venda antiga, e o lucro confere com cálculo manual
+  - Feito: orçamento, montagem, entrega com Pix, cancelamento, custo congelado
+  - Falta: backup com restauração testada
+  - *Pronto quando:* mudar custo não altera venda antiga, e o lucro confere com cálculo manual
 - [ ] **5. Painel com dados reais**
   - Despesas, indicadores, períodos, evolução, encomendas
   - *Pronto quando:* cada indicador confere com uma base calculada à mão
 
 ## Por que o painel fecha o MVP
 
-O usuário listou o painel antes de vendas, decks e cartas. A aparência dele sai cedo, na etapa 2. Os números dependem de vendas, que dependem de decks, que dependem de cartas. Ligá-lo antes exigiria dados provisórios e retrabalho.
+O usuário listou o painel antes de vendas e cartas. A aparência dele sai cedo, na etapa 2. Os números dependem de vendas, que dependem de cartas. Ligá-lo antes exigiria dados provisórios e retrabalho.
 
 ## Depois do MVP
 
@@ -42,7 +45,7 @@ Regras de construção configuráveis, estoque, administração de usuários e n
 
 ## Bloqueios e riscos
 
-- **Listas reais:** o usuário vai adicioná-las; necessárias para concluir a etapa 3.
+- **Listas reais:** a leitura foi conferida com 12 listas públicas de torneio; falta o usuário testar as dele.
 - **MariaDB do XAMPP:** o usuário `root` está sem senha e o servidor aceita conexões da rede. Afeta também o `medcheck`; mudar só com autorização. Ver `docs/ARCHITECTURE.md`.
-- **TCGdex:** sem garantia; mitigada pelo catálogo local.
+- **TCGdex e Limitless:** sem garantia. As cartas ficam no banco; as imagens ainda vêm desses sites.
 - **Versões:** Prisma 8 e TypeScript 7 ainda não servem para esta stack.
