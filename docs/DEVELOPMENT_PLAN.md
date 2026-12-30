@@ -14,11 +14,15 @@ A `feature/design-page-cartas` parte da `feature/ajustes-tela-vendas` e tem o **
 
 A `feature/integracao-whatsapp-wishlist` parte da `feature/design-page-cartas` e tem o botão **Enviar no WhatsApp** na imagem da wishlist (028): copia a imagem e abre o WhatsApp Web. Enviado ao GitHub e ainda sem merge; falta o usuário conferir a colagem em um grupo real.
 
+A `feature/ajustes-vendas-v2` parte da `feature/integracao-whatsapp-wishlist` e corrige os dropdowns que abriam para cima e a leitura de impressões antigas (029), com testes de unidade, lint, tipos e build aprovados. Com commit, sem push. Os de navegador passaram por inteiro em duas rodadas e falharam em outras três (o do lixinho em duas; em uma, outros quatro, que não se repetiram, de causa desconhecida). Falta conferir na tela o selo "Trocada".
+
+O banco `pokeworld` recebeu, a pedido do usuário, 8 vendas de exemplo (números 6 a 13, clientes "Cliente Exemplo A" a "H"). As entregues entram no faturamento do painel. Não são dados reais; antes do uso real, remover. Cópia anterior a elas em `backups/pokeworld-antes-das-vendas-exemplo-*.sql`, sem teste de restauração.
+
 **Pendente em Vendas:** as Server Actions de venda não têm teste próprio.
 
-As migrações `20261229010000_costs_and_sales` e `20261229020000_set_printed_total` estão aplicadas em `pokeworld_test` e `pokeworld`. Os exemplos saíram das telas e ficam em `tests/support/example`. O sistema começa sem vendas e com custo padrão nas cartas (022).
+As migrações `20261229010000_costs_and_sales` e `20261229020000_set_printed_total` estão aplicadas em `pokeworld_test` e `pokeworld`. Os exemplos saíram das telas e ficam em `tests/support/example`. O sistema é entregue sem vendas e com custo padrão nas cartas (022).
 
-**Próximo passo:** backup com restauração testada. Há só cópias avulsas em `backups/`, a última de antes da migração do Deck Builder, sem teste de restauração. **Não há backup de rotina ainda**: até lá, não registrar vendas que não possam ser perdidas.
+**Próximo passo:** backup com restauração testada. Há só cópias avulsas em `backups/`, a última de antes das vendas de exemplo, sem teste de restauração. **Não há backup de rotina ainda**: até lá, não registrar vendas que não possam ser perdidas.
 
 **Do usuário:** conferir a importação com listas dele; ele também citou outros detalhes da tela de vendas.
 

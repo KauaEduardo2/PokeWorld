@@ -171,9 +171,10 @@ Observado nesta máquina, sem alterar nada:
 |---|---|---|
 | Tudo confere | `4 Dreepy TWM 128` | aceita |
 | Nome diverge | `Dragapult ex TWM 131` (é Tatsugiri) | pede escolha |
-| Impressão fora da rotação | `Boss's Orders PAL 172` | oferece as impressões válidas |
+| Impressão fora da rotação ou ausente, e uma só carta possível | `Boss's Orders PAL 172` | entra a versão simples, marcada como trocada; dá para escolher outra (029) |
+| Idem, com cartas diferentes do mesmo nome | dois Pokémon homônimos | pede escolha |
 | Carta fora da rotação | `Nest Ball SVI 181` | avisa que não há versão válida |
-| Número ou sigla inexistente | `TWM 999` | oferece outras impressões da mesma carta, se houver |
+| Número ou sigla inexistente, sem carta com o nome | `TWM 999` | avisa que não achou |
 | Linha não reconhecida | texto solto | mostrada, nunca ignorada |
 
 Energia básica usa a impressão pedida; sem ela, a mais nova, porque todas valem o mesmo no jogo. Há equivalências de nome (`Basic {R} Energy`, `Basic Fire Energy` e `Fire Energy`), e promocionais podem vir com outra sigla (`PR-SV` no lugar de `SVP`).

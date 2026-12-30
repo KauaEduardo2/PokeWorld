@@ -4,6 +4,15 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 029. Impressão antiga entra sozinha quando só há uma carta possível
+
+2026-12-30 · Aceita, a pedido do usuário. Estende a todas as listas a regra que a 025 aplicava só no Deck Builder; ajusta a 013.
+
+- **Contexto:** `4 Pokégear 3.0 SVI 186` entrava no Deck Builder e ficava pendente na venda, embora a leitura seja a mesma.
+- **Decisão:** a regra passou para o leitor de listas. Sem a impressão pedida, se todas as opções em vigor são a mesma carta (`gameplay_key`), entra a versão simples, marcada como "Trocada" e com as outras impressões disponíveis. Homônimas e nome que não bate com o número continuam com a pessoa.
+- **Alternativa:** manter a venda pedindo escolha. Descartada pelo usuário.
+- **Consequência:** menos cliques. O custo usado é o da versão simples; custo próprio em outra impressão só vale se ela for escolhida. Vendas gravadas não mudam enquanto o texto e as escolhas não mudarem.
+
 ## 028. Wishlist no WhatsApp com envio assistido
 
 2026-12-30 · Aceita, escolhida pelo usuário entre três opções

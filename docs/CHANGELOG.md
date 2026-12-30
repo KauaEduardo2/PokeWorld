@@ -6,6 +6,8 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Corrigido
 
+- 2026-12-30: os dropdowns abriam para cima mesmo com lugar abaixo.
+- 2026-12-30: impressão antiga, como a `Pokégear 3.0` de `SVI`, ficava pendente na venda e era aceita no Deck Builder; agora todas as listas leem igual (029).
 - 2026-12-30: repetir a gravação de uma venda, quando a resposta se perdeu depois de uma rotação, deixa de acusar mudança em outra aba.
 - 2026-12-30: um período inventado no endereço de Vendas vale como "Este mês".
 
