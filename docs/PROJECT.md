@@ -23,11 +23,12 @@ Quase toda lista é diferente da anterior, então não existem decks salvos: cad
 | Painel | resultado do período, evolução, encomendas em andamento, últimas vendas, mais vendidos |
 | Despesas | cadastro simples; necessário para o lucro líquido |
 | Wishlist | lista curta vira PNG transparente com as cartas lado a lado; opção de trocar full arts e promocionais pela versão comum |
+| Deck Builder | monta um deck de 60 cartas do zero ou de uma lista importada, avisa quando não tem 60 cartas e copia a lista; não salva decks |
 | Acesso | login do administrador principal, um negócio |
 
 **Preparado, mas sem telas no MVP:** vários usuários, vários negócios, administração da plataforma.
 
-**Fora do MVP:** estoque, regras completas de construção, exportar imagem da lista, publicação na internet, preços externos, cadastro de clientes, loja, emissão fiscal.
+**Fora do MVP:** estoque, conferência das regras de construção na venda, publicação na internet, preços externos, cadastro de clientes, loja, emissão fiscal.
 
 ## Definições financeiras *(proposta)*
 

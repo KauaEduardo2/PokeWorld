@@ -4,6 +4,16 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 025. Deck Builder sem gravar decks, com uma versão de cada carta
+
+2026-12-30 · Aceita pelo usuário, depois de ver o protótipo
+
+- **Contexto:** montar ou ajustar um deck de 60 cartas dentro das regras e levar a lista para a wishlist, a venda ou o Pokémon TCG Live. O usuário não quis salvar decks nem ver full art, reverse ou foil.
+- **Decisão:** o deck em montagem fica na aba do navegador (`sessionStorage`), some ao fechá-la ou sair, e o resultado é a lista copiada. O catálogo mostra uma só versão de cada carta (`findSimpleVersions`): a comum mais nova, evitando a Celebração de 30 Anos, que traz um selo na arte. A lista importada é convertida para essas versões, e a tela diz quantas cartas trocou. Ela vai direto ao deck, sem conferência, a pedido do usuário: impressão antiga entra na versão simples quando todas as opções são a mesma carta; nome errado, homônimo ou carta desconhecida fica como pendência no deck. Três colunas novas em `cards` (`stage`, `trainer_type`, `is_ace_spec`) sustentam as regras e os filtros.
+- **Alternativas:** guardar rascunhos no banco, descartada pelo usuário; usar uma biblioteca de lista virtual, dispensada porque a grade tem tamanho fixo e a conta cabe em um arquivo; tirar as regras só do nome da carta, descartada por errar em silêncio.
+- **Consequência:** a impressão exportada pode ser outra que não a importada, com o mesmo efeito no jogo. As 74 cartas que só existem em versão especial aparecem assim mesmo. Fechar a aba perde o deck. A pedido do usuário, a tela só avisa do total de 60: um deck sem Pokémon Básico não recebe aviso.
+- **Defeitos da fonte, achados na revisão:** a TCGdex marca como Básico 22 impressões de "ex" que são evolução; a sincronização usa o estágio das outras cartas do mesmo Pokémon (`catalog/domain/stage.ts`), com exceção de Mega Floette ex, que é Básico mesmo. E `gameplay_key` passa a incluir o tipo do Pokémon, porque dois Bronzor só diferem nele. Medido em 677 grupos: fraqueza e texto dos ataques não entram, pois a fonte os escreve diferente em impressões iguais.
+
 ## 024. Versão comum identificada pelo que a carta faz
 
 2026-12-30 · Aceita: o usuário pediu a troca de full arts na wishlist, inclusive promocionais, e respondeu ao plano com a coluna nova

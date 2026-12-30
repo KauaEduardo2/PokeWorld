@@ -31,7 +31,7 @@ O esquema real está em `prisma/schema.prisma`. No MariaDB, JSON é texto longo 
 
 **format_rotations** e **format_rotation_marks:** vale a linha mais recente já em vigor. A primeira, com H, I e J, é criada pela migração.
 
-**card_sets** e **cards:** a chave é o identificador da TCGdex (`me02.5-142`). `image_url` guarda o endereço já escolhido e `artwork_id`, o número da arte na PokéAPI. `printed_total` é o total impresso da expansão: zero nas promocionais, vazio antes da primeira sincronização. `gameplay_key` resume o que a carta faz no jogo e é igual em todas as impressões dela (024). Preenchidas só por `npm run cards:sync`.
+**card_sets** e **cards:** a chave é o identificador da TCGdex (`me02.5-142`). `image_url` guarda o endereço já escolhido e `artwork_id`, o número da arte na PokéAPI. `printed_total` é o total impresso da expansão: zero nas promocionais, vazio antes da primeira sincronização. `gameplay_key` resume o que a carta faz no jogo e é igual em todas as impressões dela (024). `stage` (`basic`, `stage1`, `stage2`), `trainer_type` (`supporter`, `item`, `tool`, `stadium`) e `is_ace_spec` servem às regras e aos filtros do Deck Builder (025); `is_ace_spec` vazio quer dizer "ainda não sincronizada". Preenchidas só por `npm run cards:sync`.
 
 ## Dados do negócio
 

@@ -6,6 +6,8 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Adicionado
 
+- 2026-12-30: página Deck Builder: monta um deck de 60 cartas do zero ou de uma lista, com limite de cópias e aviso das 60 cartas, e copia a lista no formato do Pokémon TCG Live.
+- 2026-12-30: a sincronização passa a guardar estágio, tipo de Treinador e ACE SPEC.
 - 2026-12-30: topo temático na Wishlist: os Pokémon da lista saem de seis Poké Bolas e dão a cor da página.
 - 2026-12-30: página Wishlist: uma lista curta vira PNG transparente com as cartas lado a lado, em tela própria que cabe inteira para tirar print, com opção de trocar full arts e promocionais pela versão comum.
 - 2026-12-29: link na carta ampliada para a página dela na Liga Pokémon, ou para a busca quando não há página conhecida.

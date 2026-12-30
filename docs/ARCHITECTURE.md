@@ -48,6 +48,7 @@ src/
     decks/             leitura da lista, custo e arte do deck
     sales/  expenses/  dashboard/
     wishlist/          imagem PNG de uma lista curta, sem gravar nada
+    deck-builder/      montagem de um deck, sem gravar nada
     workspace/         cartas, custos e vendas carregados, compartilhados pelas telas
       domain/          regras puras, sem banco nem React
       server/          casos de uso e consultas
@@ -122,6 +123,14 @@ O código `pt-br` da TCGdex traz só 11 expansões, do jogo digital Pocket. **As
 ### Wishlist
 
 O navegador lê as imagens grandes direto da TCGdex e da Limitless, que permitem isso (CORS), e as desenha em um `canvas` transparente, só quando a pessoa pede. A tela mostra o próprio `canvas`; a conversão para PNG, que leva segundos em listas grandes, só acontece ao baixar. A tela da imagem é a mesma página com `?imagem` no endereço: voltar ou clicar no menu retorna à lista preenchida; recarregar, à lista vazia. A leitura da lista é a mesma da venda, no modo `loose`: quantidade opcional, sem esperar 60 cartas e mostrando só as linhas que dependem da pessoa. Limite de 60 cartas diferentes por imagem; as maiores saem reduzidas a 16 milhões de pixels, por causa do Safari do iPhone.
+
+### Deck Builder
+
+- **Regras:** `summarizeDeck` conta e `deck-rules.ts` decide o que barra mais uma cópia (4 por nome, 1 ACE SPEC). A lista exportada (`export-list.ts`) é o inverso de `readDeckList`, e um teste passa o catálogo de exemplo inteiro pelos dois.
+- **ACE SPEC:** a TCGdex só marca a raridade, e as promocionais não a trazem; por isso a sincronização estende a marca a todas as impressões de mesmo nome.
+- **Lista virtual:** são cerca de 2.200 cartas. A altura é a de todas, mas só entram na página as que estão perto da janela, e a que tem o foco do teclado. A conta fica em `domain/grid.ts`.
+- **Rascunho:** lido do `sessionStorage` já no navegador e validado, porque qualquer um pode alterá-lo. Sair do sistema o apaga.
+- **Símbolos de energia:** recorte circular de cartas oficiais (`integrations/energy-symbols.ts`), pelo mesmo caminho das outras imagens.
 
 ### Artes dos Pokémon
 

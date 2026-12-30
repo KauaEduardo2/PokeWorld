@@ -25,6 +25,7 @@ Isso atende aos dois pedidos ao mesmo tempo: presença do universo sem enfeite e
 - **Trilha:** silhuetas dos Pokémon do período caminham na paisagem do rodapé.
 - **Poké Bola:** marca o item atual do menu e aparece em traço claro no fundo.
 - **Carta com brilho:** a carta em destaque inclina e reflete ao passar o cursor, como uma carta holográfica.
+- **Símbolos de energia:** os oficiais, recortados das cartas (`EnergySymbol`), sempre com o nome acessível no controle.
 - **Pilha de cópias:** quatro cópias aparecem como quatro cartas sobrepostas.
 - **Etapas em cartas:** o andamento da encomenda é mostrado com pequenas cartas.
 
@@ -70,9 +71,13 @@ O tom vem do tipo de energia do Pokémon, dentro de um conjunto curto de tons pr
 - **Dropdown:** sempre o `Select` de `src/shared/ui/select.tsx` (`SelectField` nos filtros); o lint recusa `<select>` solto. A seta é própria, a 14 px da borda, igual ao recuo do texto. A lista aberta tem o mesmo contorno e raio do campo, com ✓ na opção escolhida. É o `<select>` nativo estilizado por CSS (`base-select`): navegador sem suporte mostra a lista do sistema.
 - **Nova venda:** o nome do deck traz o Pokémon, a carta e o tom enquanto a pessoa digita. No celular, a cena fica acima dos campos.
 - **Wishlist:** a cena traz um time de seis Poké Bolas; os primeiros Pokémon diferentes da lista saem delas enquanto a pessoa digita, e o primeiro define o tom da página. Só decoração: não mostra cartas nem substitui a leitura da lista.
+- **Deck Builder:** a página ocupa a tela e não rola; quem rola são o catálogo e o deck, cada um no seu espaço. No computador, catálogo à esquerda e deck à direita. No celular, o deck fica em cima e o catálogo é um painel que sobe sobre ele, com três alturas, por arraste ou botão. Clicar na carta soma uma cópia; o controle na borda soma e tira. O "+" barrado continua focável e diz o motivo. Importar é só colar e abrir; o que não tiver carta certa aparece como pendência no deck. Filtros ficam só na tela, fora do endereço, porque a página inteira é um rascunho.
+- **Detalhes do Deck Builder:** nuvens e energias do tipo do Pokémon principal na cena, carta que voa até a Poké Bola ao entrar, time do deck no canto do menu (no lugar do filhote) e energias saltando ao chegar a 60 cartas. O topo só avisa quantas cartas faltam ou passaram; a pedido do usuário, não lista as outras regras.
 - **Imagem da wishlist:** só é montada ao clicar em "Gerar imagem". Abre em tela própria, inteira e sem rolagem, para baixar ou tirar print; voltar mantém a lista. As colunas são as que deixam as cartas maiores naquela tela, e o PNG sai com a mesma arrumação. Os quadradinhos (`checkerboard`) indicam transparência e ficam só na tela. Quantidade acima de 1 vira um número na parte de baixo da carta.
 - **Dinheiro digitado:** formato `12,50`. Texto ambíguo, como `10.50`, é recusado com explicação.
 - **Custo na lista:** salva ao sair do campo ou com Enter; Esc desfaz; apagar volta ao custo padrão, indicado abaixo do campo.
+- **Botão de ligar e desligar:** `btn-secondary` com `aria-pressed`; ligado, fica em tinta. Não repetir as cores na tela.
+- **Página que ocupa a tela sem rolar:** altura `100dvh` menos `--chrome`, medida definida junto do cabeçalho, em `(app)/layout.tsx`. Mudou a altura do cabeçalho, muda lá.
 - **Janelas:** `Dialog` nativo, para ampliar uma carta ou confirmar algo que não dá para desfazer.
 - **Situação da venda:** etiqueta sempre com texto; a cor só reforça.
 
