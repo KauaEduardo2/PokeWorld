@@ -4,6 +4,15 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 026. Cancelada sai da lista, e o lixinho cancela
+
+2026-12-30 · Aceita, escolhida pelo usuário entre duas opções
+
+- **Contexto:** vendas canceladas continuavam na lista, e o usuário quis um botão para tirá-las.
+- **Decisão:** o lixinho da lista faz o cancelamento que já existia, com confirmação. Cancelada fica fora da lista e das últimas vendas do painel, e aparece escolhendo a situação Cancelada, que ignora o período: senão, uma encomenda aberta de mês anterior sumiria de "Este mês" ao ser cancelada.
+- **Alternativa:** ocultar com volta, em uma coluna nova no banco. Descartada pelo usuário.
+- **Consequência:** sem migração. Continua sem volta, e cancelar uma venda entregue a tira do faturamento.
+
 ## 025. Deck Builder sem gravar decks, com uma versão de cada carta
 
 2026-12-30 · Aceita pelo usuário, depois de ver o protótipo

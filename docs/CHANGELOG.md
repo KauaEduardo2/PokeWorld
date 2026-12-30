@@ -4,8 +4,15 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ## Não lançado
 
+### Corrigido
+
+- 2026-12-30: repetir a gravação de uma venda, quando a resposta se perdeu depois de uma rotação, deixa de acusar mudança em outra aba.
+- 2026-12-30: um período inventado no endereço de Vendas vale como "Este mês".
+
 ### Adicionado
 
+- 2026-12-30: lixinho em cada venda da lista, que a cancela com confirmação; a lista passa a mostrar o desenho do Pokémon no lugar do recorte da carta, e as canceladas só aparecem na situação Cancelada, em qualquer período.
+- 2026-12-30: topo temático em Vendas: a rota das encomendas mostra o Pokémon de cada deck na etapa em que está e filtra a lista ao clicar.
 - 2026-12-30: página Deck Builder: monta um deck de 60 cartas do zero ou de uma lista, com limite de cópias e aviso das 60 cartas, e copia a lista no formato do Pokémon TCG Live.
 - 2026-12-30: a sincronização passa a guardar estágio, tipo de Treinador e ACE SPEC.
 - 2026-12-30: topo temático na Wishlist: os Pokémon da lista saem de seis Poké Bolas e dão a cor da página.

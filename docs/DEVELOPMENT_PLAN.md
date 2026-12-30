@@ -4,7 +4,13 @@
 
 2026-12-30: tudo com commit na branch `feature/fundacao`, ainda sem merge na `main`: etapas 1 e 2, vendas refeitas (019), catálogo real (020), ajustes em Vendas, dropdown único e **custos e vendas gravados no banco (021)**. A `feature/wishlist` parte dela e tem a **página Wishlist pronta** (024), ainda sem merge, com a migração `20261230000000_card_gameplay_key` aplicada nos dois bancos e o catálogo sincronizado. As três branches estão no GitHub, em repositório público (023).
 
-A `feature/deck-builder` parte da `feature/wishlist` e tem a **página Deck Builder pronta** (025), com commit local e ainda sem push nem merge, com a migração `20261230010000_card_deck_rules` aplicada nos dois bancos e o catálogo sincronizado. Servidor de desenvolvimento aberto antes dela precisa ser reiniciado.
+A `feature/deck-builder` parte da `feature/wishlist` e tem a **página Deck Builder pronta** (025), enviada ao GitHub e ainda sem merge, com a migração `20261230010000_card_deck_rules` aplicada nos dois bancos e o catálogo sincronizado. Servidor de desenvolvimento aberto antes dela precisa ser reiniciado.
+
+A `feature/ajustes-tela-vendas` parte da `feature/deck-builder`, pois a `main` ainda não tem o código, para os ajustes da tela de Vendas. Feito e sem commit: o topo temático com a rota das encomendas, o lixinho que cancela pela lista, canceladas fora da lista e o desenho do Pokémon como miniatura. Depois veio uma revisão do código de Vendas (simplificação, React, TypeScript e segurança), sem falha de segurança e com as limpezas aplicadas.
+
+A situação Cancelada ignora o período.
+
+**Pendente em Vendas:** as Server Actions de venda não têm teste próprio.
 
 As migrações `20261229010000_costs_and_sales` e `20261229020000_set_printed_total` estão aplicadas em `pokeworld_test` e `pokeworld`. Os exemplos saíram das telas e ficam em `tests/support/example`. O sistema começa sem vendas e com custo padrão nas cartas (022).
 
@@ -12,7 +18,7 @@ As migrações `20261229010000_costs_and_sales` e `20261229020000_set_printed_to
 
 **Do usuário:** conferir a importação com listas dele; ele também citou outros detalhes da tela de vendas.
 
-**Conhecido:** o teste de navegador de busca em Cartas falhou uma vez e passou nas 5 repetições; suspeita (não confirmada) de o campo ser recriado logo após "Limpar filtros". "Limpar filtros" perde o foco do teclado em Vendas e Cartas; o botão Voltar do navegador não avisa sobre formulário preenchido.
+**Conhecido:** o teste de navegador de busca em Cartas falhou uma vez e passou nas 5 repetições; suspeita (não confirmada) de o campo ser recriado logo após "Limpar filtros". "Limpar filtros" perde o foco do teclado em Vendas e Cartas; o botão Voltar do navegador não avisa sobre formulário preenchido. No Deck Builder, arrastar o painel com mouse se perde se o primeiro movimento já sai do cabeçalho (inferido do teste; no toque não deve ocorrer).
 
 ## Etapas do MVP
 
