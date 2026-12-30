@@ -14,6 +14,7 @@ export function SignOutButton() {
         body: "{}",
       });
       if (!response.ok) throw new Error(`status ${response.status}`);
+      window.sessionStorage.clear(); // rascunhos desta pessoa não ficam para a próxima
       window.location.replace("/entrar");
     } catch {
       setFailed(true);

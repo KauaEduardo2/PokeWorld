@@ -5,6 +5,7 @@ export function Scene({ className = "", children }: { className?: string; childr
   return (
     <div className={`relative isolate overflow-hidden rounded-[28px] bg-sky transition-colors duration-500 ${className}`}>
       <svg
+        data-ball
         className="absolute top-[42%] right-[9%] -z-10 aspect-square h-[46%] text-sky md:top-[8%] md:h-[74%]"
         viewBox="0 0 100 100"
         aria-hidden="true"

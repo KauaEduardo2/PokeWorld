@@ -9,6 +9,7 @@ const items = [
   { href: "/vendas", label: "Vendas" },
   { href: "/cartas", label: "Cartas" },
   { href: "/wishlist", label: "Wishlist" },
+  { href: "/deck-builder", label: "Deck Builder" },
 ];
 
 export function MainNav() {
@@ -21,7 +22,7 @@ export function MainNav() {
             <Link
               href={href}
               aria-current={pathname === href ? "page" : href !== "/" && pathname.startsWith(`${href}/`) ? "true" : undefined}
-              className="group flex min-h-11 items-center gap-1.5 rounded-full px-1 text-ink-soft transition-colors hover:text-ink aria-[current]:font-semibold aria-[current]:text-ink md:gap-2 md:px-3"
+              className="group flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-sm text-ink-soft transition-colors hover:text-ink aria-[current]:font-semibold aria-[current]:text-ink md:flex-row md:justify-start md:gap-2 md:px-3 md:text-base"
             >
               <PokeBall className="size-4 opacity-35 grayscale transition-[rotate,opacity,filter] duration-300 group-hover:-rotate-20 group-aria-[current]:rotate-360 group-aria-[current]:opacity-100 group-aria-[current]:grayscale-0" />
               {label}
