@@ -7,7 +7,7 @@ export function formatCents(cents: number) {
   return brl.format(cents === 0 ? 0 : cents / 100);
 }
 
-const MAX_CENTS = 99_999_999; // R$ 999.999,99: acima disso é quase certo erro de digitação
+export const MAX_CENTS = 99_999_999; // R$ 999.999,99: acima disso é quase certo erro de digitação
 
 /**
  * Converte "1.234,56" em centavos. Devolve null quando o texto é ambíguo ou inválido:

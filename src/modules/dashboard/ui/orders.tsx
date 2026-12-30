@@ -3,17 +3,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { artworkUrl } from "@/integrations/pokeapi/images";
-import { useExample } from "@/modules/example/store";
+import { useWorkspace } from "@/modules/workspace/store";
 import { progress, statusLabels, type Sale } from "@/modules/sales/domain/sale";
 import { formatShortDay } from "@/shared/date";
 
 export function Orders({ sales }: { sales: readonly Sale[] }) {
-  const { cardIndex } = useExample();
+  const { cardIndex } = useWorkspace();
   if (sales.length === 0) return <p className="text-ink-soft">Nenhuma encomenda aberta.</p>;
   return (
     <ul>
       {sales.map((sale) => {
-        const pokemonId = cardIndex.get(sale.coverCardId)?.pokemonId;
+        const pokemonId = cardIndex.get(sale.coverCardId ?? "")?.pokemonId;
         const step = progress.indexOf(sale.status) + 1;
         return (
           <li key={sale.id} className="flex items-center gap-3.5 py-2.5">

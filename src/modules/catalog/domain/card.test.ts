@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { exampleCards, exampleMarks } from "@/modules/example/data";
-import { filterCards, isInRotation, type CardFilter } from "./card";
+import { exampleCards, exampleMarks } from "@tests/support/example/data";
+import { filterCards, isInRotation, withCost, type CardFilter } from "./card";
 
 const none: CardFilter = { search: "", set: "", category: "", situation: "" };
-const ids = (filter: Partial<CardFilter>) => filterCards(exampleCards, { ...none, ...filter }, exampleMarks).map((card) => card.id);
+const ids = (filter: Partial<CardFilter>) => filterCards(exampleCards, { ...none, ...filter }, exampleMarks, new Set(["me01-086", "sv06-130"])).map((card) => card.id);
 
 describe("busca de cartas", () => {
   it("encontra sem acento, em português ou inglês", () => {
@@ -14,9 +14,25 @@ describe("busca de cartas", () => {
     expect(ids({ search: "twm 130" })).toEqual(["sv06-130"]);
   });
   it("combina filtros", () => {
-    expect(ids({ category: "pokemon", situation: "sem-custo" })).toEqual(["me01-086"]);
+    expect(ids({ category: "pokemon", situation: "custo-padrao" })).toEqual(["me01-086"]);
+    expect(ids({ situation: "padrao-em-aberto" })).toEqual(["me01-086"]);
     expect(ids({ situation: "fora-da-rotacao" })).toEqual(["sv04-139"]);
     expect(ids({ search: "não existe" })).toEqual([]);
+  });
+});
+
+describe("custo padrão", () => {
+  const cost = (id: string, own: number | null) => {
+    const { costCents, standardCost } = withCost(exampleCards.find((card) => card.id === id)!, own);
+    return [costCents, standardCost];
+  };
+  it("vale R$ 0,50 para Pokémon e Treinador e R$ 0,01 para energia básica", () => {
+    expect(cost("sv06-130", null)).toEqual([50, true]);
+    expect(cost("me01-119", null)).toEqual([50, true]);
+    expect(cost("mee-005", null)).toEqual([1, false]);
+  });
+  it("cede ao valor definido, inclusive zero ou igual ao padrão", () => {
+    for (const own of [0, 50, 3500]) expect(cost("sv06-130", own)).toEqual([own, false]);
   });
 });
 

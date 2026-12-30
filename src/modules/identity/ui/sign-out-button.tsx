@@ -24,6 +24,7 @@ export function SignOutButton() {
     <>
       <button
         type="button"
+        data-leaves-page
         onClick={handleClick}
         className="min-h-11 cursor-pointer rounded-full px-3 text-ink-soft transition-colors hover:text-ink"
       >

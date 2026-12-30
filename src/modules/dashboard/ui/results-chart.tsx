@@ -12,8 +12,9 @@ const RIGHT = 76;
 
 /** Menor teto "redondo" (em reais) acima do maior valor. */
 function niceCeiling(cents: number) {
-  const step = 10 ** Math.floor(Math.log10(Math.max(cents, 10000)));
-  return Math.ceil(cents / step) * step;
+  const top = Math.max(cents, 10000); // sem vendas, o gráfico ainda precisa de altura
+  const step = 10 ** Math.floor(Math.log10(top));
+  return Math.ceil(top / step) * step;
 }
 
 export function ResultsChart({ months }: { months: MonthTotals[] }) {

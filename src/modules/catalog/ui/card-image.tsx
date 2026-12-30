@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { cardImageUrl } from "@/integrations/tcgdex/images";
+import { cardImageUrl } from "@/integrations/card-images";
 import type { Card } from "../domain/card";
 
 const energyColors: Record<string, string> = {
@@ -13,10 +13,10 @@ const energyColors: Record<string, string> = {
   "Lightning Energy": "#8a6a00",
 };
 
-/** Imagem da carta. Sem imagem na TCGdex, mostra uma arte própria com nome e número. */
+/** Imagem da carta. Sem imagem em nenhuma fonte, mostra uma arte própria com nome e número. */
 export function CardImage({ card, quality = "low", className = "" }: { card: Card; quality?: "low" | "high"; className?: string }) {
   const shape = `aspect-[63/88] w-full rounded-[4.6%/3.4%] ${className}`;
-  if (!card.hasImage) {
+  if (!card.image) {
     return (
       <span
         aria-hidden="true"
@@ -33,5 +33,5 @@ export function CardImage({ card, quality = "low", className = "" }: { card: Car
     );
   }
   const [width, height] = quality === "high" ? [600, 825] : [245, 337];
-  return <Image src={cardImageUrl(card.id, quality)} alt="" width={width} height={height} className={shape} />;
+  return <Image src={cardImageUrl(card.image, quality)} alt="" width={width} height={height} className={shape} />;
 }

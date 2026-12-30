@@ -1,9 +1,9 @@
 import Image from "next/image";
 import { artworkUrl } from "@/integrations/pokeapi/images";
-import { companions } from "@/modules/example/data";
+import { companions } from "../domain/companions";
 import { Scene } from "@/shared/ui/scene";
 
-/** Silhuetas dos Pokémon dos decks de exemplo caminhando no rodapé. */
+/** Silhuetas de Pokémon caminhando no rodapé. */
 export function Trail() {
   return (
     <Scene className="mt-9 flex h-32 items-end justify-evenly pb-5 md:h-48 md:pb-8">

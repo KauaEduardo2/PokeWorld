@@ -3,7 +3,7 @@ import { defineConfig } from "vitest/config";
 
 const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
 const resolve = {
-  alias: { "@": path("./src"), "server-only": path("./tests/support/server-only.ts") },
+  alias: { "@tests": path("./tests"), "@": path("./src"), "server-only": path("./tests/support/server-only.ts") },
 };
 
 export default defineConfig({

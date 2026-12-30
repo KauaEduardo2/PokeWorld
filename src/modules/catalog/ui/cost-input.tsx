@@ -1,25 +1,42 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { centsToInput, parseReais } from "@/shared/money";
+import type { Card } from "../domain/card";
 
-/** Custo digitado direto na lista. Vale ao sair do campo ou apertar Enter; Esc desfaz. */
-export function CostInput({ cardName, costCents, onSave }: { cardName: string; costCents: number | null; onSave: (costCents: number | null) => void }) {
-  const errorId = useId();
-  /** Texto ainda não salvo; null quando o campo mostra o valor atual. */
+type CostInputProps = {
+  card: Card;
+  /** Vazio (`null`) volta ao custo padrão. Devolve o motivo quando não consegue gravar. */
+  onSave: (costCents: number | null) => Promise<string | null>;
+};
+
+/** Custo digitado direto na lista. Grava ao sair do campo ou apertar Enter; Esc desfaz; apagar volta ao padrão. */
+export function CostInput({ card, onSave }: CostInputProps) {
+  const noteId = useId();
+  /** Texto ainda não gravado; null quando o campo mostra o valor atual. */
   const [draft, setDraft] = useState<string | null>(null);
-  const [invalid, setInvalid] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  /** Texto a caminho do servidor: Enter seguido de sair do campo não pode gravar duas vezes. */
+  const sending = useRef<string | null>(null);
 
-  function commit() {
-    if (draft === null) return;
+  async function commit() {
+    if (draft === null || sending.current === draft) return;
     const parsed = draft.trim() === "" ? null : parseReais(draft);
     if (parsed === null && draft.trim() !== "") {
-      setInvalid(true);
+      setError("Use o formato 12,50.");
       return;
     }
-    setInvalid(false);
-    setDraft(null);
-    if (parsed !== costCents) onSave(parsed);
+    let failure: string | null = null;
+    const unchanged = parsed === null ? card.standardCost : parsed === card.costCents && !card.standardCost;
+    if (!unchanged || sending.current !== null) {
+      sending.current = draft;
+      failure = await onSave(parsed);
+      if (sending.current !== draft) return; // outro valor foi enviado depois; vale a resposta dele
+      sending.current = null;
+    }
+    setError(failure);
+    // Mantém o que foi digitado se falhou, ou se a pessoa já voltou a digitar.
+    if (failure === null) setDraft((current) => (current === draft ? null : current));
   }
 
   return (
@@ -29,30 +46,35 @@ export function CostInput({ cardName, costCents, onSave }: { cardName: string; c
           R$
         </span>
         <input
-          value={draft ?? centsToInput(costCents)}
+          value={draft ?? centsToInput(card.costCents)}
           onChange={(event) => setDraft(event.target.value)}
           inputMode="decimal"
-          placeholder="Falta"
-          aria-label={`Custo de ${cardName}, em reais`}
-          aria-invalid={invalid || undefined}
-          aria-describedby={invalid ? errorId : undefined}
+          aria-label={`Custo de ${card.name}, em reais`}
+          aria-invalid={error !== null || undefined}
+          aria-describedby={error !== null || card.standardCost ? noteId : undefined}
           onBlur={commit}
           onKeyDown={(event) => {
-            if (event.key === "Enter") commit();
+            if (event.key === "Enter") void commit();
             if (event.key === "Escape" && draft !== null) {
               // Desfaz o texto sem fechar a janela em volta.
               event.preventDefault();
               setDraft(null);
-              setInvalid(false);
+              setError(null);
             }
           }}
-          className={`field w-full min-w-0 tabular-nums placeholder:text-danger ${costCents === null ? "border-danger" : ""}`}
+          className="field w-full min-w-0 tabular-nums"
         />
       </div>
-      {invalid && (
-        <p id={errorId} role="alert" className="mt-1 text-sm text-danger">
-          Use o formato 12,50.
+      {error !== null ? (
+        <p id={noteId} role="alert" className="mt-1 text-sm text-danger">
+          {error}
         </p>
+      ) : (
+        card.standardCost && (
+          <p id={noteId} className="mt-1 text-sm text-ink-soft">
+            Custo padrão
+          </p>
+        )
       )}
     </div>
   );

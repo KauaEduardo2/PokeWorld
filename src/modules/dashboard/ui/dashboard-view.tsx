@@ -1,21 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { exampleMonthKeys } from "@/modules/example/data";
-import { useExample } from "@/modules/example/store";
+import { useWorkspace } from "@/modules/workspace/store";
 import { averageTicket, isOpen, netProfit, newestFirst, periodTotals } from "@/modules/sales/domain/sale";
 import { SalesTable } from "@/modules/sales/ui/sales-table";
 import { formatCents } from "@/shared/money";
-import { Figures } from "@/shared/ui/page";
-import { changePercent, describeChange, monthName } from "../domain/results";
+import { EmptyState, Figures } from "@/shared/ui/page";
+import { changePercent, describeChange, lastMonths, monthName } from "../domain/results";
 import { Hero } from "./hero";
 import { Orders } from "./orders";
 import { ResultsChart } from "./results-chart";
 import { Trail } from "./trail";
 
+const MONTHS = 6;
+
 export function DashboardView() {
-  const { sales } = useExample();
-  const months = exampleMonthKeys.map((month) => ({ month, ...periodTotals(sales, `${month}-01`, `${month}-31`) }));
+  const { sales, today } = useWorkspace();
+  const months = lastMonths(today, MONTHS).map((month) => ({ month, ...periodTotals(sales, `${month}-01`, `${month}-31`) }));
   const [previous, current] = months.slice(-2);
   if (!previous || !current) throw new Error("O painel precisa de dois meses de dados.");
   const profit = netProfit(current);
@@ -34,7 +35,6 @@ export function DashboardView() {
           items={[
             ["Faturamento", formatCents(current.revenueCents)],
             ["Custo das cartas", formatCents(current.cardCostCents)],
-            ["Taxas e envio", formatCents(current.feesCents)],
             ["Ticket médio", ticket === null ? "Sem vendas" : formatCents(ticket)],
             ["Decks vendidos", String(current.salesCount)],
           ]}
@@ -57,7 +57,15 @@ export function DashboardView() {
             Ver todas
           </Link>
         </div>
-        <SalesTable sales={latest} />
+        {latest.length > 0 ? (
+          <SalesTable sales={latest} />
+        ) : (
+          <EmptyState title="Nenhuma venda ainda">
+            <Link href="/vendas/nova" className="btn-secondary">
+              Criar a primeira venda
+            </Link>
+          </EmptyState>
+        )}
       </section>
       <Trail />
     </>

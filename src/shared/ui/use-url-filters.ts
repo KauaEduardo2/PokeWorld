@@ -10,15 +10,19 @@ export function useUrlFilters<Key extends string>(keys: readonly Key[]) {
   const [resetCount, setResetCount] = useState(0);
 
   const query = params.toString();
-  const lastTyped = useRef(query);
+  const seen = useRef(query);
+  /** Endereços gravados por esta tela que o roteador ainda não devolveu. */
+  const written = useRef<string[]>([]);
 
   // Endereço mudado por fora (menu, "voltar", limpar): o campo de busca precisa recomeçar.
-  // Compara com o endereço real porque `query` chega atrasado durante a digitação.
+  // Durante a digitação, `query` chega atrasado e o Next chega a regravar um endereço anterior;
+  // por isso vale o que foi escrito aqui, e não o endereço do momento.
   useEffect(() => {
-    const current = new URLSearchParams(window.location.search).toString();
-    if (current === lastTyped.current) return;
-    lastTyped.current = current;
-    setResetCount((count) => count + 1);
+    if (query === seen.current) return;
+    seen.current = query;
+    const position = written.current.lastIndexOf(query);
+    if (position >= 0) written.current = written.current.slice(position + 1);
+    else setResetCount((count) => count + 1);
   }, [query]);
 
   const write = (next: URLSearchParams) => {
@@ -35,7 +39,7 @@ export function useUrlFilters<Key extends string>(keys: readonly Key[]) {
       const next = new URLSearchParams(window.location.search);
       if (value) next.set(key, value);
       else next.delete(key);
-      lastTyped.current = next.toString();
+      written.current.push(next.toString());
       write(next);
     },
     clear() {

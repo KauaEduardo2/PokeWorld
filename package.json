@@ -21,6 +21,7 @@
     "db:deploy:test": "node --env-file=.env.migrate.test node_modules/prisma/build/index.js migrate deploy",
     "db:setup": "node scripts/setup-database.mjs",
     "admin:create": "node --env-file=.env --conditions=react-server --import tsx scripts/create-admin.ts",
+    "cards:sync": "node --env-file=.env --conditions=react-server --import tsx scripts/sync-cards.ts",
     "postinstall": "prisma generate"
   },
   "dependencies": {

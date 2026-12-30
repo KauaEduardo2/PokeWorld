@@ -2,7 +2,7 @@ import { formatCents } from "@/shared/money";
 import { categories, categoryLabels, type Card } from "../domain/card";
 import { CardImage } from "./card-image";
 
-export type CardLine = { card: Card; quantity: number; unitCostCents: number | null };
+export type CardLine = { card: Card; quantity: number; unitCostCents: number };
 
 /** Cartas agrupadas por categoria, com quantidade e custo por unidade. */
 export function CardList({ lines, isFlagged }: { lines: readonly CardLine[]; isFlagged?: (card: Card) => boolean }) {
@@ -28,11 +28,7 @@ export function CardList({ lines, isFlagged }: { lines: readonly CardLine[]; isF
                     </span>
                   </div>
                   <p className="mt-2 text-sm leading-tight font-semibold">{card.name}</p>
-                  {unitCostCents === null ? (
-                    <p className="text-sm text-danger">Falta o custo</p>
-                  ) : (
-                    <p className="text-sm text-ink-soft tabular-nums">{formatCents(unitCostCents)}</p>
-                  )}
+                  <p className="text-sm text-ink-soft tabular-nums">{formatCents(unitCostCents)}</p>
                   {isFlagged?.(card) && <p className="text-sm text-danger">Fora da rotação</p>}
                 </li>
               ))}

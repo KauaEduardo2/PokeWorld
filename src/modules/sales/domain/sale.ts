@@ -1,125 +1,134 @@
 import type { CardIndex } from "@/modules/catalog/domain/card";
-import { resolveCards, summarizeDeck, type Deck } from "@/modules/decks/domain/deck";
-import { matchesSearch } from "@/shared/text";
+import { resolveCards, summarizeDeck, type DeckList } from "@/modules/decks/domain/deck";
+import { BusinessError } from "@/shared/errors";
+import { matchesSearch, normalizeText } from "@/shared/text";
 
 export const statusLabels = {
   quote: "Orçamento",
-  confirmed: "Confirmada",
   assembling: "Em montagem",
+  done: "Concluído",
   delivered: "Entregue",
   cancelled: "Cancelada",
-  returned: "Devolvida",
 } as const;
 export type SaleStatus = keyof typeof statusLabels;
-export const statuses = Object.keys(statusLabels) as SaleStatus[];
 
 /** Caminho normal de uma encomenda, na ordem. */
-export const progress: SaleStatus[] = ["quote", "confirmed", "assembling", "delivered"];
+export const progress: SaleStatus[] = ["quote", "assembling", "done", "delivered"];
+/** Cancelada não é etapa: aparece na lista, mas não no filtro. */
+export const statusFilters = progress;
 
 const transitions: Record<SaleStatus, SaleStatus[]> = {
-  quote: ["confirmed", "cancelled"],
-  confirmed: ["assembling", "cancelled"],
-  assembling: ["delivered", "cancelled"],
-  delivered: ["returned"],
+  quote: ["assembling", "cancelled"],
+  assembling: ["done", "cancelled"],
+  done: ["delivered", "cancelled"],
+  delivered: ["cancelled"],
   cancelled: [],
-  returned: [],
 };
-export const canMove = (from: SaleStatus, to: SaleStatus) => transitions[from].includes(to);
 
-export const paymentMethods = ["Pix", "Cartão", "Dinheiro"] as const;
-export type PaymentMethod = (typeof paymentMethods)[number];
+/** Cópia da carta no momento da entrega. */
+export type SoldCard = { cardId: string; quantity: number; name: string; setCode: string; number: string; unitCostCents: number };
 
-/** Cópia da carta no momento da confirmação. */
-export type SoldCard = { cardId: string; quantity: number; unitCostCents: number };
-
+/** Uma venda nas listas e no painel. */
 export type Sale = {
+  /** Número da venda dentro do negócio. */
   id: number;
+  /** Sobe a cada gravação; quem salva informa a que estava vendo. */
+  version: number;
   customer: string | null;
-  deckSlug: string;
+  /** Escrito pela pessoa; não aponta para nenhum cadastro. */
   deckName: string;
-  coverCardId: string;
+  /** Carta que ilustra a venda; vazio quando nenhum Pokémon foi reconhecido. */
+  coverCardId: string | null;
   status: SaleStatus;
   quotedOn: string;
   dueOn: string | null;
-  /** O pagamento é integral e acontece na confirmação. */
-  paidOn: string | null;
+  /** O Pix é integral e conta como recebido na entrega. */
   deliveredOn: string | null;
-  payment: PaymentMethod | null;
   priceCents: number;
-  feesCents: number;
-  shippingCents: number;
-  notes: string;
-  /** Vazio enquanto é orçamento: o custo ainda acompanha o deck. */
-  soldCards: SoldCard[] | null;
+  /** Custo congelado na entrega. Vazio até lá: enquanto isso, o custo acompanha a lista. */
+  soldCostCents: number | null;
+  /** Vazia depois da entrega: só a página da venda carrega as cartas vendidas. */
+  list: Pick<DeckList, "cards" | "pendingLines"> | null;
 };
 
-const paidStatuses: SaleStatus[] = ["confirmed", "assembling", "delivered"];
-export const isOpen = (sale: Sale) => ["quote", "confirmed", "assembling"].includes(sale.status);
+/** Uma venda completa, para a página dela. */
+export type SaleDetail = Omit<Sale, "list"> & { notes: string; list: DeckList; soldCards: SoldCard[] | null };
 
-/** O que impede a confirmação; vazio quando pode confirmar. */
-export function confirmationBlockers(deck: Deck | undefined, cards: CardIndex, marks: readonly string[]) {
-  if (!deck) return ["O deck desta venda não existe mais."];
-  const summary = summarizeDeck(deck, cards, marks);
+/** Antes disso é erro de digitação, como o ano 0026. */
+export const isPlausibleDay = (day: string) => day >= "2000-01-01" && day.length === 10;
+
+export const isOpen = (sale: Pick<Sale, "status">) => sale.status !== "delivered" && sale.status !== "cancelled";
+export const canEdit = isOpen;
+
+function assertMove(sale: Pick<Sale, "status">, to: SaleStatus) {
+  if (!transitions[sale.status].includes(to)) throw new BusinessError(`Não dá para ir de ${statusLabels[sale.status]} para ${statusLabels[to]}.`);
+}
+
+/** O que impede a entrega; vazio quando pode entregar. */
+export function deliveryBlockers(list: DeckList, cards: CardIndex, marks: readonly string[]) {
+  const { size } = summarizeDeck(list, cards, marks);
   const blockers: string[] = [];
-  if (deck.pendingLines.length > 0) blockers.push(`A lista tem ${deck.pendingLines.length} linha(s) sem carta definida.`);
-  if (summary.missingCost.length > 0) blockers.push(`Falta o custo de: ${summary.missingCost.map((card) => card.name).join(", ")}.`);
-  if (summary.size === 0) blockers.push("O deck está sem cartas.");
+  if (list.pendingLines.length > 0) blockers.push(`A lista tem ${list.pendingLines.length} linha(s) sem carta definida.`);
+  if (size === 0) blockers.push("A lista está sem cartas.");
   return blockers;
 }
 
-/** Recebe o pagamento e congela cartas e custos. */
-export function confirmSale(sale: Sale, deck: Deck, cards: CardIndex, marks: readonly string[], payment: PaymentMethod, day: string): Sale {
-  if (!canMove(sale.status, "confirmed")) throw new Error(`Venda ${statusLabels[sale.status]} não pode ser confirmada.`);
-  const blockers = confirmationBlockers(deck, cards, marks);
-  if (blockers.length > 0) throw new Error(blockers.join(" "));
-  const soldCards = resolveCards(deck.cards, cards).map(({ card, quantity }) => ({ cardId: card.id, quantity, unitCostCents: card.costCents! }));
-  return { ...sale, deckName: deck.name, coverCardId: deck.coverCardId, status: "confirmed", payment, paidOn: day, soldCards };
+/** Registra o recebimento e congela cartas e custos. */
+export function deliverSale(sale: SaleDetail, cards: CardIndex, marks: readonly string[], day: string): SaleDetail {
+  assertMove(sale, "delivered");
+  const blockers = deliveryBlockers(sale.list, cards, marks);
+  if (blockers.length > 0) throw new BusinessError(blockers.join(" "));
+  const soldCards = resolveCards(sale.list.cards, cards).map(({ card, quantity }) => ({
+    cardId: card.id, quantity, name: card.name, setCode: card.setCode, number: card.number, unitCostCents: card.costCents,
+  }));
+  const soldCostCents = soldCards.reduce((sum, card) => sum + card.unitCostCents * card.quantity, 0);
+  return { ...sale, status: "delivered", deliveredOn: day, soldCards, soldCostCents };
 }
 
-/** Demais mudanças de andamento. A confirmação tem função própria porque exige pagamento. */
-export function moveSale(sale: Sale, to: Exclude<SaleStatus, "confirmed">, day: string): Sale {
-  if (!canMove(sale.status, to)) throw new Error(`Não dá para ir de ${statusLabels[sale.status]} para ${statusLabels[to]}.`);
-  return { ...sale, status: to, deliveredOn: to === "delivered" ? day : sale.deliveredOn };
+/** Demais mudanças de andamento. A entrega tem função própria porque congela os custos. */
+export function moveSale<Kind extends Sale>(sale: Kind, to: Exclude<SaleStatus, "delivered">): Kind {
+  assertMove(sale, to);
+  return { ...sale, status: to };
 }
 
-/** Valores da venda. Orçamento usa o custo atual do deck; os demais, o custo congelado. */
-export function saleFigures(sale: Sale, deck: Deck | undefined, cards: CardIndex, marks: readonly string[]) {
-  const costCents = sale.soldCards
-    ? sale.soldCards.reduce((sum, card) => sum + card.unitCostCents * card.quantity, 0)
-    : deck
-      ? summarizeDeck(deck, cards, marks).costCents
-      : null;
-  return { costCents, profitCents: costCents === null ? null : sale.priceCents - costCents - sale.feesCents - sale.shippingCents };
+/** Valores da venda: custo congelado depois da entrega, custo atual da lista antes dela. */
+export function saleFigures(sale: Pick<Sale, "list" | "soldCostCents" | "priceCents">, cards: CardIndex, marks: readonly string[]) {
+  const costCents = sale.soldCostCents ?? (sale.list && summarizeDeck(sale.list, cards, marks).costCents);
+  return { costCents, profitCents: costCents === null ? null : sale.priceCents - costCents };
 }
 
-export type PeriodTotals = { revenueCents: number; cardCostCents: number; feesCents: number; salesCount: number };
+export type PeriodTotals = { revenueCents: number; cardCostCents: number; salesCount: number };
 
-/**
- * Resultado das vendas pagas entre dois dias, inclusive.
- * Venda desfeita sai do faturamento e do custo, mas taxas e fretes já pagos continuam como perda.
- */
+/** Resultado das vendas entregues entre dois dias, inclusive. */
 export function periodTotals(sales: readonly Sale[], from: string, to: string): PeriodTotals {
-  const totals = { revenueCents: 0, cardCostCents: 0, feesCents: 0, salesCount: 0 };
+  const totals = { revenueCents: 0, cardCostCents: 0, salesCount: 0 };
   for (const sale of sales) {
-    if (!sale.paidOn || !sale.soldCards || sale.paidOn < from || sale.paidOn > to) continue;
-    totals.feesCents += sale.feesCents + sale.shippingCents;
-    if (!paidStatuses.includes(sale.status)) continue;
+    if (sale.status !== "delivered" || !sale.deliveredOn || sale.soldCostCents === null || sale.deliveredOn < from || sale.deliveredOn > to) continue;
     totals.revenueCents += sale.priceCents;
-    totals.cardCostCents += sale.soldCards.reduce((sum, card) => sum + card.unitCostCents * card.quantity, 0);
+    totals.cardCostCents += sale.soldCostCents;
     totals.salesCount += 1;
   }
   return totals;
 }
 
-export const netProfit = (totals: Pick<PeriodTotals, "revenueCents" | "cardCostCents" | "feesCents">) =>
-  totals.revenueCents - totals.cardCostCents - totals.feesCents;
+export const netProfit = (totals: Pick<PeriodTotals, "revenueCents" | "cardCostCents">) => totals.revenueCents - totals.cardCostCents;
 
 /** Sem vendas não existe ticket médio. */
 export const averageTicket = (totals: Pick<PeriodTotals, "revenueCents" | "salesCount">) =>
   totals.salesCount === 0 ? null : Math.round(totals.revenueCents / totals.salesCount);
 
-export const soldCount = (sales: readonly Sale[], deckSlug: string, from = "0000-01-01") =>
-  sales.filter((sale) => sale.deckSlug === deckSlug && paidStatuses.includes(sale.status) && (sale.paidOn ?? "") >= from).length;
+export type BestSeller = { key: string; name: string; coverCardId: string | null; sold: number };
+
+/** Entregues desde um dia, agrupadas pelo nome escrito. Nome e capa vêm da venda mais recente do grupo. */
+export function bestSellers(sales: readonly Sale[], from: string): BestSeller[] {
+  const groups = new Map<string, BestSeller>();
+  for (const sale of sales.filter(({ status, deliveredOn }) => status === "delivered" && (deliveredOn ?? "") >= from).toSorted(newestFirst)) {
+    const key = normalizeText(sale.deckName);
+    const group = groups.get(key) ?? { key, name: sale.deckName, coverCardId: sale.coverCardId, sold: 0 };
+    groups.set(key, { ...group, coverCardId: group.coverCardId ?? sale.coverCardId, sold: group.sold + 1 });
+  }
+  return [...groups.values()].toSorted((a, b) => b.sold - a.sold);
+}
 
 export const periodLabels = { "este-mes": "Este mês", "mes-passado": "Mês passado", tudo: "Todo o período" } as const;
 export type Period = keyof typeof periodLabels;
@@ -134,23 +143,17 @@ export function periodRange(period: string, today: string): [from: string, to: s
   return [`${text}-01`, `${text}-31`];
 }
 
-export type SaleFilter = { search: string; period: string; status: string; deck: string; payment: string };
+export type SaleFilter = { search: string; period: string; status: string };
 
-/** A venda pertence ao dia do pagamento; o orçamento, ao dia em que foi feito. */
-export const saleDay = (sale: Sale) => sale.paidOn ?? sale.quotedOn;
+/** A venda pertence ao dia da entrega; antes dela, ao dia em que foi feita. */
+export const saleDay = (sale: Sale) => sale.deliveredOn ?? sale.quotedOn;
 export const newestFirst = (a: Sale, b: Sale) => saleDay(b).localeCompare(saleDay(a)) || b.id - a.id;
 
 export function filterSales(sales: readonly Sale[], filter: SaleFilter, today: string) {
   const [from, to] = periodRange(filter.period, today);
+  // Encomenda aberta é trabalho deste mês, mesmo que tenha começado em outro.
+  const inPeriod = (sale: Sale) => (saleDay(sale) >= from && saleDay(sale) <= to) || (filter.period === "este-mes" && isOpen(sale));
   return sales
-    .filter(
-      (sale) =>
-        matchesSearch(filter.search, sale.customer, sale.deckName) &&
-        saleDay(sale) >= from &&
-        saleDay(sale) <= to &&
-        (!filter.status || (filter.status === "abertas" ? isOpen(sale) : sale.status === filter.status)) &&
-        (!filter.deck || sale.deckSlug === filter.deck) &&
-        (!filter.payment || sale.payment === filter.payment),
-    )
+    .filter((sale) => matchesSearch(filter.search, sale.customer, sale.deckName) && inPeriod(sale) && (!filter.status || sale.status === filter.status))
     .toSorted(newestFirst);
 }

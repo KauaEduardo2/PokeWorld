@@ -1,6 +1,7 @@
+import { energyKey } from "@/modules/catalog/domain/basic-energy";
 import { isInRotation, type Card } from "@/modules/catalog/domain/card";
 import { normalizeText } from "@/shared/text";
-import { DECK_SIZE } from "./deck";
+import { DECK_SIZE, type DeckList } from "./deck";
 
 export type ImportedLine = {
   /** Número da linha no texto original. */
@@ -16,22 +17,33 @@ export type ImportedLine = {
 
 const HEADING = /^(pok[eé]mon|trainers?|treinador(es)?|energy|energias?)\b[^a-z]*$/i;
 const TOTAL = /^total( de cartas| cards)?\s*:?\s*(\d+)$/i;
-const ENERGY_CODES: Record<string, string> = {
-  g: "grass", r: "fire", w: "water", l: "lightning", p: "psychic", f: "fighting", d: "darkness", m: "metal",
-};
+/** Siglas que o Pokémon TCG Live usa no lugar da impressa na carta. */
+const CODE_ALIASES: Record<string, string> = { "PR-SV": "SVP", "PR-ME": "MEP" };
 
-const sameNumber = (a: string, b: string) => a.replace(/^0+/, "").toLowerCase() === b.replace(/^0+/, "").toLowerCase();
+const LINE = /^(\d{1,2})x?\s+(.+?)(?:\s+((?=[\dA-Z-]*[A-Z])[A-Z0-9][A-Z0-9-]{1,7})\s+([A-Z]*\d+[a-z]?|[A-Z]))?(?:\s+PH)?$/;
+
 const isNamed = (card: Card, name: string) => [card.name, card.nameEn].some((option) => normalizeText(option) === normalizeText(name));
+const printKey = (code: string, number: string) => `${CODE_ALIASES[code] ?? code} ${number.replace(/^0+/, "").toLowerCase()}`;
 
-/** "Basic {R} Energy", "Basic Fire Energy" e "Fire Energy" são a mesma energia. */
-function findBasicEnergy(name: string, cards: readonly Card[]) {
-  const plain = normalizeText(name)
-    .replace(/\{(\w)\}/, (_, code: string) => ENERGY_CODES[code] ?? code)
-    .replace(/^basic /, "");
-  return cards.find((card) => card.basicEnergy && isNamed(card, plain));
+/** Catálogo organizado para a leitura: a lista é relida a cada tecla, e são milhares de cartas. */
+export type ListIndex = { byName: ReadonlyMap<string, readonly Card[]>; byPrint: ReadonlyMap<string, Card>; energies: ReadonlyMap<string, readonly Card[]> };
+
+export function buildListIndex(cards: readonly Card[]): ListIndex {
+  const byName = new Map<string, Card[]>();
+  const energies = new Map<string, Card[]>();
+  const add = (group: Map<string, Card[]>, key: string, card: Card) => {
+    const found = group.get(key);
+    if (found) found.push(card);
+    else group.set(key, [card]);
+  };
+  for (const card of cards) {
+    for (const name of new Set([card.name, card.nameEn].map(normalizeText))) add(byName, name, card);
+    if (card.basicEnergy) for (const key of new Set([card.name, card.nameEn].map(energyKey))) add(energies, key, card);
+  }
+  return { byName, energies, byPrint: new Map(cards.map((card) => [printKey(card.setCode, card.number), card])) };
 }
 
-export function readDeckList(text: string, cards: readonly Card[], marks: readonly string[]) {
+export function readDeckList(text: string, index: ListIndex, marks: readonly string[]) {
   const lines: ImportedLine[] = [];
   let declaredTotal: number | null = null;
 
@@ -43,7 +55,7 @@ export function readDeckList(text: string, cards: readonly Card[], marks: readon
       declaredTotal = Number(total[2]);
       return;
     }
-    lines.push({ line: position + 1, raw, ...readLine(raw, cards, marks) });
+    lines.push({ line: position + 1, raw, ...readLine(raw, index, marks) });
   });
 
   const size = lines.reduce((sum, line) => sum + line.quantity, 0);
@@ -52,19 +64,24 @@ export function readDeckList(text: string, cards: readonly Card[], marks: readon
 
 type Reading = Omit<ImportedLine, "line" | "raw">;
 
-function readLine(raw: string, cards: readonly Card[], marks: readonly string[]): Reading {
-  const parts = /^(\d{1,2})x?\s+(.+?)(?:\s+([A-Z][A-Z0-9-]{1,7})\s+([A-Z]*\d+[a-z]?))?(?:\s+PH)?$/.exec(raw);
+function readLine(raw: string, index: ListIndex, marks: readonly string[]): Reading {
+  const parts = LINE.exec(raw);
   const quantity = Number(parts?.[1] ?? 0);
   if (!parts || quantity === 0 || quantity > DECK_SIZE) {
     return { quantity: 0, status: "unread", cardId: null, reason: "Não entendi esta linha.", options: [] };
   }
   const [, , name = "", setCode, number] = parts;
 
-  const energy = findBasicEnergy(name, cards);
-  if (energy) return { quantity, status: "accepted", cardId: energy.id, reason: null, options: [] };
+  const printed = setCode && number ? index.byPrint.get(printKey(setCode, number)) : undefined;
 
-  const playable = cards.filter((card) => isNamed(card, name) && isInRotation(card, marks)).map((card) => card.id);
-  const printed = setCode && number ? cards.find((card) => card.setCode === setCode && sameNumber(card.number, number)) : undefined;
+  // Toda impressão de uma energia básica vale o mesmo no jogo: sem a pedida, serve a mais nova.
+  const energies = index.energies.get(energyKey(name));
+  if (energies) {
+    const energy = printed && energies.includes(printed) ? printed : energies[0]!;
+    return { quantity, status: "accepted", cardId: energy.id, reason: null, options: [] };
+  }
+
+  const playable = (index.byName.get(normalizeText(name)) ?? []).filter((card) => isInRotation(card, marks)).map((card) => card.id);
 
   if (printed && isNamed(printed, name)) {
     if (isInRotation(printed, marks)) return { quantity, status: "accepted", cardId: printed.id, reason: null, options: [] };
@@ -82,15 +99,41 @@ function readLine(raw: string, cards: readonly Card[], marks: readonly string[])
     : { quantity, status: "not-found", cardId: null, reason: "Não achei esta carta.", options: [] };
 }
 
+/** Linha da lista com a carta definida, ou sem ela enquanto está pendente. É assim que a venda é gravada. */
+export type ListLine = {
+  raw: string;
+  quantity: number;
+  cardId: string | null;
+  /** A pessoa escolheu a impressão, em vez de a linha conferir sozinha. */
+  chosen: boolean;
+};
+
+/** `choices` é indexado pelo texto da linha, que continua valendo se outras linhas entrarem ou saírem. */
+export function resolveLines(lines: readonly ImportedLine[], choices: Readonly<Record<string, string>>): ListLine[] {
+  return lines.map(({ raw, quantity, cardId, options }) => {
+    if (cardId) return { raw, quantity, cardId, chosen: false };
+    const choice = Object.hasOwn(choices, raw) ? choices[raw] : undefined;
+    const valid = choice !== undefined && options.includes(choice);
+    return { raw, quantity, cardId: valid ? choice : null, chosen: valid };
+  });
+}
+
 /** Junta as linhas definidas e devolve as que continuam pendentes, sem descartar nenhuma. */
-export function buildImport(lines: readonly ImportedLine[], choices: Readonly<Record<number, string>>) {
+export function groupLines(lines: readonly ListLine[]) {
   const quantities = new Map<string, number>();
   const pendingLines: string[] = [];
-  for (const line of lines) {
-    const choice = choices[line.line];
-    const cardId = line.cardId ?? (choice && line.options.includes(choice) ? choice : null);
-    if (cardId) quantities.set(cardId, (quantities.get(cardId) ?? 0) + line.quantity);
-    else pendingLines.push(line.raw);
+  for (const { raw, quantity, cardId } of lines) {
+    if (cardId) quantities.set(cardId, (quantities.get(cardId) ?? 0) + quantity);
+    else pendingLines.push(raw);
   }
   return { cards: [...quantities].map(([cardId, quantity]) => ({ cardId, quantity })), pendingLines };
 }
+
+export const buildImport = (lines: readonly ImportedLine[], choices: Readonly<Record<string, string>>) => groupLines(resolveLines(lines, choices));
+
+/** Refaz a lista de uma venda gravada. */
+export const toDeckList = (text: string, lines: readonly ListLine[]): DeckList => ({
+  text,
+  choices: Object.fromEntries(lines.flatMap(({ raw, cardId, chosen }) => (chosen && cardId ? [[raw, cardId]] : []))),
+  ...groupLines(lines),
+});

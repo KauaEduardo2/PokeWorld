@@ -1,12 +1,10 @@
 import Image from "next/image";
 import { artworkUrl } from "@/integrations/pokeapi/images";
-import type { CardIndex } from "@/modules/catalog/domain/card";
+import type { Card } from "@/modules/catalog/domain/card";
 import { CardImage } from "@/modules/catalog/ui/card-image";
-import type { Deck } from "../domain/deck";
 
-/** Pokémon à frente da carta de capa, no canto direito de uma cena. */
-export function DeckArt({ deck, cards }: { deck: Pick<Deck, "coverCardId">; cards: CardIndex }) {
-  const cover = cards.get(deck.coverCardId);
+/** Pokémon à frente da carta, no canto direito de uma cena. Sem carta, a cena fica só com a paisagem. */
+export function DeckArt({ cover }: { cover: Card | null | undefined }) {
   if (!cover) return null;
   return (
     <div aria-hidden="true">

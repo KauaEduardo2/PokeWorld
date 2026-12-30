@@ -3,12 +3,13 @@
 import Image from "next/image";
 import { createContext, use, useState } from "react";
 import { artworkUrl } from "@/integrations/pokeapi/images";
-import type { Deck } from "@/modules/decks/domain/deck";
-import { companions } from "@/modules/example/data";
-import { useExample } from "@/modules/example/store";
-import { toneStyle } from "@/shared/ui/tone";
+import type { Card } from "@/modules/catalog/domain/card";
+import { companions } from "../domain/companions";
+import { useWorkspace } from "@/modules/workspace/store";
+import type { BestSeller } from "@/modules/sales/domain/sale";
+import { toneOf, toneStyle } from "@/shared/ui/tone";
 
-type Climate = { deck: Deck; choose: (slug: string) => void };
+type Climate = { deck: BestSeller | null; cover: Card | null; choose: (key: string) => void };
 const ClimateContext = createContext<Climate | null>(null);
 
 export function useClimate() {
@@ -17,23 +18,22 @@ export function useClimate() {
   return climate;
 }
 
-/** O deck escolhido define as cores de toda a página. */
+/** O deck escolhido entre os mais vendidos do mês define as cores da página. Sem vendas no mês, vale o tom neutro. */
 export function ClimateProvider({ children }: { children: React.ReactNode }) {
-  const { findDeck } = useExample();
-  const [slug, choose] = useState("dragapult");
-  const deck = findDeck(slug);
-  if (!deck) throw new Error(`Deck ausente: ${slug}`);
+  const { bestOfMonth, cardIndex } = useWorkspace();
+  const [key, choose] = useState<string | null>(null);
+  const deck = bestOfMonth.find((option) => option.key === key) ?? bestOfMonth[0] ?? null;
+  const cover = cardIndex.get(deck?.coverCardId ?? "") ?? null;
   return (
-    <ClimateContext value={{ deck, choose }}>
-      <div style={toneStyle(deck.tone)}>{children}</div>
+    <ClimateContext value={{ deck, cover, choose }}>
+      <div style={toneStyle(toneOf(cover))}>{children}</div>
     </ClimateContext>
   );
 }
 
 /** Primeira forma da linha evolutiva, no canto do menu. */
 export function Companion() {
-  const { cardIndex } = useExample();
-  const pokemonId = cardIndex.get(useClimate().deck.coverCardId)?.pokemonId;
+  const pokemonId = useClimate().cover?.pokemonId;
   if (!pokemonId) return null;
   return (
     <Image

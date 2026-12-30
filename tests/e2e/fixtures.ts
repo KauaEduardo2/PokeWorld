@@ -1,3 +1,6 @@
+import { monthName } from "@/modules/dashboard/domain/results";
+import { businessDay } from "@/shared/date";
+
 /** Conta fictícia, existente só no banco de testes. */
 export const testAdmin = {
   name: "Ana",
@@ -5,3 +8,10 @@ export const testAdmin = {
   password: "senha-de-teste-123",
   businessName: "Loja de Teste",
 };
+
+/** Um negócio por teste que grava: rodam ao mesmo tempo sem mudar os dados uns dos outros. "leitura" serve aos que só olham. */
+export const shops = ["leitura", "cartas", "nova-venda", "entrega", "duas-abas", "vazia"] as const;
+export type Shop = (typeof shops)[number];
+export const sessionFile = (shop: Shop) => `test-results/sessions/${shop}.json`;
+
+export const dashboardTitle = `Resultado de ${monthName(businessDay().slice(0, 7))}`;

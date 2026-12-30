@@ -1,60 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { exampleCards, exampleDecks, exampleMarks } from "@/modules/example/data";
-import { listDecks, setQuantity, summarizeDeck, uniqueSlug, type Deck } from "./deck";
-import { buildImport, readDeckList } from "./import-list";
+import { exampleCards, exampleMarks } from "@tests/support/example/data";
+import { summarizeDeck, type DeckList } from "./deck";
+import { buildImport, buildListIndex, readDeckList } from "./import-list";
 
 const index = new Map(exampleCards.map((card) => [card.id, card]));
-const summary = (deck: Pick<Deck, "cards" | "priceCents" | "pendingLines">) => summarizeDeck(deck, index, exampleMarks);
-const read = (text: string) => readDeckList(text, exampleCards, exampleMarks);
+const summary = (deck: Pick<DeckList, "cards" | "pendingLines">) => summarizeDeck(deck, index, exampleMarks);
+const read = (text: string, cards = exampleCards) => readDeckList(text, buildListIndex(cards), exampleMarks);
 const only = (text: string) => read(text).lines[0]!;
 
 describe("resumo do deck", () => {
   it("soma o custo conforme a conta à mão", () => {
-    const deck = { cards: [{ cardId: "sv06-130", quantity: 3 }, { cardId: "mee-005", quantity: 2 }], priceCents: 7000, pendingLines: [] };
-    expect(summary(deck)).toMatchObject({ size: 5, costCents: 5590, marginCents: 1410 }); // 3 x 18,50 + 2 x 0,20
+    const deck = { cards: [{ cardId: "sv06-130", quantity: 3 }, { cardId: "mee-005", quantity: 2 }], pendingLines: [] };
+    expect(summary(deck)).toMatchObject({ size: 5, costCents: 5590 }); // 3 x 18,50 + 2 x 0,20
   });
-  it("não calcula margem com carta sem custo ou linha pendente", () => {
-    const missing = summary({ cards: [{ cardId: "me01-086", quantity: 1 }], priceCents: 7000, pendingLines: [] });
-    expect(missing).toMatchObject({ costCents: null, marginCents: null });
-    expect(missing.missingCost.map((card) => card.id)).toEqual(["me01-086"]);
-    expect(summary({ cards: [], priceCents: 7000, pendingLines: ["1 X"] }).costCents).toBeNull();
+  it("deixa o custo incompleto com linha pendente ou lista vazia", () => {
+    expect(summary({ cards: [], pendingLines: ["1 X"] }).costCents).toBeNull();
+    expect(summary({ cards: [], pendingLines: [] }).costCents).toBeNull();
+  });
+  it("soma o custo padrão e aponta quais cartas o usam", () => {
+    const deck = summary({ cards: [{ cardId: "me01-086", quantity: 2 }, { cardId: "sv06-130", quantity: 1 }], pendingLines: [] });
+    expect(deck.costCents).toBe(1950); // 2 x 0,50 + 18,50
+    expect(deck.standardCost.map((card) => card.id)).toEqual(["me01-086"]);
   });
   it("conta cópias pelo nome, somando impressões e poupando energia básica", () => {
     const over = summary({
       cards: [{ cardId: "me01-114", quantity: 3 }, { cardId: "me02.5-183", quantity: 2 }, { cardId: "mee-005", quantity: 20 }],
-      priceCents: 0, pendingLines: [],
+      pendingLines: [],
     });
     expect(over.overLimit.map((card) => card.nameEn)).toEqual(["Boss's Orders"]);
-  });
-  it("todos os decks de exemplo têm 60 cartas e no máximo 4 cópias", () => {
-    for (const deck of exampleDecks) expect(summary(deck)).toMatchObject({ size: 60, overLimit: [] });
-  });
-});
-
-describe("lista de decks", () => {
-  const rows = exampleDecks.map((deck, position) => ({ deck, summary: summary(deck), sold: position }));
-  it("põe custo incompleto no fim", () => {
-    for (const sort of ["custo", "margem"]) {
-      expect(listDecks(rows, { search: "", situation: "", sort }).at(-1)?.deck.slug).toBe("mega-gardevoir");
-    }
-  });
-  it("separa os que têm aviso", () => {
-    const slugs = listDecks(rows, { search: "", situation: "com-aviso", sort: "nome" }).map(({ deck }) => deck.slug);
-    expect(slugs).toEqual(["gholdengo", "mega-gardevoir"]);
-  });
-});
-
-describe("edição", () => {
-  it("altera, inclui e remove quantidades", () => {
-    const cards = [{ cardId: "a", quantity: 2 }];
-    expect(setQuantity(cards, "a", 3)).toEqual([{ cardId: "a", quantity: 3 }]);
-    expect(setQuantity(cards, "b", 1)).toHaveLength(2);
-    expect(setQuantity(cards, "a", 0)).toEqual([]);
-  });
-  it("gera endereço único e não toma o lugar das páginas", () => {
-    expect(uniqueSlug("Água & Fogo", [])).toBe("agua-fogo");
-    expect(uniqueSlug("Novo", [])).toBe("novo-2");
-    expect(uniqueSlug("!!!", ["deck", "deck-2"])).toBe("deck-3");
   });
 });
 
@@ -67,6 +40,18 @@ describe("leitura de lista", () => {
   });
   it.each(["7 Basic {P} Energy MEE 5", "7 Basic Psychic Energy", "7 Psychic Energy SVE 5", "7 Energia Psíquica"])("reconhece %s", (text) => {
     expect(only(text)).toMatchObject({ quantity: 7, status: "accepted", cardId: "mee-005" });
+  });
+  it("usa a impressão pedida da energia, e a mais nova quando não a tem", () => {
+    const old = exampleCards.find((card) => card.id === "mee-005")!;
+    const cards = [old, { ...old, id: "mee-013", number: "013", nameEn: "Basic Psychic Energy" }];
+    const id = (text: string) => read(text, cards).lines[0]!.cardId;
+    expect(["3 Psychic Energy MEE 13", "3 Basic {P} Energy MEE 13", "3 Psychic Energy MEE 5", "3 Psychic Energy SVE 5", "3 Fire Energy MEE 13"].map(id)).toEqual(["mee-013", "mee-013", "mee-005", "mee-005", null]);
+  });
+  it("lê siglas que começam com número e as promocionais do TCG Live", () => {
+    const base = exampleCards.find((card) => card.id === "sv06-128")!;
+    const cards = [{ ...base, id: "30th-B", setCode: "30C", number: "B" }, { ...base, id: "30th-005", setCode: "30C", number: "005" }, { ...base, id: "svp-149", setCode: "SVP", number: "149" }];
+    const id = (text: string) => read(text, cards).lines[0]!.cardId;
+    expect(["1 Dreepy 30C B", "1 Dreepy 30C 5", "1 Dreepy PR-SV 149", "1 Dreepy SVP 149 PH"].map(id)).toEqual(["30th-B", "30th-005", "svp-149", "svp-149"]);
   });
   it("nome divergente pede escolha, com as duas possibilidades", () => {
     expect(only("3 Dragapult ex TWM 128")).toMatchObject({ status: "choose", cardId: null, options: ["sv06-130", "sv06-128"] });
@@ -91,7 +76,7 @@ describe("leitura de lista", () => {
       cards: [{ cardId: "sv06-128", quantity: 4 }],
       pendingLines: ["3 Boss's Orders PAL 172", "texto solto"],
     });
-    expect(buildImport(lines, { 3: "me01-114" }).cards).toContainEqual({ cardId: "me01-114", quantity: 3 });
-    expect(buildImport(lines, { 3: "sv06-130" }).pendingLines).toHaveLength(2); // opção que não foi oferecida
+    expect(buildImport(lines, { "3 Boss's Orders PAL 172": "me01-114" }).cards).toContainEqual({ cardId: "me01-114", quantity: 3 });
+    expect(buildImport(lines, { "3 Boss's Orders PAL 172": "sv06-130" }).pendingLines).toHaveLength(2); // opção que não foi oferecida
   });
 });

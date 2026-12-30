@@ -3,12 +3,11 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "tests/e2e",
   globalSetup: "./tests/e2e/global-setup.ts",
-  // Só há 5 tentativas de login por minuto: as telas usam a sessão criada uma vez em "session".
+  // Só há 5 tentativas de login por minuto: as telas usam sessões abertas em tests/e2e/seed.ts.
   workers: 4,
   projects: [
-    { name: "session", testMatch: "session.setup.ts" },
     { name: "sign-in", testMatch: "sign-in.spec.ts" },
-    { name: "screens", testMatch: "screens.spec.ts", dependencies: ["session"], fullyParallel: true, use: { storageState: "test-results/session.json" } },
+    { name: "screens", testMatch: "screens.spec.ts", fullyParallel: true },
   ],
   forbidOnly: Boolean(process.env.CI),
   use: { baseURL: "http://localhost:3100", channel: "msedge", trace: "retain-on-failure" },

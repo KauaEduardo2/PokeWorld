@@ -7,7 +7,6 @@ import { PokeBall } from "./poke-ball";
 const items = [
   { href: "/", label: "Painel" },
   { href: "/vendas", label: "Vendas" },
-  { href: "/decks", label: "Decks" },
   { href: "/cartas", label: "Cartas" },
 ];
 

@@ -109,6 +109,8 @@ model Organization {
   members     Member[]
   invitations Invitation[]
   auditLogs   AuditLog[]
+  cardCosts   CardCost[]
+  sales       Sale[]
 
   @@map("businesses")
 }
@@ -171,4 +173,154 @@ model AuditLog {
   @@index([businessId, createdAt, id])
   @@index([userId])
   @@map("audit_log")
+}
+
+// ---------------------------------------------------------------------------
+// Catálogo de cartas: comum a todos os negócios, preenchido por "npm run cards:sync".
+// ---------------------------------------------------------------------------
+
+model CardSet {
+  /// Identificador da TCGdex, como "me02.5".
+  id           String   @id @db.VarChar(32)
+  nameEn       String   @map("name_en")
+  namePt       String   @map("name_pt")
+  /// Sigla impressa na carta e usada nas listas, como "ASC".
+  code         String   @db.VarChar(16)
+  releaseDate  DateTime @map("release_date") @db.Date
+  /// Total impresso na carta, como o 167 de "130/167". Zero: promocionais, sem total. Vazio: ainda não sincronizado.
+  printedTotal Int?     @map("printed_total") @db.UnsignedSmallInt
+
+  cards Card[]
+
+  @@map("card_sets")
+}
+
+model Card {
+  /// Identificador da TCGdex, como "me02.5-142".
+  id             String   @id @db.VarChar(64)
+  setId          String   @map("set_id") @db.VarChar(32)
+  number         String   @db.VarChar(16)
+  nameEn         String   @map("name_en")
+  namePt         String   @map("name_pt")
+  /// "pokemon", "trainer" ou "energy".
+  category       String   @db.VarChar(16)
+  /// Vazia em energia básica.
+  regulationMark String?  @map("regulation_mark") @db.VarChar(4)
+  isBasicEnergy  Boolean  @default(false) @map("is_basic_energy")
+  /// Número da arte na PokéAPI; só Pokémon.
+  artworkId      Int?     @map("artwork_id")
+  energyType     String?  @map("energy_type") @db.VarChar(16)
+  imageUrl       String?  @map("image_url") @db.VarChar(255)
+  /// Carta que saiu da rotação fica inativa, nunca é apagada.
+  active         Boolean  @default(true)
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  set       CardSet    @relation(fields: [setId], references: [id], onDelete: Restrict)
+  costs     CardCost[]
+  saleCards SaleCard[]
+  covers    Sale[]
+
+  @@unique([setId, number])
+  @@map("cards")
+}
+
+/// Vale a rotação mais recente já em vigor.
+model FormatRotation {
+  id            Int      @id @default(autoincrement())
+  effectiveFrom DateTime @unique @map("effective_from") @db.Date
+  sourceUrl     String   @map("source_url") @db.VarChar(255)
+
+  marks FormatRotationMark[]
+
+  @@map("format_rotations")
+}
+
+model FormatRotationMark {
+  rotationId Int    @map("rotation_id")
+  mark       String @db.VarChar(4)
+
+  rotation FormatRotation @relation(fields: [rotationId], references: [id], onDelete: Cascade)
+
+  @@id([rotationId, mark])
+  @@map("format_rotation_marks")
+}
+
+// ---------------------------------------------------------------------------
+// Custos e vendas de cada negócio. Regras de valor (CHECK) só na migração.
+// ---------------------------------------------------------------------------
+
+/// Quanto o negócio paga por uma carta. Sem linha, o custo é desconhecido, nunca zero.
+model CardCost {
+  businessId    String   @map("business_id")
+  cardId        String   @map("card_id") @db.VarChar(64)
+  unitCostCents Int      @map("unit_cost_cents")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  business Organization @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  card     Card         @relation(fields: [cardId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([businessId, cardId])
+  @@index([cardId])
+  @@map("card_costs")
+}
+
+model Sale {
+  businessId   String    @map("business_id")
+  /// Sequência própria de cada negócio: 1, 2, 3...
+  number       Int       @db.UnsignedInt
+  /// Gerada pelo formulário: um envio repetido não cria outra venda.
+  creationKey  String    @map("creation_key") @db.Char(36)
+  /// Sobe a cada alteração; quem salva por cima de uma versão antiga é avisado.
+  version      Int       @default(1) @db.UnsignedInt
+  customerName String?   @map("customer_name") @db.VarChar(100)
+  deckName     String    @map("deck_name") @db.VarChar(100)
+  coverCardId  String?   @map("cover_card_id") @db.VarChar(64)
+  /// "quote", "assembling", "done", "delivered" ou "cancelled".
+  status       String    @default("quote") @db.VarChar(16)
+  quotedOn     DateTime  @map("quoted_on") @db.Date
+  dueOn        DateTime? @map("due_on") @db.Date
+  /// Também é a data do Pix. Continua preenchida se a venda for cancelada depois de entregue.
+  deliveredOn  DateTime? @map("delivered_on") @db.Date
+  priceCents   Int       @map("price_cents")
+  notes        String?   @db.VarChar(1000)
+  /// Texto colado, intacto.
+  listText     String    @map("list_text") @db.Text
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  business  Organization @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  coverCard Card?        @relation(fields: [coverCardId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  cards     SaleCard[]
+
+  @@id([businessId, number])
+  @@unique([businessId, creationKey])
+  @@index([businessId, status])
+  @@index([businessId, deliveredOn])
+  @@index([coverCardId])
+  @@map("sales")
+}
+
+/// Uma linha da lista colada. As quatro últimas colunas ficam vazias até a entrega.
+model SaleCard {
+  businessId    String  @map("business_id")
+  saleNumber    Int     @map("sale_number") @db.UnsignedInt
+  position      Int     @db.UnsignedSmallInt
+  originalLine  String  @map("original_line") @db.Text
+  /// Zero só em linha que o sistema não entendeu.
+  quantity      Int     @db.UnsignedTinyInt
+  /// Vazia enquanto a linha está pendente.
+  cardId        String? @map("card_id") @db.VarChar(64)
+  /// A pessoa escolheu a impressão, em vez de a linha conferir sozinha.
+  chosen        Boolean @default(false)
+  cardName      String? @map("card_name")
+  setCode       String? @map("set_code") @db.VarChar(16)
+  cardNumber    String? @map("card_number") @db.VarChar(16)
+  unitCostCents Int?    @map("unit_cost_cents")
+
+  sale Sale  @relation(fields: [businessId, saleNumber], references: [businessId, number], onDelete: Restrict, onUpdate: Restrict)
+  card Card? @relation(fields: [cardId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([businessId, saleNumber, position])
+  @@index([cardId])
+  @@map("sale_cards")
 }

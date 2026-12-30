@@ -11,7 +11,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     remotePatterns: [
+      // Manter igual a isKnownCardImage, em src/integrations/card-images.ts.
       new URL("https://assets.tcgdex.net/pt/**"),
+      new URL("https://assets.tcgdex.net/en/**"),
+      new URL("https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/**"),
       new URL("https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/**"),
     ],
   },

@@ -1,0 +1,64 @@
+import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
+import type { BusinessContext } from "@/modules/identity/server/context";
+import { businessDay, dayToDate } from "@/shared/date";
+import { db } from "@/shared/db";
+import { withCost, type Card, type CardCategory } from "../domain/card";
+
+/** Marcas da rotação mais recente já em vigor. */
+export async function currentMarks(now = new Date()): Promise<string[]> {
+  const rotation = await db.formatRotation.findFirst({
+    where: { effectiveFrom: { lte: dayToDate(businessDay(now)) } },
+    orderBy: { effectiveFrom: "desc" },
+    select: { marks: { select: { mark: true }, orderBy: { mark: "asc" } } },
+  });
+  if (!rotation || rotation.marks.length === 0) throw new Error("Nenhuma rotação em vigor em format_rotations.");
+  return rotation.marks.map(({ mark }) => mark);
+}
+
+const withSet = { set: { select: { namePt: true, code: true, printedTotal: true } } } as const;
+
+const toCard = (row: Prisma.CardGetPayload<{ include: typeof withSet }>, ownCents: number | null): Card =>
+  withCost({
+    id: row.id,
+    name: row.namePt,
+    nameEn: row.nameEn,
+    set: row.set.namePt,
+    setCode: row.set.code,
+    number: row.number,
+    setTotal: row.set.printedTotal,
+    category: row.category as CardCategory,
+    mark: row.regulationMark,
+    basicEnergy: row.isBasicEnergy,
+    pokemonId: row.artworkId,
+    energyType: row.energyType,
+    image: row.imageUrl,
+  }, ownCents);
+
+/**
+ * Cartas em uso, das expansões mais novas para as mais antigas, com o custo deste negócio.
+ * Inclui as que saíram de uso mas estão em alguma venda dele: sem elas, a venda antiga não abriria.
+ */
+export async function loadCatalog({ businessId }: BusinessContext): Promise<{ cards: Card[]; marks: string[]; loadedAt: number }> {
+  const loadedAt = Date.now();
+  const [marks, rows, costs] = await Promise.all([
+    currentMarks(),
+    db.card.findMany({
+      where: { OR: [{ active: true }, { saleCards: { some: { businessId } } }, { covers: { some: { businessId } } }] },
+      orderBy: [{ set: { releaseDate: "desc" } }, { setId: "asc" }, { number: "asc" }],
+      include: withSet,
+    }),
+    db.cardCost.findMany({ where: { businessId }, select: { cardId: true, unitCostCents: true } }),
+  ]);
+  const costOf = new Map(costs.map((cost) => [cost.cardId, cost.unitCostCents]));
+  return { cards: rows.map((row) => toCard(row, costOf.get(row.id) ?? null)), marks, loadedAt };
+}
+
+/** Algumas cartas, dentro de uma gravação: o custo é o do momento em que o negócio foi travado. */
+export async function loadCards(tx: Prisma.TransactionClient, businessId: string, ids: readonly string[]): Promise<Card[]> {
+  const rows = await tx.card.findMany({
+    where: { id: { in: [...ids] } },
+    include: { ...withSet, costs: { where: { businessId }, select: { unitCostCents: true } } },
+  });
+  return rows.map((row) => toCard(row, row.costs[0]?.unitCostCents ?? null));
+}

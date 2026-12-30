@@ -8,6 +8,17 @@
   --color-line: #e6e8ec;
   --color-danger: #a3262c;
   --color-gain: #1f6b45;
+  /* Pares de fundo e texto para etiquetas e avisos. */
+  --color-neutral-soft: #eceef2;
+  --color-neutral-ink: #3f4654;
+  --color-warning-soft: #fff3dc;
+  --color-warning-ink: #5c3d00;
+  --color-info-soft: #dfe9f8;
+  --color-info-ink: #234f91;
+  --color-success-soft: #dff1e4;
+  --color-success-ink: #1c5a32;
+  --color-danger-soft: #f9e1e2;
+  --color-danger-ink: #8c1d23;
 }
 
 /* Tom da cena, trocado conforme o Pokémon do deck. "inline" faz cada trecho da página usar o tom mais próximo. */
@@ -122,9 +133,78 @@
   }
 }
 
+/* Dropdown. Onde o navegador não aceita estilizar a lista aberta, ela continua sendo a do sistema. */
+@utility select {
+  appearance: none;
+  height: 44px;
+  padding-right: 34px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+@supports (appearance: base-select) {
+  .select,
+  .select::picker(select) {
+    appearance: base-select;
+  }
+  .select {
+    display: flex;
+    align-items: center;
+  }
+  .select::picker-icon {
+    display: none;
+  }
+  .select::picker(select) {
+    margin-block: 6px;
+    max-height: min(352px, 60dvh); /* corta uma linha ao meio: mostra que há mais */
+    padding: 5px;
+    border: 1px solid #8b919d;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--color-ink);
+    box-shadow: 0 12px 32px -8px rgb(22 24 29 / 0.22);
+    scrollbar-width: thin;
+  }
+  .select option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 40px;
+    padding: 6px 10px 6px 9px;
+    border-radius: 9px;
+    white-space: normal;
+    cursor: pointer;
+  }
+  .select option:hover {
+    background: color-mix(in srgb, var(--tone-sky) 55%, #fff);
+  }
+  .select option:focus-visible {
+    background: var(--tone-sky);
+    outline: 2px solid var(--tone-ink);
+    outline-offset: -2px;
+  }
+  .select option:checked {
+    font-weight: 600;
+  }
+  .select option::checkmark {
+    order: 1;
+    color: var(--tone-ink);
+  }
+}
+
+@utility panel-danger {
+  border-radius: 20px;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-ink);
+  padding: 16px 20px;
+}
+
 @utility panel-warning {
   border-radius: 20px;
-  background: #fff3dc;
-  color: #5c3d00;
+  background: var(--color-warning-soft);
+  color: var(--color-warning-ink);
   padding: 16px 20px;
 }

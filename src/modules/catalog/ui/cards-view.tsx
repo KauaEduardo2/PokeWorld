@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useExample } from "@/modules/example/store";
+import { ligaPokemonLink } from "@/integrations/liga-pokemon";
+import { useWorkspace } from "@/modules/workspace/store";
 import { Dialog } from "@/shared/ui/dialog";
 import { ResultCount, SearchField, SelectField } from "@/shared/ui/filters";
 import { EmptyState, PageHeader, pageClass } from "@/shared/ui/page";
@@ -15,13 +16,13 @@ import { CostInput } from "./cost-input";
 const keys = ["busca", "expansao", "categoria", "situacao"] as const;
 
 export function CardsView() {
-  const { cards, marks, setCardCost } = useExample();
+  const { cards, marks, neededCards, setCardCost } = useWorkspace();
   const { values, set, clear, active, query, resetCount } = useUrlFilters(keys);
   const [openId, setOpenId] = useState<string | null>(null);
 
-  const found = filterCards(cards, { search: values.busca, set: values.expansao, category: values.categoria, situation: values.situacao }, marks);
+  const found = filterCards(cards, { search: values.busca, set: values.expansao, category: values.categoria, situation: values.situacao }, marks, neededCards);
   const sets = [...new Set(cards.map((card) => card.set))].sort((a, b) => a.localeCompare(b, "pt-BR"));
-  const missing = cards.filter((card) => card.costCents === null).length;
+  const standard = cards.filter((card) => card.standardCost && neededCards.has(card.id)).length;
   const open = cards.find((card) => card.id === openId);
 
   return (
@@ -29,16 +30,16 @@ export function CardsView() {
       <PageHeader
         title="Cartas"
         description={
-          missing === 0
-            ? "Todas as cartas têm custo."
-            : `${missing === 1 ? "1 carta está" : `${missing} cartas estão`} sem custo. Digite o valor direto na lista.`
+          standard === 0
+            ? "Mude o custo direto na lista. Vale para todas as vendas ainda não entregues."
+            : `${standard === 1 ? "1 carta das vendas em aberto está" : `${standard} cartas das vendas em aberto estão`} com o custo padrão. Ajuste as mais caras direto na lista.`
         }
       />
       <div className="flex flex-wrap gap-3">
         <SearchField key={resetCount} label="Buscar por nome, sigla ou número" defaultValue={values.busca} onChange={(value) => set("busca", value)} />
         <SelectField label="Expansão" value={values.expansao} onChange={(value) => set("expansao", value)} options={[["", "Todas"], ...sets.map((name) => [name, name] as const)]} />
         <SelectField label="Tipo" value={values.categoria} onChange={(value) => set("categoria", value)} options={[["", "Todos"], ...categories.map((key) => [key, categoryLabels[key]] as const)]} />
-        <SelectField label="Situação" value={values.situacao} onChange={(value) => set("situacao", value)} options={[["", "Todas"], ["sem-custo", "Falta o custo"], ["fora-da-rotacao", "Fora da rotação"]]} />
+        <SelectField label="Situação" value={values.situacao} onChange={(value) => set("situacao", value)} options={[["", "Todas"], ["padrao-em-aberto", "Custo padrão nas vendas em aberto"], ["custo-padrao", "Custo padrão"], ["fora-da-rotacao", "Fora da rotação"]]} />
       </div>
       <div className="mt-3 mb-4">
         <ResultCount count={found.length} one="carta" many="cartas" onClear={active ? clear : undefined} />
@@ -65,7 +66,7 @@ export function CardsView() {
                     {!isInRotation(card, marks) && <span className="block text-danger">Fora da rotação</span>}
                   </p>
                   <div className="mt-auto">
-                    <CostInput cardName={card.name} costCents={card.costCents} onSave={(cost) => setCardCost(card.id, cost)} />
+                    <CostInput card={card} onSave={(cost) => setCardCost(card.id, cost)} />
                   </div>
                 </li>
               ))}
@@ -79,11 +80,9 @@ export function CardsView() {
 }
 
 function CardDialog({ card, onClose }: { card: Card; onClose: () => void }) {
-  const { decks, marks, setCardCost } = useExample();
-  const uses = decks.flatMap((deck) => {
-    const line = deck.cards.find(({ cardId }) => cardId === card.id);
-    return line ? [{ deck, quantity: line.quantity }] : [];
-  });
+  const { openSalesWith, marks, setCardCost } = useWorkspace();
+  const uses = openSalesWith(card.id);
+  const liga = ligaPokemonLink(card);
 
   return (
     <Dialog label={card.name} onClose={onClose}>
@@ -106,17 +105,21 @@ function CardDialog({ card, onClose }: { card: Card; onClose: () => void }) {
           </dl>
           <div className="mt-5 max-w-44">
             <p className="mb-1.5 font-medium">Custo por unidade</p>
-            <CostInput cardName={card.name} costCents={card.costCents} onSave={(cost) => setCardCost(card.id, cost)} />
+            <CostInput card={card} onSave={(cost) => setCardCost(card.id, cost)} />
           </div>
-          <h3 className="mt-6 mb-1 font-semibold">Decks que usam</h3>
+          <a href={liga.url} target="_blank" rel="noopener noreferrer" className="btn-secondary mt-4 self-start">
+            {liga.exact ? "Ver preço na Liga Pokémon" : "Buscar na Liga Pokémon"}
+            <span className="sr-only"> (abre em outra aba)</span>
+          </a>
+          <h3 className="mt-6 mb-1 font-semibold">Vendas em aberto com esta carta</h3>
           {uses.length === 0 ? (
-            <p className="text-ink-soft">Nenhum deck usa esta carta.</p>
+            <p className="text-ink-soft">Nenhuma venda em aberto usa esta carta.</p>
           ) : (
             <ul>
-              {uses.map(({ deck, quantity }) => (
-                <li key={deck.slug}>
-                  <Link href={`/decks/${deck.slug}`} className="text-link inline-flex min-h-11 items-center">
-                    {quantity} em {deck.name}
+              {uses.map(({ sale, quantity }) => (
+                <li key={sale.id}>
+                  <Link href={`/vendas/${sale.id}`} className="text-link inline-flex min-h-11 items-center">
+                    {quantity} em {sale.deckName}{sale.customer && `, para ${sale.customer}`}
                   </Link>
                 </li>
               ))}

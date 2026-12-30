@@ -1,0 +1,138 @@
+"use client";
+
+import { useId, useMemo, useRef } from "react";
+import { CardImage } from "@/modules/catalog/ui/card-image";
+import { useWorkspace } from "@/modules/workspace/store";
+import { FormField } from "@/shared/ui/form-field";
+import { MAX_LIST_LENGTH, type DeckList } from "../domain/deck";
+import { buildImport, readDeckList, type ImportedLine } from "../domain/import-list";
+
+const sample = `Pokémon: 3
+4 Dreepy TWM 128
+4 Drakloak TWM 129
+3 Dragapult ex TWM 130
+
+Trainer: 2
+4 Ultra Ball MEG 131
+3 Boss's Orders PAL 172
+
+Energy: 1
+4 Basic {P} Energy MEE 5
+
+Total Cards: 22`;
+
+/** Campo para colar a lista. A leitura acompanha o texto; em caso de dúvida, a pessoa escolhe a carta. */
+export function ListImport({ list, onChange }: { list: DeckList; onChange: (list: DeckList) => void }) {
+  const { listIndex, marks } = useWorkspace();
+  const reading = useMemo(() => readDeckList(list.text, listIndex, marks), [list.text, listIndex, marks]);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const pending = buildImport(reading.lines, list.choices).pendingLines.length;
+
+  function update(text: string, choices: DeckList["choices"]) {
+    const { lines } = readDeckList(text, listIndex, marks);
+    // Só guarda escolhas de linhas presentes: a de uma lista apagada não pode valer para a próxima.
+    const kept = Object.fromEntries(Object.entries(choices).filter(([raw]) => lines.some((line) => line.raw === raw)));
+    onChange({ text, choices: kept, ...buildImport(lines, kept) });
+  }
+
+  return (
+    <div>
+      <FormField label="Lista do deck" hint="Cole a lista exportada do Pokémon TCG Live. Para corrigir uma linha, mude o texto.">
+        {(props) => (
+          <textarea
+            {...props}
+            ref={field}
+            value={list.text}
+            onChange={(event) => update(event.target.value, list.choices)}
+            rows={8}
+            maxLength={MAX_LIST_LENGTH}
+            spellCheck={false}
+            className="field w-full py-3"
+          />
+        )}
+      </FormField>
+      {!list.text && (
+        <button
+          type="button"
+          className="btn-secondary mt-3"
+          onClick={() => {
+            update(sample, {});
+            field.current?.focus(); // este botão some com o texto preenchido
+          }}
+        >
+          Usar um exemplo
+        </button>
+      )}
+
+      <div role="status">
+        {reading.lines.length > 0 && (
+          <p className="mt-5 text-lg">
+            <strong className="font-semibold">{reading.size === 1 ? "1 carta lida." : `${reading.size} cartas lidas.`}</strong>{" "}
+            {pending === 0 ? "Todas definidas." : pending === 1 ? "1 linha precisa de você." : `${pending} linhas precisam de você.`}
+          </p>
+        )}
+      </div>
+      {reading.lines.length > 0 && (
+        <>
+          {!reading.sizeMatches && (
+            <p className="panel-warning mt-3">
+              {reading.declaredTotal === null ? "O deck deveria ter 60 cartas." : `A lista diz ter ${reading.declaredTotal} cartas, mas li ${reading.size}.`}
+            </p>
+          )}
+          <ul className="mt-5 divide-y divide-line border-y border-line" aria-label="Cartas da lista">
+            {reading.lines.map((line) => (
+              <ImportedRow
+                key={line.line}
+                line={line}
+                choice={list.choices[line.raw]}
+                onChoose={(cardId) => update(list.text, { ...list.choices, [line.raw]: cardId })}
+              />
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
+function ImportedRow({ line, choice, onChoose }: { line: ImportedLine; choice: string | undefined; onChoose: (cardId: string) => void }) {
+  const { cardIndex } = useWorkspace();
+  const group = useId();
+  const chosen = choice && line.options.includes(choice) ? choice : null;
+  const card = cardIndex.get(line.cardId ?? chosen ?? "");
+
+  return (
+    <li className="py-3">
+      <div className="flex items-center gap-3">
+        <span className="w-9 shrink-0">{card && <CardImage card={card} />}</span>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold break-words">{card ? `${line.quantity} ${card.name}` : line.raw}</p>
+          {card && <p className="text-sm text-ink-soft">{line.raw}</p>}
+          {line.reason && <p className={`text-sm ${card ? "text-ink-soft" : "text-danger"}`}>{line.reason}</p>}
+        </div>
+        <p className={`text-sm font-semibold ${card ? "text-gain" : "text-danger"}`}>{card ? (line.cardId ? "Confere" : "Escolhida") : "Pendente"}</p>
+      </div>
+      {line.options.length > 0 && (
+        <fieldset className="mt-3 pl-12">
+          <legend className="sr-only">Impressão para {line.raw}</legend>
+          <div className="flex flex-wrap gap-3">
+            {line.options.map((id) => {
+              const option = cardIndex.get(id);
+              if (!option) return null;
+              return (
+                <label key={id} className="w-24 cursor-pointer rounded-xl p-1.5 text-center text-sm outline-2 outline-transparent transition-[outline-color] has-checked:outline-ink has-focus-visible:outline-tone">
+                  <input type="radio" name={group} checked={chosen === id} onChange={() => onChoose(id)} className="sr-only" />
+                  <CardImage card={option} />
+                  <span className="mt-1 block">
+                    <span className="sr-only">{option.name} </span>
+                    {option.setCode} {option.number}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+    </li>
+  );
+}

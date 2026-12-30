@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { testAdmin } from "./fixtures";
+import { dashboardTitle, testAdmin } from "./fixtures";
 import { overflow, signIn, violations } from "./helpers";
 
 test("sem login, o painel leva à entrada", async ({ page }) => {
@@ -23,11 +23,11 @@ test("entra pelo teclado, continua após recarregar e sai", async ({ page }) => 
   await page.keyboard.press("Tab");
   await page.keyboard.type(testAdmin.password);
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Resultado de dezembro" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: dashboardTitle })).toBeVisible();
   await expect(page.getByText(testAdmin.businessName)).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Resultado de dezembro" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: dashboardTitle })).toBeVisible();
   expect(await violations(page)).toEqual([]);
 
   await page.getByRole("button", { name: "Sair" }).click();
@@ -42,7 +42,7 @@ test("cabe no celular", async ({ page }) => {
   expect(await overflow(page)).toBe(0);
   await page.screenshot({ path: "test-results/entrar-390.png" });
   await signIn(page);
-  await expect(page.getByRole("heading", { name: "Resultado de dezembro" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: dashboardTitle })).toBeVisible();
   expect(await overflow(page)).toBe(0);
   await page.screenshot({ path: "test-results/painel-390.png" });
   await page.setViewportSize({ width: 1440, height: 900 });

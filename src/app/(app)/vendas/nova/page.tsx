@@ -4,8 +4,7 @@ import { SaleForm } from "@/modules/sales/ui/sale-form";
 
 export const metadata: Metadata = { title: "Nova venda" };
 
-export default async function Page({ searchParams }: PageProps<"/vendas/nova">) {
+export default async function Page() {
   await requireBusinessContext();
-  const { deck } = await searchParams;
-  return <SaleForm deckSlug={typeof deck === "string" ? deck : undefined} />;
+  return <SaleForm />;
 }

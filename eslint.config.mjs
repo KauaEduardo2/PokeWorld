@@ -15,5 +15,15 @@ export default defineConfig([
       ],
     },
   },
+  {
+    files: ["src/**/*.tsx"],
+    ignores: ["src/shared/ui/select.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        { selector: "JSXOpeningElement[name.name='select']", message: "Use o componente Select, de src/shared/ui/select.tsx." },
+      ],
+    },
+  },
   globalIgnores([".next/**", "next-env.d.ts", "src/generated/**", "docs/**", "playwright-report/**", "test-results/**"]),
 ]);
