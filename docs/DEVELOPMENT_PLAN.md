@@ -6,7 +6,7 @@
 
 A `feature/deck-builder` parte da `feature/wishlist` e tem a **página Deck Builder pronta** (025), enviada ao GitHub e ainda sem merge, com a migração `20261230010000_card_deck_rules` aplicada nos dois bancos e o catálogo sincronizado. Servidor de desenvolvimento aberto antes dela precisa ser reiniciado.
 
-A `feature/ajustes-tela-vendas` parte da `feature/deck-builder`, pois a `main` ainda não tem o código, para os ajustes da tela de Vendas. Feito, com commit local e ainda não enviado ao GitHub: o topo temático com a rota das encomendas, o lixinho que cancela pela lista, canceladas fora da lista e o desenho do Pokémon como miniatura. Depois veio uma revisão do código de Vendas (simplificação, React, TypeScript e segurança), sem falha de segurança e com as limpezas aplicadas.
+A `feature/ajustes-tela-vendas` parte da `feature/deck-builder`, pois a `main` ainda não tem o código, para os ajustes da tela de Vendas. Feito, enviado ao GitHub e ainda sem merge: o topo temático com a rota das encomendas, o lixinho que cancela pela lista, canceladas fora da lista e o desenho do Pokémon como miniatura. Depois veio uma revisão do código de Vendas (simplificação, React, TypeScript e segurança), sem falha de segurança e com as limpezas aplicadas.
 
 A situação Cancelada ignora o período.
 
