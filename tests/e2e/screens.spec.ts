@@ -131,6 +131,24 @@ test("vendas: filtros só com o que o negócio usa", async ({ page }) => {
   await expect(page.getByRole("status")).toHaveText("1 venda");
 });
 
+test("dropdown: abre para baixo quando há lugar, mesmo com mais espaço acima", async ({ page }) => {
+  await go(page, "Vendas");
+  for (const size of [390, 1440]) {
+    await page.setViewportSize({ width: size, height: 900 });
+    for (const label of ["Período", "Situação"]) {
+      const field = page.getByLabel(label);
+      // Deixa o campo na metade de baixo da janela, com lugar de sobra para a lista.
+      await field.evaluate((select) => window.scrollBy(0, select.getBoundingClientRect().bottom - (window.innerHeight - 320)));
+      await field.click();
+      const first = field.locator("option").first();
+      await expect(first).toBeFocused();
+      const closed = (await field.boundingBox())!;
+      expect((await first.boundingBox())!.y, `${label} em ${size}`).toBeGreaterThanOrEqual(closed.y + closed.height);
+      await page.keyboard.press("Escape");
+    }
+  }
+});
+
 test("dropdown: a lista aberta segue o design e funciona pelo teclado", async ({ page }) => {
   await go(page, "Vendas");
   const field = page.getByLabel("Situação");

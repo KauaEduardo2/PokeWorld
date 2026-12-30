@@ -174,7 +174,10 @@
   }
   .select::picker(select) {
     margin-block: 6px;
-    max-height: min(352px, 60dvh); /* corta uma linha ao meio: mostra que há mais */
+    /* O navegador abriria para o lado com mais espaço. Aqui abre para baixo, encolhendo, e só sobe quando nem duas opções cabem. */
+    position-try-order: normal;
+    min-height: 96px;
+    max-height: min(352px, 60dvh, 100%); /* corta uma linha ao meio: mostra que há mais */
     padding: 5px;
     border: 1px solid #8b919d;
     border-radius: 14px;
