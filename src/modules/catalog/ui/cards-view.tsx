@@ -6,11 +6,13 @@ import { ligaPokemonLink } from "@/integrations/liga-pokemon";
 import { useWorkspace } from "@/modules/workspace/store";
 import { Dialog } from "@/shared/ui/dialog";
 import { ResultCount, SearchField, SelectField } from "@/shared/ui/filters";
-import { EmptyState, PageHeader, pageClass } from "@/shared/ui/page";
+import { EmptyState, pageClass } from "@/shared/ui/page";
 import { ShowMore } from "@/shared/ui/show-more";
+import { toneOf, toneStyle } from "@/shared/ui/tone";
 import { useUrlFilters } from "@/shared/ui/use-url-filters";
-import { categories, categoryLabels, filterCards, isInRotation, type Card } from "../domain/card";
+import { categories, categoryLabels, filterCards, isInRotation, showcaseOf, type Card } from "../domain/card";
 import { CardImage } from "./card-image";
+import { CardsScene } from "./cards-scene";
 import { CostInput } from "./cost-input";
 
 const keys = ["busca", "expansao", "categoria", "situacao"] as const;
@@ -24,16 +26,15 @@ export function CardsView() {
   const sets = [...new Set(cards.map((card) => card.set))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const standard = cards.filter((card) => card.standardCost && neededCards.has(card.id)).length;
   const open = cards.find((card) => card.id === openId);
+  const showcase = showcaseOf(found);
 
   return (
-    <section className={pageClass}>
-      <PageHeader
-        title="Cartas"
-        description={
-          standard === 0
-            ? "Mude o custo direto na lista. Vale para todas as vendas ainda não entregues."
-            : `${standard === 1 ? "1 carta das vendas em aberto está" : `${standard} cartas das vendas em aberto estão`} com o custo padrão. Ajuste as mais caras direto na lista.`
-        }
+    <section className={pageClass} style={toneStyle(toneOf(showcase[0]))}>
+      <CardsScene
+        showcase={showcase}
+        pending={standard}
+        onlyPending={values.situacao === "padrao-em-aberto"}
+        onTogglePending={() => set("situacao", values.situacao === "padrao-em-aberto" ? "" : "padrao-em-aberto")}
       />
       <div className="flex flex-wrap gap-3">
         <SearchField key={resetCount} label="Buscar por nome, sigla ou número" defaultValue={values.busca} onChange={(value) => set("busca", value)} />

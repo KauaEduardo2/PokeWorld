@@ -68,6 +68,15 @@ export const categories = Object.keys(categoryLabels) as CardCategory[];
 export const isInRotation = (card: Pick<Card, "mark" | "basicEnergy">, marks: readonly string[]) =>
   card.basicEnergy || (card.mark !== null && marks.includes(card.mark));
 
+/** As cartas que enfeitam o topo de Cartas: as mais caras da lista, um Pokémon de cada; sem Pokémon nela, as primeiras. */
+export function showcaseOf(cards: readonly Card[]) {
+  const pokemon = new Map<number, Card>();
+  for (const card of cards.toSorted((a, b) => b.costCents - a.costCents)) {
+    if (card.pokemonId !== null && !pokemon.has(card.pokemonId)) pokemon.set(card.pokemonId, card);
+  }
+  return (pokemon.size > 0 ? [...pokemon.values()] : cards).slice(0, 3);
+}
+
 export type CardFilter = { search: string; set: string; category: string; situation: string };
 
 /** `needed` são as cartas das encomendas abertas: as únicas cujo custo importa agora. */

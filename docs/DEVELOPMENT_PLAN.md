@@ -10,6 +10,8 @@ A `feature/ajustes-tela-vendas` parte da `feature/deck-builder`, pois a `main` a
 
 A situação Cancelada ignora o período.
 
+A `feature/design-page-cartas` parte da `feature/ajustes-tela-vendas` e tem o **topo temático de Cartas** pronto, com lint, tipos, testes e build aprovados.
+
 **Pendente em Vendas:** as Server Actions de venda não têm teste próprio.
 
 As migrações `20261229010000_costs_and_sales` e `20261229020000_set_printed_total` estão aplicadas em `pokeworld_test` e `pokeworld`. Os exemplos saíram das telas e ficam em `tests/support/example`. O sistema começa sem vendas e com custo padrão nas cartas (022).

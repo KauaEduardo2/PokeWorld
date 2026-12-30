@@ -55,6 +55,13 @@ test.describe(() => {
     await page.getByLabel("Situação").selectOption("padrao-em-aberto");
     await expect(page.getByRole("status")).toHaveText("1 carta");
     await page.getByRole("button", { name: "Limpar filtros" }).click();
+    // O aviso do topo liga e desliga o mesmo filtro.
+    const pending = page.getByRole("button", { name: "1 carta em aberto no custo padrão" });
+    await pending.click();
+    await expect(pending).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("status")).toHaveText("1 carta");
+    await pending.click();
+    await expect(page.getByLabel("Situação")).toHaveValue("");
 
     await page.getByLabel(/^Buscar/).fill("mega absol");
     await expect(page).toHaveURL(/busca=mega\+absol/);

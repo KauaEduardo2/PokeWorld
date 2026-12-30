@@ -11,6 +11,7 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Adicionado
 
+- 2026-12-30: topo temático em Cartas: os Pokémon das cartas mais caras da lista saem das próprias cartas e dão a cor da página; o aviso de custo padrão vira um botão que filtra.
 - 2026-12-30: lixinho em cada venda da lista, que a cancela com confirmação; a lista passa a mostrar o desenho do Pokémon no lugar do recorte da carta, e as canceladas só aparecem na situação Cancelada, em qualquer período.
 - 2026-12-30: topo temático em Vendas: a rota das encomendas mostra o Pokémon de cada deck na etapa em que está e filtra a lista ao clicar.
 - 2026-12-30: página Deck Builder: monta um deck de 60 cartas do zero ou de uma lista, com limite de cópias e aviso das 60 cartas, e copia a lista no formato do Pokémon TCG Live.

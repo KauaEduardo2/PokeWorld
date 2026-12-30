@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { exampleCards, exampleMarks } from "@tests/support/example/data";
-import { filterCards, isInRotation, withCost, type CardFilter } from "./card";
+import { filterCards, isInRotation, showcaseOf, withCost, type CardFilter } from "./card";
 
 const none: CardFilter = { search: "", set: "", category: "", situation: "" };
 const ids = (filter: Partial<CardFilter>) => filterCards(exampleCards, { ...none, ...filter }, exampleMarks, new Set(["me01-086", "sv06-130"])).map((card) => card.id);
@@ -44,5 +44,18 @@ describe("rotação", () => {
   it("muda só pela lista de marcas", () => {
     expect(isInRotation({ mark: "H", basicEnergy: false }, ["H", "I"])).toBe(true);
     expect(isInRotation({ mark: "H", basicEnergy: false }, ["I", "J"])).toBe(false);
+  });
+});
+
+describe("cartas do topo", () => {
+  const card = (id: string, pokemonId: number | null, costCents: number) => ({ ...exampleCards[0]!, id, pokemonId, costCents });
+  const chosen = (...cards: ReturnType<typeof card>[]) => showcaseOf(cards).map((item) => item.id);
+
+  it("escolhe as mais caras, uma por Pokémon e no máximo três", () => {
+    expect(chosen(card("a", 1, 50), card("b", 2, 900), card("c", 2, 500), card("d", 3, 100), card("e", 4, 200), card("t", null, 9999))).toEqual(["b", "e", "d"]);
+  });
+  it("sem Pokémon na lista, usa as primeiras cartas", () => {
+    expect(chosen(card("t1", null, 1), card("t2", null, 900))).toEqual(["t1", "t2"]);
+    expect(chosen()).toEqual([]);
   });
 });
