@@ -699,6 +699,41 @@ test("wishlist: carta sem imagem sai com o nome, e falha da rede permite repetir
   await expect(alert).toHaveCount(0);
 });
 
+test("wishlist: copia a imagem com fundo branco e abre o WhatsApp para a pessoa enviar", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await context.route("https://web.whatsapp.com/**", (route) => route.fulfill({ contentType: "text/html", body: "<title>WhatsApp</title>" }));
+  const send = page.getByRole("button", { name: "Enviar no WhatsApp" });
+  await go(page, "Wishlist");
+  await page.getByLabel("Lista de cartas").fill("Dreepy TWM 128\nDragapult ex TWM 130");
+  await page.getByRole("button", { name: "Gerar imagem" }).click();
+  await expect(send).toBeEnabled({ timeout: 20_000 });
+
+  const opening = context.waitForEvent("page");
+  await send.click();
+  const whatsapp = await opening;
+  await expect(whatsapp).toHaveURL("https://web.whatsapp.com/");
+  await whatsapp.close();
+  await page.bringToFront();
+  await expect(page.getByRole("status").filter({ hasText: "Imagem copiada." })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Abrir o WhatsApp" })).toHaveAttribute("href", "https://web.whatsapp.com/");
+  const copied = await page.evaluate(async () => {
+    const [item] = await navigator.clipboard.read();
+    const image = await createImageBitmap(await item!.getType("image/png"));
+    const drawing = new OffscreenCanvas(image.width, image.height).getContext("2d")!;
+    drawing.drawImage(image, 0, 0);
+    return { width: image.width, height: image.height, gap: [...drawing.getImageData(615, 400, 1, 1).data] };
+  });
+  expect(copied).toEqual({ width: 2 * 600 + 30, height: 838, gap: [255, 255, 255, 255] });
+  await checkScreen(page, "Wishlist-whatsapp");
+
+  // Sem permissão para copiar, o WhatsApp não abre: não haveria o que colar.
+  await page.evaluate(() => (navigator.clipboard.write = () => Promise.reject(new Error("negado"))));
+  await send.click();
+  await expect(page.getByRole("alert").filter({ hasText: "Não consegui copiar a imagem" })).toBeVisible();
+  await expect(page.getByText("Imagem copiada.")).toHaveCount(0);
+  expect(context.pages()).toHaveLength(1);
+});
+
 const inDeck = (page: Page) => page.locator("#deck");
 const deckSize = (page: Page) => page.getByText(/^\d+\/60$/);
 

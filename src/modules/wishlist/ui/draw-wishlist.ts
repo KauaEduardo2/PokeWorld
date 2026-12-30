@@ -38,11 +38,29 @@ export async function drawWishlist(canvas: HTMLCanvasElement, cards: readonly Wi
   return cards.filter((_, position) => !images[position]).map(({ card }) => card);
 }
 
-/** Converter para PNG leva segundos em imagens grandes: só é feito para quem vai baixar. */
-export async function savePng(canvas: HTMLCanvasElement, fileName: string) {
+/** Converter para PNG leva segundos em imagens grandes: só é feito para quem vai baixar ou copiar. */
+async function toPng(canvas: HTMLCanvasElement) {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("O navegador não gerou o PNG.");
-  const url = URL.createObjectURL(blob);
+  return blob;
+}
+
+/** Copia com fundo branco: em conversas, a transparência pode virar preto. */
+export async function copyPng(canvas: HTMLCanvasElement) {
+  const opaque = document.createElement("canvas");
+  opaque.width = canvas.width;
+  opaque.height = canvas.height;
+  const context = opaque.getContext("2d");
+  if (!context) throw new Error("O navegador não permitiu desenhar a imagem.");
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, opaque.width, opaque.height);
+  context.drawImage(canvas, 0, 0);
+  // Recebe a promessa, e não o PNG pronto: o Safari só aceita a cópia pedida ainda dentro do clique.
+  await navigator.clipboard.write([new ClipboardItem({ "image/png": toPng(opaque) })]);
+}
+
+export async function savePng(canvas: HTMLCanvasElement, fileName: string) {
+  const url = URL.createObjectURL(await toPng(canvas));
   const link = document.createElement("a");
   link.href = url;
   link.download = fileName;

@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from "react";
+import { WHATSAPP_WEB } from "@/integrations/whatsapp";
 import { printName, type Card } from "@/modules/catalog/domain/card";
 import { shortList } from "@/shared/text";
 import { PokeBall } from "@/shared/ui/poke-ball";
 import { bestColumns, type WishlistCard } from "../domain/wishlist";
-import { drawWishlist, savePng } from "./draw-wishlist";
+import { copyPng, drawWishlist, savePng } from "./draw-wishlist";
 
 type Drawing = { ok: boolean; missing: Card[] };
 
-/** A imagem pronta, inteira na tela e sem rolagem, para baixar ou capturar. */
+/** A imagem pronta, inteira na tela e sem rolagem, para baixar, capturar ou levar ao WhatsApp. */
 export function WishlistImage({ cards, fileName, onBack }: { cards: readonly WishlistCard[]; fileName: string; onBack: () => void }) {
   const [attempt, setAttempt] = useState(0);
   const [drawing, setDrawing] = useState<Drawing | null>(null);
   const [saving, setSaving] = useState<"idle" | "saving" | "failed">("idle");
+  const [copying, setCopying] = useState<"idle" | "copying" | "copied" | "failed">("idle");
   const canvas = useRef<HTMLCanvasElement>(null);
   const [columns, setColumns] = useState<number | null>(null);
   const area = useRef<HTMLDivElement>(null);
@@ -52,6 +54,20 @@ export function WishlistImage({ cards, fileName, onBack }: { cards: readonly Wis
     }
   }
 
+  async function sendToWhatsApp() {
+    if (copying === "copying") return;
+    setCopying("copying");
+    try {
+      await copyPng(canvas.current!);
+      setCopying("copied");
+      // Só depois da cópia, que o navegador recusa se a página perder o foco. Se ele barrar a aba, resta o link do aviso.
+      window.open(WHATSAPP_WEB, "_blank", "noopener");
+    } catch (error) {
+      console.error(error);
+      setCopying("failed");
+    }
+  }
+
   return (
     // A altura desconta o menu do celular, que fica no topo, e as margens da página.
     <section className="flex h-[calc(100dvh-var(--chrome))] min-h-72 flex-col gap-3">
@@ -62,8 +78,11 @@ export function WishlistImage({ cards, fileName, onBack }: { cards: readonly Wis
         <button type="button" onClick={onBack} className="btn-secondary">
           Voltar à lista
         </button>
-        <button type="button" onClick={download} disabled={!ready} aria-disabled={saving === "saving"} className="btn-primary">
+        <button type="button" onClick={download} disabled={!ready} aria-disabled={saving === "saving"} className="btn-secondary">
           {saving === "saving" ? "Gerando PNG" : "Baixar PNG"}
+        </button>
+        <button type="button" onClick={sendToWhatsApp} disabled={!ready} aria-disabled={copying === "copying"} className="btn-primary">
+          {copying === "copying" ? "Copiando imagem" : "Enviar no WhatsApp"}
         </button>
       </div>
       <div className="checkerboard min-h-0 flex-1 rounded-2xl border border-line p-3">
@@ -96,6 +115,21 @@ export function WishlistImage({ cards, fileName, onBack }: { cards: readonly Wis
           )}
         </div>
       </div>
+      <div role="status" className={copying === "copied" ? "text-sm" : "sr-only"}>
+        {copying === "copied" && (
+          <p>
+            <strong className="font-semibold">Imagem copiada.</strong> No grupo, cole com Ctrl+V, escreva “Want” na legenda e envie. Repita nos outros grupos.{" "}
+            <a href={WHATSAPP_WEB} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-2">
+              Abrir o WhatsApp
+            </a>
+          </p>
+        )}
+      </div>
+      {copying === "failed" && (
+        <p role="alert" className="panel-danger">
+          Não consegui copiar a imagem. Permita o acesso à área de transferência ou use “Baixar PNG”.
+        </p>
+      )}
       {saving === "failed" && (
         <p role="alert" className="panel-danger">
           Não consegui gerar o PNG. Tente de novo ou tire um print da tela.
