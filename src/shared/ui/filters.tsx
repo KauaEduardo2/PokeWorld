@@ -39,7 +39,7 @@ export function SelectField({ label, value, options, onChange, className = "min-
 export function ResultCount({ count, one, many, onClear }: { count: number; one: string; many: string; onClear?: () => void }) {
   return (
     <div className="flex min-h-11 items-center gap-4 text-sm text-ink-soft">
-      <p role="status">{count === 1 ? `1 ${one}` : `${count} ${many}`}</p>
+      <p role="status">{count === 1 ? `1 ${one}` : `${count.toLocaleString("pt-BR")} ${many}`}</p>
       {onClear && (
         <button type="button" onClick={onClear} className="text-link min-h-11">
           Limpar filtros

@@ -2,13 +2,15 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { printName } from "@/modules/catalog/domain/card";
 import { emptyList } from "@/modules/decks/domain/deck";
+import { teamOf } from "@/modules/decks/domain/team";
 import { ListImport } from "@/modules/decks/ui/list-import";
 import { useWorkspace } from "@/modules/workspace/store";
 import { shortList } from "@/shared/text";
 import { pageClass } from "@/shared/ui/page";
 import { toneOf, toneStyle } from "@/shared/ui/tone";
-import { MAX_WISHLIST_CARDS, printName, teamOf, wishlistCards, withoutCommon, type WishlistCard } from "../domain/wishlist";
+import { MAX_WISHLIST_CARDS, wishlistCards, withoutCommon, type WishlistCard } from "../domain/wishlist";
 import { WishlistImage } from "./wishlist-image";
 import { WishlistScene } from "./wishlist-scene";
 
@@ -54,7 +56,7 @@ export function WishlistView() {
               type="button"
               aria-pressed={useCommon}
               onClick={() => setUseCommon(!useCommon)}
-              className="btn-secondary gap-2 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+              className="btn-secondary gap-2"
             >
               {useCommon && <span aria-hidden="true">✓</span>}
               Usar versões comuns

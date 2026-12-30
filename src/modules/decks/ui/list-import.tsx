@@ -33,15 +33,28 @@ Dreepy TWM 128
 Ultra Ball MEG 131`,
 };
 
+type ListFieldProps = { value: string; onChange: (text: string) => void; loose?: boolean; ref?: React.Ref<HTMLTextAreaElement> };
+
+/** Só o campo de texto, sem a conferência. */
+export function ListField({ value, onChange, loose = false, ref }: ListFieldProps) {
+  const { label, hint } = loose ? looseTexts : deckTexts;
+  return (
+    <FormField label={label} hint={hint}>
+      {(props) => (
+        <textarea {...props} ref={ref} value={value} onChange={(event) => onChange(event.target.value)} rows={8} maxLength={MAX_LIST_LENGTH} spellCheck={false} className="field w-full py-3" />
+      )}
+    </FormField>
+  );
+}
+
 /**
- * Campo para colar a lista. A leitura acompanha o texto; em caso de dúvida, a pessoa escolhe a carta.
+ * Campo para colar a lista, com a conferência embaixo. A leitura acompanha o texto; em caso de dúvida, a pessoa escolhe a carta.
  * `loose`: cartas avulsas, e não um deck. Só mostra as linhas que dependem da pessoa.
  */
 export function ListImport({ list, onChange, loose = false }: { list: DeckList; onChange: (list: DeckList) => void; loose?: boolean }) {
   const { listIndex, marks } = useWorkspace();
   const reading = useMemo(() => readDeckList(list.text, listIndex, marks, { loose }), [list.text, listIndex, marks, loose]);
   const field = useRef<HTMLTextAreaElement>(null);
-  const texts = loose ? looseTexts : deckTexts;
   const rows = loose ? reading.lines.filter((line) => line.cardId === null) : reading.lines;
   const pending = buildImport(reading.lines, list.choices).pendingLines.length;
 
@@ -54,26 +67,13 @@ export function ListImport({ list, onChange, loose = false }: { list: DeckList; 
 
   return (
     <div>
-      <FormField label={texts.label} hint={texts.hint}>
-        {(props) => (
-          <textarea
-            {...props}
-            ref={field}
-            value={list.text}
-            onChange={(event) => update(event.target.value, list.choices)}
-            rows={8}
-            maxLength={MAX_LIST_LENGTH}
-            spellCheck={false}
-            className="field w-full py-3"
-          />
-        )}
-      </FormField>
+      <ListField ref={field} value={list.text} onChange={(text) => update(text, list.choices)} loose={loose} />
       {!list.text && (
         <button
           type="button"
           className="btn-secondary mt-3"
           onClick={() => {
-            update(texts.sample, {});
+            update((loose ? looseTexts : deckTexts).sample, {});
             field.current?.focus(); // este botão some com o texto preenchido
           }}
         >

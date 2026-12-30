@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import type { Card } from "@/modules/catalog/domain/card";
+import { printName, type Card } from "@/modules/catalog/domain/card";
 import { shortList } from "@/shared/text";
 import { PokeBall } from "@/shared/ui/poke-ball";
-import { bestColumns, printName, type WishlistCard } from "../domain/wishlist";
+import { bestColumns, type WishlistCard } from "../domain/wishlist";
 import { drawWishlist, savePng } from "./draw-wishlist";
 
 type Drawing = { ok: boolean; missing: Card[] };
@@ -54,7 +54,7 @@ export function WishlistImage({ cards, fileName, onBack }: { cards: readonly Wis
 
   return (
     // A altura desconta o menu do celular, que fica no topo, e as margens da página.
-    <section className="flex h-[calc(100dvh-8rem)] min-h-72 flex-col gap-3 md:h-[calc(100dvh-1.5rem)]">
+    <section className="flex h-[calc(100dvh-var(--chrome))] min-h-72 flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <h1 ref={title} tabIndex={-1} className="mr-auto text-2xl font-semibold tracking-tight outline-none">
           Imagem da wishlist

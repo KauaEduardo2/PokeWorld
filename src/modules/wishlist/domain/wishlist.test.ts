@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { exampleCards, exampleMarks } from "@tests/support/example/data";
+import { TEAM_SIZE, teamOf } from "@/modules/decks/domain/team";
 import { buildImport, buildListIndex, readDeckList } from "@/modules/decks/domain/import-list";
-import { bestColumns, CARD_HEIGHT, CARD_WIDTH, MAX_WISHLIST_CARDS, TEAM_SIZE, teamOf, wishlistCards, wishlistLayout, withoutCommon } from "./wishlist";
+import { bestColumns, CARD_HEIGHT, CARD_WIDTH, MAX_WISHLIST_CARDS, wishlistCards, wishlistLayout, withoutCommon } from "./wishlist";
 
 const common = exampleCards.find((card) => card.id === "sv06-130")!;
 const fullArt = { ...common, id: "sv06-200", number: "200", commonId: common.id };

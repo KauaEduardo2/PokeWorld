@@ -2,7 +2,7 @@ import Image from "next/image";
 import { artworkUrl } from "@/integrations/pokeapi/images";
 import { PokeBall } from "@/shared/ui/poke-ball";
 import { Scene } from "@/shared/ui/scene";
-import { TEAM_SIZE } from "../domain/wishlist";
+import { TEAM_SIZE } from "@/modules/decks/domain/team";
 import styles from "./wishlist-scene.module.css";
 
 /** Topo da página: um time de seis Poké Bolas, de onde saem os Pokémon da lista. */

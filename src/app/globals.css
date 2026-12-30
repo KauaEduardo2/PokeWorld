@@ -36,6 +36,16 @@
   --tone-ink: #17595a;
 }
 
+/* Número que acabou de mudar. */
+@keyframes bump {
+  40% {
+    transform: scale(1.5);
+  }
+}
+
+/* Janela alta o bastante para enfeites no menu. */
+@custom-variant tall (@media (min-height: 641px));
+
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
@@ -89,6 +99,7 @@
   }
 }
 
+/* Com aria-pressed, é um botão de ligar e desligar. */
 @utility btn-secondary {
   display: inline-flex;
   align-items: center;
@@ -105,6 +116,11 @@
     border-color 0.15s ease-out;
   &:hover {
     border-color: var(--color-ink);
+  }
+  &[aria-pressed="true"] {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: #fff;
   }
   &:active {
     transform: scale(0.96);

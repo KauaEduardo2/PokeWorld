@@ -7,8 +7,6 @@ export const MAX_WISHLIST_CARDS = 60;
 
 export type WishlistCard = { card: Card; quantity: number };
 
-export const printName = (card: Card) => `${card.name} ${card.setCode} ${card.number}`;
-
 /** Cartas a desenhar, na ordem da lista. Duas impressões que viram a mesma comum se juntam em uma só. */
 export function wishlistCards(cards: readonly DeckCard[], index: CardIndex, useCommon: boolean): WishlistCard[] {
   const found = new Map<string, WishlistCard>();
@@ -18,12 +16,6 @@ export function wishlistCards(cards: readonly DeckCard[], index: CardIndex, useC
   }
   return [...found.values()];
 }
-
-export const TEAM_SIZE = 6;
-
-/** Os primeiros Pokémon diferentes da lista, no máximo um time. Só enfeitam a página. */
-export const teamOf = (cards: readonly WishlistCard[]) =>
-  [...new Map(cards.flatMap(({ card }) => (card.pokemonId === null ? [] : [[card.pokemonId, card] as const]))).values()].slice(0, TEAM_SIZE);
 
 /** Full arts e promocionais que continuam como estão, por não terem versão comum no catálogo. */
 export const withoutCommon = (cards: readonly WishlistCard[]) =>

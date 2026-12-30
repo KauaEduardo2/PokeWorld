@@ -2,20 +2,12 @@
 
 import Image from "next/image";
 import { artworkUrl } from "@/integrations/pokeapi/images";
-import { cardImageUrl } from "@/integrations/card-images";
+import { HoloCard } from "@/modules/catalog/ui/holo-card";
 import { PokeBall } from "@/shared/ui/poke-ball";
 import { useWorkspace } from "@/modules/workspace/store";
 import { Scene } from "@/shared/ui/scene";
 import { useClimate } from "./climate";
 import styles from "./hero.module.css";
-
-function tilt(event: React.PointerEvent<HTMLElement>) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const box = event.currentTarget.getBoundingClientRect();
-  const x = (event.clientX - box.left) / box.width;
-  const y = (event.clientY - box.top) / box.height;
-  event.currentTarget.style.cssText = `--ry:${(x - 0.5) * 22}deg;--rx:${(0.5 - y) * 18}deg;--x:${x * 100}%;--y:${y * 100}%;--shine:1`;
-}
 
 export function Hero({ title, profit, change }: { title: string; profit: string; change: string }) {
   const { deck, cover, choose } = useClimate();
@@ -54,9 +46,7 @@ export function Hero({ title, profit, change }: { title: string; profit: string;
       {deck && cover && (
         <div className={styles.stage}>
           <div className={styles.cardSlot}>
-            <span className={styles.card} onPointerMove={tilt} onPointerLeave={(event) => (event.currentTarget.style.cssText = "")}>
-              {cover.image && <Image src={cardImageUrl(cover.image, "high")} alt={`Carta ${cover.name}`} width={416} height={573} loading="eager" />}
-            </span>
+            <HoloCard card={cover} />
           </div>
           {/* A chave refaz a entrada a cada troca de deck. */}
           {cover.pokemonId && <Image key={deck.key} src={artworkUrl(cover.pokemonId)} alt="" width={475} height={475} loading="eager" className={styles.pokemon} />}
