@@ -3,8 +3,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { BusinessContext } from "@/modules/identity/server/context";
 import { businessDay, dayToDate } from "@/shared/date";
 import { db } from "@/shared/db";
-import { withCost, type Card, type CardCategory } from "../domain/card";
-import { findCommonVersions } from "../domain/common-version";
+import { isInRotation, withCost, type Card, type CardCategory } from "../domain/card";
+import { findCommonVersions, findSimpleVersions } from "../domain/common-version";
 
 /** Marcas da rotação mais recente já em vigor. */
 export async function currentMarks(now = new Date()): Promise<string[]> {
@@ -19,7 +19,7 @@ export async function currentMarks(now = new Date()): Promise<string[]> {
 
 const withSet = { set: { select: { namePt: true, code: true, printedTotal: true } } } as const;
 
-const toCard = (row: Prisma.CardGetPayload<{ include: typeof withSet }>, ownCents: number | null, commonId: string | null = null): Card =>
+const toCard = (row: Prisma.CardGetPayload<{ include: typeof withSet }>, ownCents: number | null, versions: Pick<Card, "commonId" | "simpleId"> = { commonId: null, simpleId: null }): Card =>
   withCost({
     id: row.id,
     name: row.namePt,
@@ -34,7 +34,10 @@ const toCard = (row: Prisma.CardGetPayload<{ include: typeof withSet }>, ownCent
     pokemonId: row.artworkId,
     energyType: row.energyType,
     image: row.imageUrl,
-    commonId,
+    ...versions,
+    stage: row.stage,
+    trainerType: row.trainerType,
+    aceSpec: row.isAceSpec,
   }, ownCents);
 
 /**
@@ -53,8 +56,12 @@ export async function loadCatalog({ businessId }: BusinessContext): Promise<{ ca
     db.cardCost.findMany({ where: { businessId }, select: { cardId: true, unitCostCents: true } }),
   ]);
   const costOf = new Map(costs.map((cost) => [cost.cardId, cost.unitCostCents]));
-  const commonOf = findCommonVersions(rows.map((row) => ({ ...row, setTotal: row.set.printedTotal })));
-  return { cards: rows.map((row) => toCard(row, costOf.get(row.id) ?? null, commonOf.get(row.id) ?? null)), marks, loadedAt };
+  const prints = rows.map((row) => ({ ...row, setTotal: row.set.printedTotal }));
+  const commonOf = findCommonVersions(prints);
+  // A rotação pode mudar antes da próxima sincronização: carta fora dela não serve de versão simples.
+  const simpleOf = findSimpleVersions(prints.map((print) => ({ ...print, active: print.active && isInRotation({ mark: print.regulationMark, basicEnergy: print.isBasicEnergy }, marks) })));
+  const versionsOf = (id: string) => ({ commonId: commonOf.get(id) ?? null, simpleId: simpleOf.get(id) ?? null });
+  return { cards: rows.map((row) => toCard(row, costOf.get(row.id) ?? null, versionsOf(row.id))), marks, loadedAt };
 }
 
 /** Algumas cartas, dentro de uma gravação: o custo é o do momento em que o negócio foi travado. */

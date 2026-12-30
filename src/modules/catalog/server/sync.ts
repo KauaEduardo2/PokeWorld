@@ -8,6 +8,7 @@ import { fetchCards, fetchCardsByMark, fetchSets, type TcgdexBrief, type TcgdexC
 import type { Card, CardSet, PrismaClient } from "@/generated/prisma/client";
 import { db } from "@/shared/db";
 import { isBasicEnergyName } from "../domain/basic-energy";
+import { stageFixer } from "../domain/stage";
 import { currentMarks } from "./catalog";
 
 /** Energias básicas não têm marca de regulação; vêm destas expansões. */
@@ -63,6 +64,9 @@ export async function downloadCatalog(marks: readonly string[], checkedImages: R
   const briefEn = new Map([...english, ...setsEn.flatMap((set) => set.cards)].map((card) => [card.id, card]));
   const briefPt = new Map([...portuguese, ...[...setsPt.values()].flatMap((set) => set.cards)].map((card) => [card.id, card]));
   const all = [...new Map([...details, ...energies].map((card) => [card.id, card])).values()];
+  // Pelo nome: a impressão promocional de uma ACE SPEC vem com outra raridade.
+  const aceSpecs = new Set(all.filter((card) => card.rarity?.startsWith("ACE SPEC")).map((card) => card.name));
+  const stageOf = stageFixer(all.map((card) => ({ nameEn: card.name, stage: card.stage?.toLowerCase() ?? null })));
 
   const cards = await mapLimited(all, 20, async (card): Promise<CatalogCard> => {
     const translated = briefPt.get(card.id);
@@ -80,6 +84,9 @@ export async function downloadCatalog(marks: readonly string[], checkedImages: R
       energyType: card.types?.[0]?.toLowerCase() ?? null,
       imageUrl,
       gameplayKey: gameplayKeyOf(card),
+      stage: stageOf({ nameEn: card.name, stage: card.stage?.toLowerCase() ?? null }),
+      trainerType: card.trainerType?.toLowerCase() ?? null,
+      isAceSpec: aceSpecs.has(card.name),
     };
   });
   return { sets: [...sets.values()], cards };
@@ -87,11 +94,12 @@ export async function downloadCatalog(marks: readonly string[], checkedImages: R
 
 const isBasicEnergy = ({ category, name }: TcgdexCard) => category === "Energy" && isBasicEnergyName(name);
 
-/** Mesmo nome não basta: há Pokémon homônimos com ataques diferentes, até na mesma expansão. */
+/** Mesmo nome não basta: há Pokémon homônimos com ataques diferentes, até na mesma expansão, e dois Bronzor só diferem no tipo. */
 function gameplayKeyOf(card: TcgdexCard) {
   if (isBasicEnergy(card)) return null;
-  const { name, hp, attacks = [], abilities = [] } = card;
-  const rules = [name, hp ?? null, attacks.map((attack) => [attack.name ?? null, attack.damage ?? null]), abilities.map((ability) => ability.name ?? null)];
+  const { name, hp, types = [], attacks = [], abilities = [] } = card;
+  // Tipo só de Pokémon: nas energias especiais a fonte ora informa, ora não.
+  const rules = [name, hp ?? null, card.category === "Pokemon" ? types : [], attacks.map((attack) => [attack.name ?? null, attack.damage ?? null]), abilities.map((ability) => ability.name ?? null)];
   return createHash("sha256").update(JSON.stringify(rules)).digest("hex").slice(0, 16);
 }
 
@@ -106,7 +114,7 @@ function fetchSetsInPortuguese(setIds: readonly string[], portuguese: readonly T
 
 const energyDetail = (card: TcgdexBrief, set: TcgdexSet): TcgdexCard => ({ ...card, category: "Energy", set: { id: set.id } });
 
-const fields = ["setId", "number", "nameEn", "namePt", "category", "regulationMark", "isBasicEnergy", "artworkId", "energyType", "imageUrl", "gameplayKey"] as const;
+const fields = ["setId", "number", "nameEn", "namePt", "category", "regulationMark", "isBasicEnergy", "artworkId", "energyType", "imageUrl", "gameplayKey", "stage", "trainerType", "isAceSpec"] as const;
 
 /** Grava só o que mudou, tudo junto ou nada. Carta que não veio fica inativa. */
 export async function saveCatalog({ sets, cards }: Catalog, client: PrismaClient = db) {

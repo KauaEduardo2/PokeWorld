@@ -213,6 +213,12 @@ model Card {
   imageUrl       String?  @map("image_url") @db.VarChar(255)
   /// Resumo do que a carta faz no jogo: impressões da mesma carta têm o mesmo. Vazia em energia básica.
   gameplayKey    String?  @map("gameplay_key") @db.Char(16)
+  /// "basic", "stage1" ou "stage2"; só Pokémon.
+  stage          String?  @db.VarChar(16)
+  /// "supporter", "item", "tool" ou "stadium"; só Treinador.
+  trainerType    String?  @map("trainer_type") @db.VarChar(16)
+  /// Só uma ACE SPEC por deck. Vazia: ainda não sincronizada.
+  isAceSpec      Boolean? @map("is_ace_spec")
   /// Carta que saiu da rotação fica inativa, nunca é apagada.
   active         Boolean  @default(true)
   updatedAt      DateTime @updatedAt @map("updated_at")

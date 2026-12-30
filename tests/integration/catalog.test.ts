@@ -7,7 +7,7 @@ import { createContext, resetTestDatabase } from "../support/database";
 const set = { id: "sv06", nameEn: "Twilight Masquerade", namePt: "Máscaras do Crepúsculo", code: "TWM", releaseDate: new Date("2024-05-24"), printedTotal: 167 };
 const card = (number: string, changes: Partial<CatalogCard> = {}): CatalogCard => ({
   id: `sv06-${number}`, setId: "sv06", number, nameEn: "Dreepy", namePt: "Dreepy", category: "pokemon", regulationMark: "H",
-  isBasicEnergy: false, artworkId: 885, energyType: "dragon", imageUrl: null, gameplayKey: null, ...changes,
+  isBasicEnergy: false, artworkId: 885, energyType: "dragon", imageUrl: null, gameplayKey: null, stage: "basic", trainerType: null, isAceSpec: false, ...changes,
 });
 
 beforeEach(resetTestDatabase);
@@ -50,6 +50,17 @@ describe("gravação do catálogo", () => {
     await saveCatalog({ sets: [set], cards: [card("130")] });
     expect(await saveCatalog({ sets: [set], cards: [card("130", { gameplayKey: "dragapult" })] })).toMatchObject({ created: 0, updated: 1 });
     expect(await db.card.findUnique({ where: { id: "sv06-130" } })).toMatchObject({ gameplayKey: "dragapult" });
+  });
+  it("preenche estágio, tipo de treinador e ACE SPEC em carta que já estava no banco", async () => {
+    await saveCatalog({ sets: [set], cards: [card("165", { category: "trainer", stage: null, isAceSpec: null })] });
+    expect(await saveCatalog({ sets: [set], cards: [card("165", { category: "trainer", stage: null, trainerType: "item", isAceSpec: true })] })).toMatchObject({ created: 0, updated: 1 });
+    const { cards } = await loadCatalog(await createContext("Loja A"));
+    expect(cards[0]).toMatchObject({ stage: null, trainerType: "item", aceSpec: true });
+  });
+  it("a versão simples é uma que ainda está na rotação, mesmo antes da próxima sincronização", async () => {
+    await saveCatalog({ sets: [set], cards: [card("130", { gameplayKey: "a", regulationMark: "G" }), card("200", { gameplayKey: "a", regulationMark: "I" })] });
+    const { cards } = await loadCatalog(await createContext("Loja A"));
+    expect(cards.map(({ id, simpleId }) => [id, simpleId])).toEqual([["sv06-130", "sv06-200"], ["sv06-200", "sv06-200"]]);
   });
   it("recusa resposta vazia ou muito menor, sem mexer no que há", async () => {
     await saveCatalog({ sets: [set], cards: ["1", "2", "3", "4"].map((number) => card(number)) });
@@ -99,17 +110,34 @@ describe("download do catálogo", () => {
     expect(cards.find((item) => item.id === "sve-013")).toMatchObject({ isBasicEnergy: true, imageUrl: null });
   });
   it("reconhece a mesma carta em outra impressão pelo que ela faz, e não só pelo nome", async () => {
-    const detail = (id: string, damage: number) => ({ ...(responses["/en/cards/sv06-128"] as object), id, localId: id.split("-")[1], hp: 70, attacks: [{ name: "Bite", damage }] });
+    const detail = (id: string, damage: number, type = "Dragon") => ({ ...(responses["/en/cards/sv06-128"] as object), id, localId: id.split("-")[1], hp: 70, types: [type], attacks: [{ name: "Bite", damage }] });
     stub({
-      "/en/cards?regulationMark=eq:H": ["sv06-128", "sv06-190", "sv06-191"].map((id) => brief(id, "Dreepy")),
+      "/en/cards?regulationMark=eq:H": ["sv06-128", "sv06-190", "sv06-191", "sv06-192"].map((id) => brief(id, "Dreepy")),
       "/en/cards/sv06-128": detail("sv06-128", 40), "/en/cards/sv06-190": detail("sv06-190", 40), "/en/cards/sv06-191": detail("sv06-191", 50),
+      "/en/cards/sv06-192": detail("sv06-192", 40, "Psychic"), // como os dois Bronzor, iguais em tudo menos no tipo
     });
     const { cards } = await downloadCatalog(["H"]);
     const key = (id: string) => cards.find((item) => item.id === id)!.gameplayKey;
     expect(key("sv06-128")).toMatch(/^[0-9a-f]{16}$/);
     expect(key("sv06-190")).toBe(key("sv06-128"));
     expect(key("sv06-191")).not.toBe(key("sv06-128"));
+    expect(key("sv06-192")).not.toBe(key("sv06-128"));
     expect(key("mee-013")).toBeNull();
+  });
+  it("guarda estágio e tipo de treinador, e reconhece o ACE SPEC também na impressão promocional", async () => {
+    const trainer = (id: string, name: string, rarity: string) => ({ ...brief(id, name), category: "Trainer", trainerType: "Item", rarity, regulationMark: "H", set: { id: "sv06" } });
+    stub({
+      "/en/cards?regulationMark=eq:H": [brief("sv06-128", "Dreepy"), brief("sv06-165", "Unfair Stamp"), brief("sv06-300", "Unfair Stamp"), brief("sv06-150", "Ultra Ball")],
+      "/en/cards/sv06-128": { ...(responses["/en/cards/sv06-128"] as object), stage: "Stage1" },
+      "/en/cards/sv06-165": trainer("sv06-165", "Unfair Stamp", "ACE SPEC Rare"),
+      "/en/cards/sv06-300": trainer("sv06-300", "Unfair Stamp", "Promo"),
+      "/en/cards/sv06-150": trainer("sv06-150", "Ultra Ball", "Uncommon"),
+    });
+    const { cards } = await downloadCatalog(["H"]);
+    const details = (id: string) => { const { stage, trainerType, isAceSpec } = cards.find((item) => item.id === id)!; return [stage, trainerType, isAceSpec]; };
+    expect(["sv06-128", "sv06-165", "sv06-300", "sv06-150", "mee-013"].map(details)).toEqual([
+      ["stage1", null, false], [null, "item", true], [null, "item", true], [null, "item", false], [null, null, false],
+    ]);
   });
   it("troca de fonte quando a imagem anunciada não existe, sem repetir a conferência já feita", async () => {
     const image = async (checked?: Set<string>) => (await downloadCatalog(["H"], checked)).cards.find((item) => item.id === "sv06-128")!.imageUrl;

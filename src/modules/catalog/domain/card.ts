@@ -23,6 +23,14 @@ export type Card = {
   image: string | null;
   /** Em full art, promocional e afins: a impressão comum da mesma carta. `null` se já é comum ou se não há outra. Só `loadCatalog` preenche. */
   commonId: string | null;
+  /** A única impressão desta carta que o Deck Builder mostra, que pode ser ela mesma. `null` se nenhuma está em uso e na rotação. Só `loadCatalog` preenche. */
+  simpleId: string | null;
+  /** "basic", "stage1" ou "stage2"; só Pokémon. */
+  stage: string | null;
+  /** "supporter", "item", "tool" ou "stadium"; só Treinador. */
+  trainerType: string | null;
+  /** `null` antes da primeira sincronização. */
+  aceSpec: boolean | null;
   /** O custo definido pelo negócio ou, sem ele, o padrão. */
   costCents: number;
   /** Ainda no valor padrão, à espera de alguém conferir. Energia básica não entra: o padrão dela já é o custo certo. */
@@ -40,6 +48,8 @@ export const withCost = (card: Omit<Card, "costCents" | "standardCost">, ownCent
   standardCost: ownCents === null && !card.basicEnergy,
 });
 
+export const printName = (card: Pick<Card, "name" | "setCode" | "number">) => `${card.name} ${card.setCode} ${card.number}`;
+
 export type CardIndex = ReadonlyMap<string, Card>;
 
 export const categoryLabels: Record<CardCategory, string> = {
@@ -47,6 +57,12 @@ export const categoryLabels: Record<CardCategory, string> = {
   trainer: "Treinador",
   energy: "Energia",
 };
+export const energyTypeLabels: Readonly<Record<string, string>> = {
+  grass: "Grama", fire: "Fogo", water: "Água", lightning: "Raios", psychic: "Psíquico",
+  fighting: "Luta", darkness: "Escuridão", metal: "Metal", dragon: "Dragão", colorless: "Incolor",
+};
+/** Na ordem em que os jogadores costumam listar. */
+export const trainerTypeLabels: Readonly<Record<string, string>> = { supporter: "Apoiador", item: "Item", tool: "Ferramenta", stadium: "Estádio" };
 export const categories = Object.keys(categoryLabels) as CardCategory[];
 
 export const isInRotation = (card: Pick<Card, "mark" | "basicEnergy">, marks: readonly string[]) =>
