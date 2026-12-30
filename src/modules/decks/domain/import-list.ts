@@ -13,17 +13,19 @@ export type ImportedLine = {
   reason: string | null;
   /** Impressões possíveis; a pessoa escolhe, o sistema nunca. */
   options: string[];
+  /** As opções têm o nome escrito na linha: a dúvida é só qual impressão. */
+  nameMatches: boolean;
 };
 
 const HEADING = /^(pok[eé]mon|trainers?|treinador(es)?|energy|energias?)\b[^a-z]*$/i;
 const TOTAL = /^total( de cartas| cards)?\s*:?\s*(\d+)$/i;
 /** Siglas que o Pokémon TCG Live usa no lugar da impressa na carta. */
-const CODE_ALIASES: Record<string, string> = { "PR-SV": "SVP", "PR-ME": "MEP" };
+export const LIVE_CODES: Readonly<Record<string, string>> = { "PR-SV": "SVP", "PR-ME": "MEP" };
 
 const LINE = /^(\d{1,2})x?\s+(.+?)(?:\s+((?=[\dA-Z-]*[A-Z])[A-Z0-9][A-Z0-9-]{1,7})\s+([A-Z]*\d+[a-z]?|[A-Z]))?(?:\s+PH)?$/;
 
 const isNamed = (card: Card, name: string) => [card.name, card.nameEn].some((option) => normalizeText(option) === normalizeText(name));
-const printKey = (code: string, number: string) => `${CODE_ALIASES[code] ?? code} ${number.replace(/^0+/, "").toLowerCase()}`;
+const printKey = (code: string, number: string) => `${LIVE_CODES[code] ?? code} ${number.replace(/^0+/, "").toLowerCase()}`;
 
 /** Catálogo organizado para a leitura: a lista é relida a cada tecla, e são milhares de cartas. */
 export type ListIndex = { byName: ReadonlyMap<string, readonly Card[]>; byPrint: ReadonlyMap<string, Card>; energies: ReadonlyMap<string, readonly Card[]> };
@@ -69,7 +71,7 @@ function readLine(raw: string, index: ListIndex, marks: readonly string[]): Read
   const parts = LINE.exec(raw);
   const quantity = Number(parts?.[1] ?? 0);
   if (!parts || quantity === 0 || quantity > DECK_SIZE) {
-    return { quantity: 0, status: "unread", cardId: null, reason: "Não entendi esta linha.", options: [] };
+    return { quantity: 0, status: "unread", cardId: null, reason: "Não entendi esta linha.", options: [], nameMatches: false };
   }
   const [, , name = "", setCode, number] = parts;
 
@@ -79,25 +81,25 @@ function readLine(raw: string, index: ListIndex, marks: readonly string[]): Read
   const energies = index.energies.get(energyKey(name));
   if (energies) {
     const energy = printed && energies.includes(printed) ? printed : energies[0]!;
-    return { quantity, status: "accepted", cardId: energy.id, reason: null, options: [] };
+    return { quantity, status: "accepted", cardId: energy.id, reason: null, options: [], nameMatches: true };
   }
 
   const playable = (index.byName.get(normalizeText(name)) ?? []).filter((card) => isInRotation(card, marks)).map((card) => card.id);
 
   if (printed && isNamed(printed, name)) {
-    if (isInRotation(printed, marks)) return { quantity, status: "accepted", cardId: printed.id, reason: null, options: [] };
+    if (isInRotation(printed, marks)) return { quantity, status: "accepted", cardId: printed.id, reason: null, options: [], nameMatches: true };
     return playable.length > 0
-      ? { quantity, status: "choose", cardId: null, reason: "Esta impressão saiu da rotação. Escolha uma válida.", options: playable }
-      : { quantity, status: "not-found", cardId: null, reason: "Saiu da rotação e não tem versão válida.", options: [] };
+      ? { quantity, status: "choose", cardId: null, reason: "Esta impressão saiu da rotação. Escolha uma válida.", options: playable, nameMatches: true }
+      : { quantity, status: "not-found", cardId: null, reason: "Saiu da rotação e não tem versão válida.", options: [], nameMatches: true };
   }
   if (printed) {
     const options = isInRotation(printed, marks) ? [...new Set([...playable, printed.id])] : playable;
     const reason = `O nome não bate: ${setCode} ${number} é ${printed.name}.`;
-    return { quantity, status: options.length > 0 ? "choose" : "not-found", cardId: null, reason, options };
+    return { quantity, status: options.length > 0 ? "choose" : "not-found", cardId: null, reason, options, nameMatches: false };
   }
   return playable.length > 0
-    ? { quantity, status: "choose", cardId: null, reason: "Não achei esta impressão. Escolha uma da mesma carta.", options: playable }
-    : { quantity, status: "not-found", cardId: null, reason: "Não achei esta carta.", options: [] };
+    ? { quantity, status: "choose", cardId: null, reason: "Não achei esta impressão. Escolha uma da mesma carta.", options: playable, nameMatches: true }
+    : { quantity, status: "not-found", cardId: null, reason: "Não achei esta carta.", options: [], nameMatches: false };
 }
 
 /** Linha da lista com a carta definida, ou sem ela enquanto está pendente. É assim que a venda é gravada. */

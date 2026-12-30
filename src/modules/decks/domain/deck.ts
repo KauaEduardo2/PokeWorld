@@ -2,6 +2,7 @@ import { isInRotation, type CardIndex } from "@/modules/catalog/domain/card";
 
 export const DECK_SIZE = 60;
 export const COPY_LIMIT = 4;
+export const ACE_SPEC_LIMIT = 1;
 export const MAX_LIST_LENGTH = 10_000;
 
 export type DeckCard = { cardId: string; quantity: number };
@@ -41,6 +42,9 @@ export function summarizeDeck(deck: Pick<DeckList, "cards" | "pendingLines">, in
     costCents: complete ? lines.reduce((sum, { card, quantity }) => sum + card.costCents * quantity, 0) : null,
     /** Cartas cujo custo ninguém conferiu ainda. */
     standardCost: lines.filter(({ card }) => card.standardCost).map(({ card }) => card),
+    /** Cópias de cada carta, pelo nome em inglês. Energia básica não conta. */
+    copies,
+    aceSpecs: lines.reduce((sum, { card, quantity }) => sum + (card.aceSpec ? quantity : 0), 0),
     outOfRotation: lines.filter(({ card }) => !isInRotation(card, marks)).map(({ card }) => card),
     overLimit: [...copies].filter(([, quantity]) => quantity > COPY_LIMIT).map(([nameEn]) => lines.find(({ card }) => card.nameEn === nameEn)!.card),
   };
