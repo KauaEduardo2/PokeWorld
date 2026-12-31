@@ -19,13 +19,24 @@ export type ImportedLine = {
 
 const HEADING = /^(pok[eé]mon|trainers?|treinador(es)?|energy|energias?)\b[^a-z]*$/i;
 const TOTAL = /^total( de cartas| cards)?\s*:?\s*(\d+)$/i;
+/** Títulos de categoria e o total: fazem parte da lista, mas não são cartas. */
+export const isIgnoredLine = (line: string) => HEADING.test(line) || TOTAL.test(line);
 /** Siglas que o Pokémon TCG Live usa no lugar da impressa na carta. */
 export const LIVE_CODES: Readonly<Record<string, string>> = { "PR-SV": "SVP", "PR-ME": "MEP" };
 
-const LINE = /^(\d{1,2})x?\s+(.+?)(?:\s+((?=[\dA-Z-]*[A-Z])[A-Z0-9][A-Z0-9-]{1,7})\s+([A-Z]*\d+[a-z]?|[A-Z]))?(?:\s+PH)?$/;
+/** Formato da sigla de uma expansão, para compor expressões. */
+export const SET_CODE = String.raw`(?=[\dA-Z-]*[A-Z])[A-Z0-9][A-Z0-9-]{1,7}`;
+const LINE = new RegExp(String.raw`^(\d{1,2})x?\s+(.+?)(?:\s+(${SET_CODE})\s+([A-Z]*\d+[a-z]?|[A-Z]))?(?:\s+PH)?$`);
 
-const isNamed = (card: Card, name: string) => [card.name, card.nameEn].some((option) => normalizeText(option) === normalizeText(name));
-const printKey = (code: string, number: string) => `${LIVE_CODES[code] ?? code} ${number.replace(/^0+/, "").toLowerCase()}`;
+/** Linhas com texto. Espaços seguidos viram um só em `text`: milhares deles travariam as expressões acima. */
+export const textLines = (list: string) =>
+  list.split(/\r?\n/).flatMap((original, position) => {
+    const raw = original.trim();
+    return raw ? [{ line: position + 1, raw, text: raw.replace(/\s+/g, " ") }] : [];
+  });
+
+export const isNamed = (card: Card, name: string) => [card.name, card.nameEn].some((option) => normalizeText(option) === normalizeText(name));
+export const printKey = (code: string, number: string) => `${LIVE_CODES[code] ?? code} ${number.replace(/^0+/, "").toLowerCase()}`;
 
 /** Catálogo organizado para a leitura: a lista é relida a cada tecla, e são milhares de cartas. */
 export type ListIndex = { byName: ReadonlyMap<string, readonly Card[]>; byPrint: ReadonlyMap<string, Card>; energies: ReadonlyMap<string, readonly Card[]> };
@@ -50,16 +61,12 @@ export function readDeckList(text: string, index: ListIndex, marks: readonly str
   const lines: ImportedLine[] = [];
   let declaredTotal: number | null = null;
 
-  text.split(/\r?\n/).forEach((original, position) => {
-    const raw = original.trim();
-    if (!raw || HEADING.test(raw)) return;
-    const total = TOTAL.exec(raw);
-    if (total) {
-      declaredTotal = Number(total[2]);
-      return;
-    }
-    lines.push({ line: position + 1, raw, ...readLine(loose && !/^\d{1,2}x?\s/.test(raw) ? `1 ${raw}` : raw, index, marks) });
-  });
+  for (const { line, raw, text: written } of textLines(text)) {
+    const total = TOTAL.exec(written);
+    if (total) declaredTotal = Number(total[2]);
+    if (isIgnoredLine(written)) continue;
+    lines.push({ line, raw, ...readLine(loose && !/^\d{1,2}x?\s/.test(written) ? `1 ${written}` : written, index, marks) });
+  }
 
   const size = lines.reduce((sum, line) => sum + line.quantity, 0);
   return { lines, size, declaredTotal, sizeMatches: size === (declaredTotal ?? (loose ? size : DECK_SIZE)) };
