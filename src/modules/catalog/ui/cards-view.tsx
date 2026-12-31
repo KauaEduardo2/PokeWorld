@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ligaPokemonLink } from "@/integrations/liga-pokemon";
 import { useWorkspace } from "@/modules/workspace/store";
 import { ResultCount, SearchField, SelectField } from "@/shared/ui/filters";
 import { EmptyState, pageClass } from "@/shared/ui/page";
@@ -14,6 +13,7 @@ import { CardDialog, OpenSalesWith } from "./card-dialog";
 import { CardImage } from "./card-image";
 import { CardsScene } from "./cards-scene";
 import { CostInput } from "./cost-input";
+import { LigaLink } from "./liga-link";
 
 const keys = ["busca", "expansao", "categoria", "situacao"] as const;
 
@@ -78,7 +78,6 @@ export function CardsView() {
 
 function CardDetails({ card, onClose }: { card: Card; onClose: () => void }) {
   const { marks, neededCards, setCardCost } = useWorkspace();
-  const liga = ligaPokemonLink(card);
 
   return (
     <CardDialog card={card} onClose={onClose}>
@@ -99,10 +98,7 @@ function CardDetails({ card, onClose }: { card: Card; onClose: () => void }) {
         <p className="mb-1.5 font-medium">Custo por unidade</p>
         <CostInput card={card} onSave={(cost) => setCardCost(card.id, cost)} />
       </div>
-      <a href={liga.url} target="_blank" rel="noopener noreferrer" className="btn-secondary mt-4 self-start">
-        {liga.exact ? "Ver preço na Liga Pokémon" : "Buscar na Liga Pokémon"}
-        <span className="sr-only"> (abre em outra aba)</span>
-      </a>
+      <LigaLink card={card} className="btn-secondary mt-4 self-start" />
       <h3 className="mt-6 mb-1 font-semibold">Vendas em aberto com esta carta</h3>
       {neededCards.has(card.id) ? <OpenSalesWith card={card} /> : <p className="text-ink-soft">Nenhuma venda em aberto usa esta carta.</p>}
     </CardDialog>

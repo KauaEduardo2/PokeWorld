@@ -6,6 +6,7 @@ import type { DeckCard } from "@/modules/decks/domain/deck";
 import { shortfall } from "@/modules/stock/domain/stock";
 import { stockOfAction, takenBySaleAction } from "@/modules/stock/server/actions";
 import { send, useWorkspace } from "@/modules/workspace/store";
+import { countCards } from "@/shared/text";
 
 type StockOptionProps = { checked: boolean; onChange: (checked: boolean) => void; children: React.ReactNode };
 
@@ -15,8 +16,6 @@ const StockOption = ({ checked, onChange, children }: StockOptionProps) => (
     {children}
   </label>
 );
-
-const countCards = (count: number) => (count === 1 ? "1 carta" : `${count} cartas`);
 
 type TakeFromStockProps = { cards: readonly DeckCard[]; checked: boolean; onChange: (checked: boolean) => void };
 

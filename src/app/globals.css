@@ -237,6 +237,13 @@
   padding: 16px 20px;
 }
 
+@utility panel-success {
+  border-radius: 20px;
+  background: var(--color-success-soft);
+  color: var(--color-success-ink);
+  padding: 16px 20px;
+}
+
 /* Quadradinhos que indicam fundo transparente. */
 @utility checkerboard {
   background: repeating-conic-gradient(#e3e5ea 0% 25%, #fff 0% 50%) 0 0 / 20px 20px;
