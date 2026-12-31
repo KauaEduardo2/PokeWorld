@@ -1,7 +1,9 @@
 import Image from "next/image";
+import Link from "next/link";
 import { artworkUrl } from "@/integrations/pokeapi/images";
 import type { Card } from "@/modules/catalog/domain/card";
 import { CardImage } from "@/modules/catalog/ui/card-image";
+import { countKinds } from "@/shared/text";
 import { PokeBall } from "@/shared/ui/poke-ball";
 import { Scene } from "@/shared/ui/scene";
 import type { StockTotals } from "../domain/stock";
@@ -39,12 +41,17 @@ export function StockScene({ totals, box, star, compact, onOpenHistory }: StockS
           <span className={compact ? "" : "ml-1 text-xl"}>{totals.copies === 1 ? "carta" : "cartas"}</span>
         </p>
         <p className="mt-1 text-tone tabular-nums transition-colors duration-500">
-          {totals.kinds === 1 ? "1 diferente" : `${totals.kinds.toLocaleString("pt-BR")} diferentes`}
+          {countKinds(totals.kinds)}
         </p>
         {!compact && (
-          <button type="button" onClick={onOpenHistory} className="btn-secondary mt-5">
-            Entradas e saídas
-          </button>
+          <div className="mt-5 flex flex-wrap gap-2.5">
+            <Link href="/estoque/fichario" className="btn-primary">
+              Ver fichário
+            </Link>
+            <button type="button" onClick={onOpenHistory} className="btn-secondary">
+              Entradas e saídas
+            </button>
+          </div>
         )}
       </div>
       <div aria-hidden="true" className={`${styles.box} ${compact ? styles.compact : "mx-auto -mt-6 md:mx-0 md:mt-0"} md:mr-4 md:mb-4`}>
