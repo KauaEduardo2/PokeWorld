@@ -2,20 +2,20 @@ import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { BadgeId } from "@/modules/badges/domain/badge";
 import { takeCelebrationAction } from "@/modules/badges/server/actions";
-import { awardBadges, listAwards, readProgress, takeCelebration } from "@/modules/badges/server/badges";
+import { awardBadges, listAwards, readProgress, takePrize } from "@/modules/badges/server/badges";
 import { saveCatalog } from "@/modules/catalog/server/sync";
 import type { BusinessContext } from "@/modules/identity/server/context";
 import { registerPurchaseAction } from "@/modules/purchases/server/actions";
 import { registerPurchase, undoPurchase } from "@/modules/purchases/server/purchases";
 import { changeStatusAction, editSaleAction } from "@/modules/sales/server/actions";
-import { setPick } from "@/modules/sales/server/picking";
-import { changeStatus, createSale, getSale } from "@/modules/sales/server/sales";
+import { changeStatus, getSale } from "@/modules/sales/server/sales";
 import { changeStock } from "@/modules/stock/server/stock";
 import { changeStockAction } from "@/modules/stock/server/actions";
 import { businessDay } from "@/shared/date";
 import { db } from "@/shared/db";
 import { testCatalog } from "../support/catalog";
 import { createContext, resetTestDatabase } from "../support/database";
+import { assembling, dreepy, readyToDeliver } from "../support/sales";
 
 const session = vi.hoisted(() => ({ current: { status: "signed-out" } as unknown }));
 vi.mock("@/modules/identity/server/context", async (original) => ({
@@ -24,18 +24,8 @@ vi.mock("@/modules/identity/server/context", async (original) => ({
 }));
 const signIn = (business: BusinessContext) => void (session.current = { status: "ready", business });
 
-const dreepy = "sv06-128";
 const owned = async (context: BusinessContext): Promise<BadgeId[]> => (await listAwards(context)).map(({ id }) => id).toSorted();
 const purchase = () => ({ key: randomUUID(), shippingCents: 0, cards: [{ cardId: dreepy, quantity: 1, unitCostCents: 100 }] });
-
-/** Uma venda em montagem que pede duas cópias, com `picked` já separadas. */
-async function assembling(context: BusinessContext, picked = 0) {
-  const quote = await createSale(context, randomUUID(), { deckName: "Dreepy", customer: null, dueOn: null, priceCents: 1000, notes: "", list: { text: "2 Dreepy TWM 128", choices: {} } });
-  const sale = await changeStatus(context, quote, "assembling");
-  if (picked > 0) await setPick(context, { saleId: sale.id, cardId: dreepy, from: 0, to: picked });
-  return sale;
-}
-const readyToDeliver = async (context: BusinessContext) => changeStatus(context, await assembling(context), "done", { missing: 2 });
 
 let shop: BusinessContext;
 beforeEach(async () => {
@@ -111,7 +101,7 @@ describe("falha", () => {
     expect(result).not.toHaveProperty("earned");
     expect(log).toHaveBeenCalledOnce();
     expect([(await getSale(shop, sale.id))?.status, await owned(shop)]).toEqual(["delivered", []]);
-    expect(await takeCelebration(shop)).toEqual({ fresh: ["journey"], owned: ["journey"] });
+    expect(await takePrize(shop)).toEqual({ fresh: ["journey"], owned: ["journey"] });
   });
   it("ação recusada não confere nem dá nada", async () => {
     const quote = await assembling(shop);
@@ -131,14 +121,14 @@ describe("uma vez só", () => {
     await changeStatus(shop, await readyToDeliver(shop), "delivered");
     const taken = await Promise.all(Array.from({ length: 4 }, () => takeCelebrationAction()));
     expect(taken.filter((result) => result.ok && result.value.fresh.length > 0)).toHaveLength(1);
-    expect(await takeCelebration(shop)).toEqual({ fresh: [], owned: [] });
+    expect(await takePrize(shop)).toEqual({ fresh: [], owned: [] });
   });
   it("várias de uma vez vêm em uma comemoração só, com as antigas no estojo", async () => {
     await changeStatus(shop, await readyToDeliver(shop), "delivered");
-    await takeCelebration(shop);
+    await takePrize(shop);
     await changeStatus(shop, await assembling(shop, 2), "done");
     for (let count = 0; count < 10; count++) await registerPurchase(shop, purchase());
-    const { fresh, owned: all } = await takeCelebration(shop);
+    const { fresh, owned: all } = await takePrize(shop);
     expect([fresh.toSorted(), all.toSorted()]).toEqual([["buyer", "workshop"], ["buyer", "journey", "workshop"]]);
   });
 });
@@ -148,9 +138,9 @@ describe("quem pode", () => {
     const other = await createContext("Loja B");
     await changeStatus(shop, await readyToDeliver(shop), "delivered");
     await awardBadges(shop);
-    expect(await takeCelebration(other)).toEqual({ fresh: [], owned: [] });
+    expect(await takePrize(other)).toEqual({ fresh: [], owned: [] });
     expect([await owned(other), (await readProgress(other)).champion]).toEqual([[], 0]);
-    expect((await takeCelebration(shop)).fresh).toEqual(["journey"]);
+    expect((await takePrize(shop)).fresh).toEqual(["journey"]);
   });
   it("sem sessão nada acontece, e papel de leitura não gasta a comemoração", async () => {
     await changeStatus(shop, await readyToDeliver(shop), "delivered");
@@ -160,6 +150,6 @@ describe("quem pode", () => {
     await awardBadges(shop);
     signIn({ ...shop, role: "member" });
     expect(await takeCelebrationAction()).toMatchObject({ ok: false });
-    expect((await takeCelebration(shop)).fresh).toEqual(["journey"]);
+    expect((await takePrize(shop)).fresh).toEqual(["journey"]);
   });
 });

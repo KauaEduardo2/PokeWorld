@@ -50,7 +50,7 @@ export type Prize = { fresh: BadgeId[]; owned: BadgeId[] };
  * Entrega as insígnias ainda não comemoradas e as marca como vistas, com o negócio travado: só uma tela as recebe.
  * Antes confere se falta gravar alguma, caso a conferência logo após a ação tenha falhado.
  */
-export async function takeCelebration(context: BusinessContext): Promise<Prize> {
+export async function takePrize(context: BusinessContext): Promise<Prize> {
   const { businessId } = context;
   await awardBadges(context);
   if ((await db.badgeAward.count({ where: { businessId, celebratedAt: null } })) === 0) return { fresh: [], owned: [] };
