@@ -1,0 +1,96 @@
+/* Tudo é medido em --u, para a loja diminuir inteira. */
+.shop {
+  --u: 0.74px;
+  position: relative;
+  flex: none;
+  width: calc(400 * var(--u));
+  height: calc(262 * var(--u));
+}
+@media (width >= 48rem) {
+  .shop {
+    --u: 1px;
+  }
+}
+.wall {
+  position: absolute;
+  inset: calc(26 * var(--u)) calc(14 * var(--u)) 0 calc(74 * var(--u));
+  background: color-mix(in srgb, var(--tone-hill) 55%, #fff);
+  transition: background-color 0.5s;
+}
+.awning {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: calc(60 * var(--u));
+  z-index: 3;
+  width: calc(340 * var(--u));
+  height: calc(58 * var(--u));
+  filter: drop-shadow(0 6px 6px rgb(22 24 29 / 0.16));
+}
+.shelf {
+  position: absolute;
+  top: calc(70 * var(--u));
+  right: calc(26 * var(--u));
+  z-index: 2;
+  display: flex;
+  gap: calc(12 * var(--u));
+}
+.slot {
+  position: relative;
+  width: calc(80 * var(--u));
+  border-radius: calc(4 * var(--u));
+}
+.slot > :first-child {
+  transition: opacity 0.3s;
+}
+/* A carta marcada como comprada sai da prateleira. */
+.taken {
+  outline: 2px dashed var(--tone-ink);
+  outline-offset: -2px;
+}
+.taken > :first-child {
+  opacity: 0;
+}
+.price {
+  position: absolute;
+  bottom: calc(-9 * var(--u));
+  left: 50%;
+  translate: -50% 0;
+  padding: 0 calc(7 * var(--u));
+  border-radius: calc(4 * var(--u));
+  background: #fff;
+  font-size: max(10px, calc(12 * var(--u)));
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgb(22 24 29 / 0.3);
+}
+.counter {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: calc(46 * var(--u));
+  z-index: 4;
+  display: grid;
+  height: calc(66 * var(--u));
+  place-items: center;
+  border-radius: calc(8 * var(--u)) calc(8 * var(--u)) calc(14 * var(--u)) calc(14 * var(--u));
+  background: var(--tone-ground);
+  box-shadow:
+    inset 0 calc(7 * var(--u)) 0 rgb(255 255 255 / 0.32),
+    0 12px 24px -10px rgb(22 24 29 / 0.4);
+  transition: background-color 0.5s;
+}
+.ball {
+  width: calc(38 * var(--u));
+}
+.pokemon {
+  composes: pokemon from "../../catalog/ui/cards-scene.module.css";
+  position: absolute;
+  bottom: calc(-2 * var(--u));
+  left: calc(-22 * var(--u));
+  z-index: 5;
+  width: calc(150 * var(--u));
+  height: calc(150 * var(--u));
+  object-fit: contain;
+  object-position: bottom;
+}

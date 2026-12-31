@@ -37,3 +37,13 @@ export async function checkScreen(page: Page, name: string) {
   }
   await page.setViewportSize({ width: 1440, height: 900 });
 }
+
+/** Os envios valem, mas a resposta se perde no caminho. Devolve como religar a rede. */
+export async function loseResponses(page: Page, path: string) {
+  await page.route(path, async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    await route.fetch();
+    await route.abort();
+  });
+  return () => page.unroute(path);
+}

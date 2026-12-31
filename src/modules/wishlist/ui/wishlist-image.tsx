@@ -8,8 +8,19 @@ import { copyPng, drawWishlist, savePng } from "./draw-wishlist";
 
 type Drawing = { ok: boolean; missing: Card[] };
 
+type WishlistImageProps = {
+  title: string;
+  /** O que as cartas são, para quem não vê a imagem. */
+  description: string;
+  cards: readonly WishlistCard[];
+  fileName: string;
+  onBack: () => void;
+  /** Só quando a lista não coube em uma imagem. */
+  onNext?: () => void;
+};
+
 /** A imagem pronta, inteira na tela e sem rolagem, para baixar, capturar ou levar ao WhatsApp. */
-export function WishlistImage({ cards, fileName, onBack }: { cards: readonly WishlistCard[]; fileName: string; onBack: () => void }) {
+export function WishlistImage({ title: heading, description, cards, fileName, onBack, onNext }: WishlistImageProps) {
   const [attempt, setAttempt] = useState(0);
   const [drawing, setDrawing] = useState<Drawing | null>(null);
   const [saving, setSaving] = useState<"idle" | "saving" | "failed">("idle");
@@ -73,11 +84,16 @@ export function WishlistImage({ cards, fileName, onBack }: { cards: readonly Wis
     <section className="flex h-[calc(100dvh-var(--chrome))] min-h-72 flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <h1 ref={title} tabIndex={-1} className="mr-auto text-2xl font-semibold tracking-tight outline-none">
-          Imagem da wishlist
+          {heading}
         </h1>
         <button type="button" onClick={onBack} className="btn-secondary">
           Voltar à lista
         </button>
+        {onNext && (
+          <button type="button" onClick={onNext} className="btn-secondary">
+            Outra imagem
+          </button>
+        )}
         <button type="button" onClick={download} disabled={!ready} aria-disabled={saving === "saving"} className="btn-secondary">
           {saving === "saving" ? "Gerando PNG" : "Baixar PNG"}
         </button>
@@ -94,7 +110,7 @@ export function WishlistImage({ cards, fileName, onBack }: { cards: readonly Wis
           <canvas
             ref={canvas}
             role="img"
-            aria-label={`Cartas da wishlist: ${cards.map(({ card, quantity }) => `${quantity} ${card.name}`).join(", ")}`}
+            aria-label={`${description}: ${cards.map(({ card, quantity }) => `${quantity} ${card.name}`).join(", ")}`}
             className={`absolute inset-0 size-full object-contain ${ready ? "" : "hidden"}`}
           />
           {drawing && !ready && (

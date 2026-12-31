@@ -14,10 +14,10 @@ import { AddCards } from "./add-cards";
 import { HistoryDialog, StockCardDialog } from "./dialogs";
 import { StockCard } from "./stock-card";
 import { StockScene } from "./stock-scene";
+import { StockTabs } from "./stock-tabs";
 import { useStock, type StockData } from "./use-stock";
 
 const keys = ["modo", "busca", "expansao", "categoria", "situacao", "ordem"] as const;
-const modes = [["", "Meu estoque"], ["adicionar", "Adicionar cartas"]] as const;
 /** No catálogo inteiro, a ordem natural é a das expansões. */
 const addingOrders = [["", "Por expansão"], ...orders.filter(([key]) => key === "mais" || key === "nome")] as const;
 
@@ -65,19 +65,7 @@ export function StockView({ data }: { data: StockData }) {
     <section className={pageClass} style={toneStyle(toneOf(star))}>
       <StockScene totals={totals} box={box} star={star} compact={adding} onOpenHistory={() => setHistory(true)} />
 
-      <div role="group" aria-label="O que mostrar" className="my-5 flex rounded-full bg-neutral-soft p-1 sm:w-max">
-        {modes.map(([mode, label]) => (
-          <button
-            key={mode}
-            type="button"
-            aria-pressed={values.modo === mode}
-            onClick={() => set("modo", mode)}
-            className="min-h-11 flex-1 cursor-pointer rounded-full px-3 font-semibold whitespace-nowrap text-neutral-ink transition-colors aria-pressed:bg-white aria-pressed:text-ink aria-pressed:shadow-sm sm:px-5"
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <StockTabs stock={{ mode: values.modo, onChange: (mode) => set("modo", mode) }} />
 
       {adding && <AddCards stock={stock} focused={startedEmpty} />}
 
