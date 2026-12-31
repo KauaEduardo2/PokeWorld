@@ -18,6 +18,8 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Adicionado
 
+- 2026-12-31: aba Comprar, no Estoque: junta o que falta para as encomendas em montagem, com custo estimado, quem pede, aviso de outra versão que a pessoa já tem, link da Liga Pokémon, cópia em texto e imagem (031).
+- 2026-12-31: registro de compra: as cartas entram no estoque e o valor pago vira o custo de cada uma, com histórico e opção de desfazer a mais recente.
 - 2026-12-30: página Estoque: as cartas que a pessoa tem, com imagem e quantidade, entrada rápida por sigla e número, lista colada, histórico de entradas e saídas e o que falta para as encomendas (030).
 - 2026-12-30: a entrega da venda tira as cartas do estoque, e o cancelamento de uma entregue pergunta se elas voltaram.
 - 2026-12-30: corrigido: uma linha com milhares de espaços na lista de cartas ocupava o servidor por quase um segundo.

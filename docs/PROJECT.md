@@ -22,6 +22,7 @@ Quase toda lista é diferente da anterior, então não existem decks salvos: cad
 | Vendas | nome livre do deck, lista importada na venda, orçamento, montagem, entrega, lucro, cartas congeladas |
 | Painel | resultado do período, evolução, encomendas em andamento, últimas vendas, mais vendidos |
 | Estoque | cartas que a pessoa tem, com imagem, quantidade e histórico; o que falta para as encomendas; baixa na entrega (030) |
+| Compras | aba do Estoque: o que falta para as encomendas em montagem, com custo estimado, cópia em texto e imagem; registro do que foi comprado, que entra no estoque e define o custo, com volta (031) |
 | Despesas | cadastro simples; necessário para o lucro líquido |
 | Wishlist | lista curta vira PNG transparente com as cartas lado a lado; opção de trocar full arts e promocionais pela versão comum; botão que copia a imagem e abre o WhatsApp Web |
 | Deck Builder | monta um deck de 60 cartas do zero ou de uma lista importada, avisa quando não tem 60 cartas e copia a lista; não salva decks |
@@ -46,7 +47,7 @@ Quase toda lista é diferente da anterior, então não existem decks salvos: cad
 - Carta sem custo próprio usa o padrão: R$ 5,00 se for Pokémon ex, R$ 0,01 se for energia básica e R$ 0,50 nas demais (022, 027). A venda avisa quantas estão assim.
 - Linha da lista sem carta definida deixa o custo incompleto, nunca zero.
 - Venda cancelada sai do faturamento, inclusive depois de entregue.
-- Frete e taxas pagos pelo negócio não são descontados do lucro, por escolha do usuário (019).
+- Frete e taxas pagos pelo negócio não são descontados do lucro, por escolha do usuário (019). O frete das compras fica só anotado (031).
 - O lucro é gerencial. Não substitui apuração contábil ou fiscal.
 
 ## Requisitos confirmados

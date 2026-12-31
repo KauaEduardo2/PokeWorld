@@ -4,9 +4,20 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 031. Compra registrada define o custo da carta
+
+2026-12-31 · Aceita pelo usuário, depois de ver o protótipo. Ajusta a 005 e a 030, que dizia que o estoque não muda custo.
+
+- **Contexto:** o usuário compra as cartas das encomendas e precisava saber o que falta, dar entrada no estoque e atualizar o custo sem digitar três vezes.
+- **Lista de compras:** soma as encomendas em montagem e desconta o estoque. Orçamentos só entram a pedido. Decks concluídos ficam com as cópias deles antes, pois elas só saem do estoque na entrega, e não geram compra. Fica em uma aba do Estoque; nada dela é gravado.
+- **Compra:** o valor é digitado por carta, e o último preço pago vira o custo, mesmo havendo cópias antigas mais baratas ou mais caras. O frete fica anotado, fora do custo e do lucro. Estoque, custo e histórico são gravados juntos, ou nada é.
+- **Desfazer:** só da compra mais recente para trás; em outra ordem voltaria o custo de uma compra já desfeita. Recusado se as cartas já saíram do estoque. Custo alterado depois da compra é mantido.
+- **Alternativas:** custo médio, mais fiel com estoque antigo, mas difícil de conferir de cabeça; dividir o frete entre as cartas. Descartadas pelo usuário.
+- **Consequência:** vendas em aberto passam a usar o custo novo; as entregues não mudam. Carta comprada fora da lista entra por "Adicionar cartas", sem valor pago. O filtro "Faltam para encomendas" do Estoque conta também orçamentos e concluídos, então mostra mais que a lista de compras.
+
 ## 030. Estoque por impressão, com histórico e baixa na entrega
 
-2026-12-30 · Aceita pelo usuário, depois de ver o protótipo
+2026-12-30 · Aceita pelo usuário, depois de ver o protótipo. Ajustada pela 031: a compra registrada muda o custo.
 
 - **Contexto:** o usuário quer saber quais cartas tem em casa, vendo as imagens, e o que entrou e saiu.
 - **Decisão:** `card_stock` guarda a quantidade atual e `stock_movements`, cada mudança. A chave é a impressão: normal, reverse, holo, português e inglês contam juntas; full art tem número próprio e conta à parte. Entram as cartas do catálogo: H, I e J, incluindo energias especiais, mais as energias básicas.

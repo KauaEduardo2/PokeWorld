@@ -48,6 +48,7 @@ src/
     decks/             leitura da lista, custo e arte do deck
     sales/  expenses/  dashboard/
     stock/             cartas que o negócio tem e o histórico delas
+    purchases/         lista de compras, registro e volta de uma compra
     wishlist/          imagem PNG de uma lista curta, sem gravar nada
     deck-builder/      montagem de um deck, sem gravar nada
     workspace/         cartas, custos e vendas carregados, compartilhados pelas telas
@@ -59,11 +60,11 @@ src/
 prisma/  tests/
 ```
 
-- Dependência em um só sentido: Painel → Vendas → Estoque → Decks → Catálogo. Os módulos importam arquivos uns dos outros direto, e o sentido depende de revisão. O lint só impede que `app/` e `ui/` acessem o banco.
+- Dependência em um só sentido: Painel → Compras → Vendas → Estoque → Decks → Catálogo. Compras também usa a imagem da Wishlist. Os módulos importam arquivos uns dos outros direto, e o sentido depende de revisão. O lint só impede que `app/` e `ui/` acessem o banco.
 - Toda alteração passa por: sessão → negócio e permissão → validação → caso de uso → transação.
 - Dinheiro é inteiro em centavos. O servidor recalcula tudo.
 - As telas gravam por *server actions* (`server/actions.ts` de cada módulo), sempre dentro de `runAction`: sessão, validação com Zod e resposta `{ ok, value | error }`. Só recusa prevista (`BusinessError`) chega à tela; o resto vai para o log.
-- O layout carrega cartas, custos e vendas de uma vez; o estoque é carregado só na página dele, que junta cliques seguidos em uma gravação. Depois de gravar, a tela usa a venda devolvida pelo servidor. Outra aba busca a mudança ao voltar a ser usada, menos no formulário, e a versão da venda impede que ela sobrescreva algo.
+- O layout carrega cartas, custos e vendas de uma vez; o estoque é carregado só nas páginas dele. A de quantidades junta cliques seguidos em uma gravação; a de compras calcula no navegador o que falta e grava só a compra. Depois de gravar, a tela usa a venda devolvida pelo servidor. Outra aba busca a mudança ao voltar a ser usada, menos no formulário, e a versão da venda impede que ela sobrescreva algo.
 
 ## Vários negócios
 
@@ -145,7 +146,7 @@ A TCGdex fornece cartas, não a arte do Pokémon sozinho. Ela informa o número 
 
 ### Preço na Liga Pokémon
 
-O modal da carta tem um link para a página dela na Liga, onde o preço é consultado. O sistema só monta o endereço, em `integrations/liga-pokemon`: o site bloqueia acesso automático e não é consultado.
+O modal da carta e a lista de compras têm um link (`LigaLink`) para a página dela na Liga, onde o preço é consultado. O sistema só monta o endereço, em `integrations/liga-pokemon`: o site bloqueia acesso automático e não é consultado.
 
 - Formato: nome em inglês, número e total impresso, mais sigla e número. Promocionais usam `∞` no lugar do total.
 - O total impresso vem da sincronização (`card_sets.printed_total`).
