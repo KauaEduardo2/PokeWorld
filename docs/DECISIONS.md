@@ -4,6 +4,19 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 037. Fichário: página própria, só para ver, sem custo
+
+2026-12-31 · Aceita pelo usuário, depois de ver o protótipo
+
+- **Contexto:** o usuário quer admirar a coleção e mostrá-la a clientes, como em um fichário de verdade. O Estoque é para trabalhar.
+- **Decisão:** `/estoque/fichario` só lê. Páginas de nove bolsos, organizadas por expansão, tipo ou custo; cada expansão ou tipo começa em página nova, e as energias básicas ficam sempre no fim. A entrada é o botão "Ver fichário" no topo do Estoque, sem quarta aba.
+- **Custo:** nunca aparece, nem na carta ampliada. "Maior custo" só muda a ordem.
+- **Uma expansão só:** "Mostrar" filtra em vez de pular de página; a logo dela vai para a capa e para a abertura. Para pular sem filtrar, há o índice, que só existe com duas páginas à vista.
+- **Logos:** o endereço é deduzido da imagem de uma carta e tentado em português e em inglês, sem guardar nada no banco. Em 2026-12-31, 16 das 22 expansões tinham; nas outras aparecem o nome e um Pokémon dela.
+- **Virada:** a página muda na hora e a folha só acompanha, com CSS e a Web Animations API. Assim, toques seguidos não se misturam. Nenhuma biblioteca nova.
+- **Alternativas:** favoritas na primeira página, que pedem tabela nova: ficaram para uma segunda etapa.
+- **Consequência:** expansão sem logo gera dois pedidos que falham, uma vez por visita.
+
 ## 036. Testar mão: conta exata, em janela, sem gravar
 
 2026-12-31 · Aceita pelo usuário, depois de ver o protótipo

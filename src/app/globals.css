@@ -170,6 +170,10 @@
   .select {
     display: flex;
     align-items: center;
+    /* Opção comprida em campo estreito: corta antes da seta, em vez de passar por baixo dela. */
+    padding-right: 36px;
+    overflow: clip;
+    overflow-clip-margin: content-box;
   }
   .select::picker-icon {
     display: none;

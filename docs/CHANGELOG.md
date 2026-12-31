@@ -6,6 +6,7 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Corrigido
 
+- 2026-12-31: em campo estreito, a opção comprida de um dropdown passava por baixo da seta.
 - 2026-12-31: com Esc repetido, o navegador fechava uma janela que ainda estava salvando, e um erro passava sem ser visto. Vale para todas as janelas.
 - 2026-12-30: os dropdowns abriam para cima mesmo com lugar abaixo.
 - 2026-12-30: impressão antiga, como a `Pokégear 3.0` de `SVI`, ficava pendente na venda e era aceita no Deck Builder; agora todas as listas leem igual (029).
@@ -23,6 +24,7 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Adicionado
 
+- 2026-12-31: fichário: as cartas do estoque em páginas de nove bolsos, que viram por botão, teclado ou dedo, organizadas por expansão, tipo ou custo, com a logo da expansão escolhida e a carta ampliada ao tocar (037).
 - 2026-12-31: "Testar mão" no Deck Builder: embaralha o deck de 60 cartas, mostra as 7 da mão inicial e os 6 prêmios, compra as próximas e diz a chance exata de sair sem Pokémon Básico (036).
 - 2026-12-31: Pokémon parceiro: escolhido em uma lista de oito, evolui com 10 e com 30 decks entregues, com uma animação que aparece uma vez só, e comemora junto as insígnias novas (035).
 - 2026-12-31: insígnias: oito marcos do trabalho com decks, com estojo próprio, resumo no Painel e uma comemoração quando uma delas é ganha (034).

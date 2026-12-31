@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { currentMarks, loadCatalog } from "@/modules/catalog/server/catalog";
+import { currentMarks, loadCatalog, loadReleaseDays } from "@/modules/catalog/server/catalog";
 import { downloadCatalog, saveCatalog, type CatalogCard } from "@/modules/catalog/server/sync";
 import { db } from "@/shared/db";
 import { createContext, resetTestDatabase } from "../support/database";
@@ -40,6 +40,10 @@ describe("gravação do catálogo", () => {
       { id: "sv06-129", name: "Novo nome", setCode: "TWM", costCents: 50 },
     ]);
     expect(await saveCatalog({ sets: [set], cards: first })).toMatchObject({ created: 0, updated: 2, retired: 0 });
+  });
+  it("diz o dia de lançamento de cada expansão, sem mudar com o fuso", async () => {
+    await saveCatalog({ sets: [set], cards: [card("128")] });
+    expect(await loadReleaseDays()).toEqual({ [set.namePt]: "2024-05-24" });
   });
   it("entrega em cada carta especial a versão comum", async () => {
     await saveCatalog({ sets: [set], cards: [card("130", { gameplayKey: "dragapult" }), card("200", { gameplayKey: "dragapult" }), card("201", { gameplayKey: "outra" })] });

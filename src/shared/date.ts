@@ -26,5 +26,6 @@ export function lastMonths(today: string, count: number) {
 /** Primeiro e último dia de um mês, para comparar com dias. O dia 31 serve de teto em qualquer mês. */
 export const monthRange = (month: string): [from: string, to: string] => [`${month}-01`, `${month}-31`];
 
+export const formatMonth = format({ month: "long", year: "numeric" });
 export const formatDay = format({ day: "2-digit", month: "short", year: "numeric" });
 export const formatShortDay = format({ day: "2-digit", month: "short" });

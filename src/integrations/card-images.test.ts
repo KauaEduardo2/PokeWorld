@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { exampleCards } from "@tests/support/example/data";
-import { cardImageUrl, fetchCardImage, isKnownCardImage, limitlessImage } from "./card-images";
+import { cardImageUrl, fetchCardImage, isKnownCardImage, limitlessImage, setLogoUrls } from "./card-images";
 
 describe("imagem da carta", () => {
   it("escolhe o tamanho na TCGdex e mantém o arquivo único da Limitless", () => {
@@ -14,6 +14,18 @@ describe("imagem da carta", () => {
       expect(isKnownCardImage(url)).toBe(false);
     }
     for (const card of exampleCards) expect(isKnownCardImage(card.image!)).toBe(true);
+  });
+});
+
+describe("logo da expansão", () => {
+  it("sai do endereço de uma carta dela, primeiro em português", () => {
+    const urls = ["https://assets.tcgdex.net/pt/sv/sv06/logo.webp", "https://assets.tcgdex.net/en/sv/sv06/logo.webp"];
+    expect(setLogoUrls("https://assets.tcgdex.net/pt/sv/sv06/128")).toEqual(urls);
+    expect(setLogoUrls("https://assets.tcgdex.net/en/sv/sv06/128")).toEqual(urls);
+    expect(urls.every(isKnownCardImage)).toBe(true);
+  });
+  it("não existe para carta de outra fonte", () => {
+    expect(setLogoUrls(limitlessImage("MEE", "5", "PT"))).toEqual([]);
   });
 });
 
