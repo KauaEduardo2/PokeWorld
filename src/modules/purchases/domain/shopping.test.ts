@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { Sale, SaleStatus } from "@/modules/sales/domain/sale";
-import { neededCopies, type StockIndex } from "@/modules/stock/domain/stock";
+import { neededCopies, sparePrints, type StockIndex } from "@/modules/stock/domain/stock";
 import { exampleCards } from "@tests/support/example/data";
 import { draftCards, draftSummary, type DraftLine } from "./purchase";
-import { filterShopping, salesToBuyFor, shoppingList, shoppingTotals, sparePrints, withChosen } from "./shopping";
+import { filterShopping, salesToBuyFor, shoppingList, shoppingTotals, withChosen } from "./shopping";
 
 const dreepy = "sv06-128";
 const dragapult = "sv06-130";

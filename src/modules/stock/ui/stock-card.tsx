@@ -2,6 +2,7 @@ import { printName, type Card } from "@/modules/catalog/domain/card";
 import { CardCaption } from "@/modules/catalog/ui/card-caption";
 import { CardImage } from "@/modules/catalog/ui/card-image";
 import { CardLayers } from "@/modules/catalog/ui/card-layers";
+import { Tag } from "@/shared/ui/tag";
 import { StockStep } from "./stock-step";
 import type { Stock } from "./use-stock";
 
@@ -12,9 +13,7 @@ export function NeedTag({ quantity, needed }: { quantity: number; needed: number
   if (needed === 0) return null;
   const missing = needed - quantity;
   return (
-    <p className={`mt-1.5 self-start rounded-full px-2.5 py-0.5 text-sm font-semibold ${missing > 0 ? "bg-warning-soft text-warning-ink" : "bg-info-soft text-info-ink"}`}>
-      {missing > 0 ? `${missing === 1 ? "Falta" : "Faltam"} ${missing} de ${needed}` : `${needed} em encomendas`}
-    </p>
+    <Tag tone={missing > 0 ? "warning" : "info"}>{missing > 0 ? `${missing === 1 ? "Falta" : "Faltam"} ${missing} de ${needed}` : `${needed} em encomendas`}</Tag>
   );
 }
 

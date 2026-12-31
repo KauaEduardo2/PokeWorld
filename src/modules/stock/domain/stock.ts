@@ -66,6 +66,14 @@ export const shortfall = (cards: readonly DeckCard[], owned: Readonly<Record<str
 export const copiesInOtherPrints = (card: Card, cards: readonly Card[], stock: StockIndex) =>
   otherPrints(card, cards).reduce((sum, other) => sum + copiesOf(stock, other.id), 0);
 
+export type SparePrint = { card: Card; copies: number };
+
+/** Outras impressões da mesma carta com cópias que nenhuma encomenda aberta usa. `needed` conta todas as abertas. */
+export const sparePrints = (card: Card, cards: readonly Card[], stock: StockIndex, needed: ReadonlyMap<string, number>): SparePrint[] =>
+  otherPrints(card, cards)
+    .map((other) => ({ card: other, copies: copiesOf(stock, other.id) - (needed.get(other.id) ?? 0) }))
+    .filter(({ copies }) => copies > 0);
+
 export const situations = [["", "Tudo que tenho"], ["faltam", "Faltam para encomendas"], ["quatro", "4 cópias ou mais"], ["uma", "Só 1 cópia"]] as const;
 export const orders = [["", "Mexidas por último"], ["mais", "Mais cópias"], ["nome", "Nome"], ["expansao", "Por expansão"]] as const;
 

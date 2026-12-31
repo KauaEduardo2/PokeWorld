@@ -1,4 +1,5 @@
 import type { Card } from "@/modules/catalog/domain/card";
+import { countCopies } from "@/modules/decks/domain/deck";
 import { readQuantity } from "@/modules/stock/domain/stock";
 import { parseReais } from "@/shared/money";
 
@@ -22,7 +23,6 @@ export type PurchasePage = {
 
 export const cardsCents = (cards: readonly Pick<PurchasedCard, "quantity" | "unitCostCents">[]) =>
   cards.reduce((sum, { quantity, unitCostCents }) => sum + quantity * unitCostCents, 0);
-export const countCopies = (cards: readonly { quantity: number }[]) => cards.reduce((sum, { quantity }) => sum + quantity, 0);
 
 /** O que a pessoa digitou em uma carta marcada como comprada, ainda como texto. */
 export type DraftLine = { quantity: string; price: string };

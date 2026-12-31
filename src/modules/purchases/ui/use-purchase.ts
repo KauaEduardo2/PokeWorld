@@ -1,10 +1,11 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import type { OwnCost } from "@/modules/catalog/domain/card";
+import { countCopies } from "@/modules/decks/domain/deck";
 import type { Balance } from "@/modules/stock/domain/stock";
 import { send, useWorkspace } from "@/modules/workspace/store";
 import { countCards } from "@/shared/text";
-import { countCopies, type Draft, type DraftLine, type PurchasedCard } from "../domain/purchase";
+import type { Draft, DraftLine, PurchasedCard } from "../domain/purchase";
 import { registerPurchaseAction, undoPurchaseAction } from "../server/actions";
 
 type Saved = { balances: Balance[]; costs: OwnCost[]; savedAt: number };

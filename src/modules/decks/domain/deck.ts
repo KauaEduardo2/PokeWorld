@@ -6,6 +6,7 @@ export const ACE_SPEC_LIMIT = 1;
 export const MAX_LIST_LENGTH = 10_000;
 
 export type DeckCard = { cardId: string; quantity: number };
+export const countCopies = (cards: readonly { quantity: number }[]) => cards.reduce((sum, { quantity }) => sum + quantity, 0);
 
 /** Lista de cartas de uma venda. Cada venda tem a sua; não há decks salvos à parte. */
 export type DeckList = {

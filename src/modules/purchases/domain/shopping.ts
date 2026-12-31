@@ -1,7 +1,7 @@
-import { matchesCard, otherPrints, type BasicFilter, type Card, type CardIndex } from "@/modules/catalog/domain/card";
+import { matchesCard, type BasicFilter, type Card, type CardIndex } from "@/modules/catalog/domain/card";
+import { countCopies } from "@/modules/decks/domain/deck";
 import type { CardUse, Sale, SaleStatus } from "@/modules/sales/domain/sale";
 import { copiesOf, type StockIndex } from "@/modules/stock/domain/stock";
-import { countCopies } from "./purchase";
 
 /** Uma carta que as encomendas pedem e o estoque não cobre. */
 export type ShoppingItem = {
@@ -49,14 +49,6 @@ export function withChosen(items: readonly ShoppingItem[], chosen: Iterable<stri
   const extra = [...chosen].flatMap((cardId) => (listed.has(cardId) ? [] : (index.get(cardId) ?? [])));
   return [...items, ...extra.map((card) => ({ card, needed: 0, free: 0, missing: 0, uses: [], held: [] }))];
 }
-
-export type SparePrint = { card: Card; copies: number };
-
-/** Outras impressões da mesma carta com cópias que nenhuma encomenda aberta usa. `needed` conta todas as abertas. */
-export const sparePrints = (card: Card, cards: readonly Card[], stock: StockIndex, needed: ReadonlyMap<string, number>): SparePrint[] =>
-  otherPrints(card, cards)
-    .map((other) => ({ card: other, copies: copiesOf(stock, other.id) - (needed.get(other.id) ?? 0) }))
-    .filter(({ copies }) => copies > 0);
 
 export const estimatedCents = ({ card, missing }: Pick<ShoppingItem, "card" | "missing">) => card.costCents * missing;
 
