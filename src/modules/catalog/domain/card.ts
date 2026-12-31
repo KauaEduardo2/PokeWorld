@@ -72,6 +72,9 @@ export const energyTypeLabels: Readonly<Record<string, string>> = {
 export const trainerTypeLabels: Readonly<Record<string, string>> = { supporter: "Apoiador", item: "Item", tool: "Ferramenta", stadium: "Estádio" };
 export const categories = Object.keys(categoryLabels) as CardCategory[];
 
+/** As expansões de algumas cartas, em ordem alfabética. */
+export const setNames = (cards: readonly Card[]) => [...new Set(cards.map((card) => card.set))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+
 export const isInRotation = (card: Pick<Card, "mark" | "basicEnergy">, marks: readonly string[]) =>
   card.basicEnergy || (card.mark !== null && marks.includes(card.mark));
 

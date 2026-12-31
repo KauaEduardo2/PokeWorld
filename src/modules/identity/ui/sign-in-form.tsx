@@ -24,7 +24,7 @@ async function signIn(form: FormData): Promise<string | null> {
 }
 
 const field =
-  "mt-2 block min-h-12 w-full rounded-2xl border border-[#8b919d] bg-white px-4 text-base aria-invalid:border-danger";
+  "mt-2 block min-h-12 w-full rounded-2xl border border-control bg-white px-4 text-base aria-invalid:border-danger";
 
 export function SignInForm() {
   const [error, setError] = useState<string | null>(null);

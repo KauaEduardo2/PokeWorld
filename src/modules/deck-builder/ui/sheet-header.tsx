@@ -11,7 +11,7 @@ export function SheetHeader({ sheet: { snap, setSnap, grip }, copyButton, onOpti
         type="button"
         aria-label={snap === "full" ? "Diminuir o catálogo" : "Aumentar o catálogo"}
         onClick={() => setSnap(snap === "full" ? "half" : "full")}
-        className="absolute inset-x-0 top-0 mx-auto grid h-6 w-24 place-items-center before:h-1.5 before:w-11 before:rounded-full before:bg-[#8b919d]"
+        className="absolute inset-x-0 top-0 mx-auto grid h-6 w-24 place-items-center before:h-1.5 before:w-11 before:rounded-full before:bg-control"
       />
       <p className="mr-auto text-lg font-semibold">Adicionar cartas</p>
       {isClosed ? copyButton : (

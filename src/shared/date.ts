@@ -7,9 +7,14 @@ const saoPauloDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Pa
 /** O dia de hoje para o negócio, no fuso de São Paulo. */
 export const businessDay = (now = new Date()) => saoPauloDay.format(now);
 
+const saoPauloTime = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
+export const formatTime = (moment: Date) => saoPauloTime.format(moment);
+
 /** Colunas DATE chegam do banco como meia-noite em UTC. */
 export const toDay = (date: Date) => date.toISOString().slice(0, 10);
 export const dayToDate = (day: string) => new Date(`${day}T00:00:00Z`);
+
+export const previousDay = (day: string) => toDay(new Date(dayToDate(day).getTime() - 86_400_000));
 
 /** Datas de negócio são dias, no formato "2026-12-28", sem horário nem fuso. */
 /** Os últimos meses até o de hoje, do mais antigo para o atual, como "2026-12". */

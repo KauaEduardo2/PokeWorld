@@ -21,16 +21,17 @@ type SelectFieldProps = {
   options: readonly (readonly [value: string, label: string])[];
   onChange: (value: string) => void;
   className?: string;
+  short?: boolean;
 };
 
-export function SelectField({ label, value, options, onChange, className = "min-w-41 flex-1 sm:flex-none" }: SelectFieldProps) {
+export function SelectField({ label, value, options, onChange, className = "min-w-41 flex-1 sm:flex-none", short }: SelectFieldProps) {
   const id = useId();
   return (
     <div className={className}>
       <label htmlFor={id} className="mb-1 block text-sm text-ink-soft">
         {label}
       </label>
-      <Select id={id} value={value} options={options} onChange={onChange} />
+      <Select id={id} value={value} options={options} onChange={onChange} short={short} />
     </div>
   );
 }

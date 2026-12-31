@@ -1,16 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { ligaPokemonLink } from "@/integrations/liga-pokemon";
 import { useWorkspace } from "@/modules/workspace/store";
-import { Dialog } from "@/shared/ui/dialog";
 import { ResultCount, SearchField, SelectField } from "@/shared/ui/filters";
 import { EmptyState, pageClass } from "@/shared/ui/page";
 import { ShowMore } from "@/shared/ui/show-more";
 import { toneOf, toneStyle } from "@/shared/ui/tone";
 import { useUrlFilters } from "@/shared/ui/use-url-filters";
-import { categories, categoryLabels, filterCards, isInRotation, showcaseOf, type Card } from "../domain/card";
+import { categories, categoryLabels, filterCards, isInRotation, setNames, showcaseOf, type Card } from "../domain/card";
+import { CardCaption } from "./card-caption";
+import { CardDialog, OpenSalesWith } from "./card-dialog";
 import { CardImage } from "./card-image";
 import { CardsScene } from "./cards-scene";
 import { CostInput } from "./cost-input";
@@ -23,7 +23,7 @@ export function CardsView() {
   const [openId, setOpenId] = useState<string | null>(null);
 
   const found = filterCards(cards, { search: values.busca, set: values.expansao, category: values.categoria, situation: values.situacao }, marks, neededCards);
-  const sets = [...new Set(cards.map((card) => card.set))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const sets = setNames(cards);
   const standard = cards.filter((card) => card.standardCost && neededCards.has(card.id)).length;
   const open = cards.find((card) => card.id === openId);
   const showcase = showcaseOf(found);
@@ -61,12 +61,8 @@ export function CardsView() {
                   >
                     <CardImage card={card} className="shadow-md" />
                   </button>
-                  <h2 className="mt-3 leading-tight font-semibold">{card.name}</h2>
-                  <p className="mb-2 text-sm text-ink-soft">
-                    {card.setCode} {card.number}
-                    {!isInRotation(card, marks) && <span className="block text-danger">Fora da rotação</span>}
-                  </p>
-                  <div className="mt-auto">
+                  <CardCaption card={card} marks={marks} />
+                  <div className="mt-auto pt-2">
                     <CostInput card={card} onSave={(cost) => setCardCost(card.id, cost)} />
                   </div>
                 </li>
@@ -75,62 +71,40 @@ export function CardsView() {
           )}
         </ShowMore>
       )}
-      {open && <CardDialog card={open} onClose={() => setOpenId(null)} />}
+      {open && <CardDetails card={open} onClose={() => setOpenId(null)} />}
     </section>
   );
 }
 
-function CardDialog({ card, onClose }: { card: Card; onClose: () => void }) {
-  const { openSalesWith, marks, setCardCost } = useWorkspace();
-  const uses = openSalesWith(card.id);
+function CardDetails({ card, onClose }: { card: Card; onClose: () => void }) {
+  const { marks, neededCards, setCardCost } = useWorkspace();
   const liga = ligaPokemonLink(card);
 
   return (
-    <Dialog label={card.name} onClose={onClose}>
-      <div className="grid gap-7 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <CardImage card={card} quality="high" className="mx-auto max-w-72 shadow-xl" />
-        <div className="flex flex-col">
-          <h2 className="text-2xl font-semibold tracking-tight">{card.name}</h2>
-          {card.nameEn !== card.name && <p className="text-ink-soft">{card.nameEn}</p>}
-          <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
-            <dt className="text-ink-soft">Expansão</dt>
-            <dd>{card.set}</dd>
-            <dt className="text-ink-soft">Número</dt>
-            <dd>
-              {card.setCode} {card.number}
-            </dd>
-            <dt className="text-ink-soft">Rotação</dt>
-            <dd className={isInRotation(card, marks) ? "" : "text-danger"}>
-              {card.basicEnergy ? "Sempre válida" : `Marca ${card.mark ?? "ausente"}, ${isInRotation(card, marks) ? "válida" : "fora do formato"}`}
-            </dd>
-          </dl>
-          <div className="mt-5 max-w-44">
-            <p className="mb-1.5 font-medium">Custo por unidade</p>
-            <CostInput card={card} onSave={(cost) => setCardCost(card.id, cost)} />
-          </div>
-          <a href={liga.url} target="_blank" rel="noopener noreferrer" className="btn-secondary mt-4 self-start">
-            {liga.exact ? "Ver preço na Liga Pokémon" : "Buscar na Liga Pokémon"}
-            <span className="sr-only"> (abre em outra aba)</span>
-          </a>
-          <h3 className="mt-6 mb-1 font-semibold">Vendas em aberto com esta carta</h3>
-          {uses.length === 0 ? (
-            <p className="text-ink-soft">Nenhuma venda em aberto usa esta carta.</p>
-          ) : (
-            <ul>
-              {uses.map(({ sale, quantity }) => (
-                <li key={sale.id}>
-                  <Link href={`/vendas/${sale.id}`} className="text-link inline-flex min-h-11 items-center">
-                    {quantity} em {sale.deckName}{sale.customer && `, para ${sale.customer}`}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-          <button type="button" onClick={onClose} className="btn-secondary mt-6 self-start sm:mt-auto">
-            Fechar
-          </button>
-        </div>
+    <CardDialog card={card} onClose={onClose}>
+      {card.nameEn !== card.name && <p className="text-ink-soft">{card.nameEn}</p>}
+      <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+        <dt className="text-ink-soft">Expansão</dt>
+        <dd>{card.set}</dd>
+        <dt className="text-ink-soft">Número</dt>
+        <dd>
+          {card.setCode} {card.number}
+        </dd>
+        <dt className="text-ink-soft">Rotação</dt>
+        <dd className={isInRotation(card, marks) ? "" : "text-danger"}>
+          {card.basicEnergy ? "Sempre válida" : `Marca ${card.mark ?? "ausente"}, ${isInRotation(card, marks) ? "válida" : "fora do formato"}`}
+        </dd>
+      </dl>
+      <div className="mt-5 max-w-44">
+        <p className="mb-1.5 font-medium">Custo por unidade</p>
+        <CostInput card={card} onSave={(cost) => setCardCost(card.id, cost)} />
       </div>
-    </Dialog>
+      <a href={liga.url} target="_blank" rel="noopener noreferrer" className="btn-secondary mt-4 self-start">
+        {liga.exact ? "Ver preço na Liga Pokémon" : "Buscar na Liga Pokémon"}
+        <span className="sr-only"> (abre em outra aba)</span>
+      </a>
+      <h3 className="mt-6 mb-1 font-semibold">Vendas em aberto com esta carta</h3>
+      {neededCards.has(card.id) ? <OpenSalesWith card={card} /> : <p className="text-ink-soft">Nenhuma venda em aberto usa esta carta.</p>}
+    </CardDialog>
   );
 }

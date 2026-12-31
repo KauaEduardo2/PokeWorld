@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useRef } from "react";
-import { categories, categoryLabels, energyTypeLabels, printName, trainerTypeLabels, type Card } from "@/modules/catalog/domain/card";
+import { categoryLabels, energyTypeLabels, printName, trainerTypeLabels, type Card } from "@/modules/catalog/domain/card";
 import { CardImage } from "@/modules/catalog/ui/card-image";
+import { CategoryTabs } from "@/modules/catalog/ui/category-tabs";
 import { EnergySymbol } from "@/modules/catalog/ui/energy-symbol";
 import type { AddBlock } from "@/modules/decks/domain/deck-rules";
 import { ResultCount } from "@/shared/ui/filters";
@@ -12,10 +13,7 @@ import { LibraryGrid, type LibraryGridHandle } from "./library-grid";
 import { blockTexts, QuantityStep } from "./quantity-step";
 
 const chipClass = "btn-secondary shrink-0 px-4 font-medium";
-export const tabClass =
-  "min-h-11 cursor-pointer rounded-full px-3.5 font-medium whitespace-nowrap text-ink-soft transition-colors hover:text-ink aria-pressed:bg-ink aria-pressed:text-white";
 
-const tabs = [["", "Todas"], ...categories.map((key) => [key, categoryLabels[key]] as const)] as const;
 const stages = [["basic", "Básico"], ["stage1", "Estágio 1"], ["stage2", "Estágio 2"]] as const;
 const kinds = {
   trainer: [...Object.entries(trainerTypeLabels), ["ace-spec", "ACE SPEC"]],
@@ -52,13 +50,7 @@ export function Library({ library, sets, filters, onFilter, onSearchFocus, quant
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3.5 pb-2 lg:px-2 lg:pb-3">
-        <div role="group" aria-label="Categoria do catálogo" className="flex gap-1 max-lg:group-data-[snap=half]:hidden">
-          {tabs.map(([key, label]) => (
-            <button key={key} type="button" aria-pressed={category === key} onClick={() => onFilter(inCategory(key))} className={tabClass}>
-              {label}
-            </button>
-          ))}
-        </div>
+        <CategoryTabs label="Categoria do catálogo" value={category} onChange={(key) => onFilter(inCategory(key))} className="max-lg:group-data-[snap=half]:hidden" />
         <div className="relative min-w-52 flex-1">
           <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="pointer-events-none absolute top-3.5 left-3.5 size-4 text-ink-soft">
             <circle cx="7" cy="7" r="5" />

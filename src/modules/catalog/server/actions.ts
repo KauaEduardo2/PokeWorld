@@ -2,10 +2,11 @@
 
 import { z } from "zod";
 import { runAction } from "@/modules/identity/server/write";
+import { cardIdSchema } from "@/shared/ids";
 import { MAX_CENTS } from "@/shared/money";
 import { setCardCost } from "./costs";
 
-const input = z.object({ cardId: z.string().min(1).max(64), costCents: z.int().min(0).max(MAX_CENTS).nullable() });
+const input = z.object({ cardId: cardIdSchema, costCents: z.int().min(0).max(MAX_CENTS).nullable() });
 
 /** Devolve a hora da gravação, no relógio do servidor. */
 export async function setCardCostAction(cardId: string, costCents: number | null) {

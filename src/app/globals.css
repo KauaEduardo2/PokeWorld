@@ -6,6 +6,8 @@
   --color-ink: #16181d;
   --color-ink-soft: #5b616e;
   --color-line: #e6e8ec;
+  /* Contorno de campo e botão. */
+  --color-control: #8b919d;
   --color-danger: #a3262c;
   --color-gain: #1f6b45;
   /* Pares de fundo e texto para etiquetas e avisos. */
@@ -107,7 +109,7 @@
   min-height: 44px;
   padding-inline: 20px;
   border-radius: 999px;
-  border: 1.5px solid #8b919d;
+  border: 1.5px solid var(--color-control);
   background: #fff;
   font-weight: 600;
   cursor: pointer;
@@ -141,7 +143,7 @@
 @utility field {
   min-height: 44px;
   border-radius: 14px;
-  border: 1px solid #8b919d;
+  border: 1px solid var(--color-control);
   background: #fff;
   padding-inline: 14px;
   &[aria-invalid="true"] {
@@ -179,12 +181,19 @@
     min-height: 96px;
     max-height: min(352px, 60dvh, 100%); /* corta uma linha ao meio: mostra que há mais */
     padding: 5px;
-    border: 1px solid #8b919d;
+    border: 1px solid var(--color-control);
     border-radius: 14px;
     background: #fff;
     color: var(--color-ink);
     box-shadow: 0 12px 32px -8px rgb(22 24 29 / 0.22);
     scrollbar-width: thin;
+  }
+  /* Cinco opções de 40 px, mais o recuo e a borda. */
+  .select[data-short="true"]::picker(select) {
+    max-height: min(212px, 100%);
+  }
+  .select[data-short="true"] option {
+    white-space: nowrap;
   }
   .select option {
     display: flex;

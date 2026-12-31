@@ -2,17 +2,19 @@ type SelectProps = Omit<React.ComponentProps<"select">, "value" | "onChange" | "
   value: string;
   options: readonly (readonly [value: string, label: string])[];
   onChange: (value: string) => void;
+  /** Para listas longas: mostra cinco opções e rola a partir daí. */
+  short?: boolean;
 };
 
 /**
  * Único dropdown do sistema; o lint recusa `<select>` fora daqui. Ocupa a largura de quem o contém.
  * Em filtros, use `SelectField`; em formulários, passe-o como campo de `FormField`.
  */
-export function Select({ options, onChange, ...props }: SelectProps) {
+export function Select({ options, onChange, short, ...props }: SelectProps) {
   const longest = options.reduce((longer, [, label]) => (label.length > longer.length ? label : longer), "");
   return (
     <div className="relative">
-      <select {...props} onChange={(event) => onChange(event.target.value)} className="field select w-full">
+      <select {...props} data-short={short} onChange={(event) => onChange(event.target.value)} className="field select w-full">
         {options.map(([value, label]) => (
           <option key={value} value={value}>
             {label}

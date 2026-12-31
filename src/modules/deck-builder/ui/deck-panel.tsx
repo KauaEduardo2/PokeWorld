@@ -1,10 +1,10 @@
 import { useRef } from "react";
 import { categories, categoryLabels, printName, type Card, type CardCategory } from "@/modules/catalog/domain/card";
 import { CardImage } from "@/modules/catalog/ui/card-image";
+import { tabClass } from "@/modules/catalog/ui/category-tabs";
 import { COPY_LIMIT } from "@/modules/decks/domain/deck";
 import type { AddBlock } from "@/modules/decks/domain/deck-rules";
 import { arrangeLines, type DraftLine } from "../domain/builder";
-import { tabClass } from "./library";
 import { QuantityStep } from "./quantity-step";
 
 /** Cartas sobrepostas, uma por cópia, até o limite de cópias. */

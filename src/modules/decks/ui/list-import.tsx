@@ -33,13 +33,12 @@ Dreepy TWM 128
 Ultra Ball MEG 131`,
 };
 
-type ListFieldProps = { value: string; onChange: (text: string) => void; loose?: boolean; ref?: React.Ref<HTMLTextAreaElement> };
+type ListFieldProps = { value: string; onChange: (text: string) => void; loose?: boolean; texts?: { label: string; hint: string }; ref?: React.Ref<HTMLTextAreaElement> };
 
 /** Só o campo de texto, sem a conferência. */
-export function ListField({ value, onChange, loose = false, ref }: ListFieldProps) {
-  const { label, hint } = loose ? looseTexts : deckTexts;
+export function ListField({ value, onChange, loose = false, texts = loose ? looseTexts : deckTexts, ref }: ListFieldProps) {
   return (
-    <FormField label={label} hint={hint}>
+    <FormField label={texts.label} hint={texts.hint}>
       {(props) => (
         <textarea {...props} ref={ref} value={value} onChange={(event) => onChange(event.target.value)} rows={8} maxLength={MAX_LIST_LENGTH} spellCheck={false} className="field w-full py-3" />
       )}
@@ -114,7 +113,8 @@ export function ListImport({ list, onChange, loose = false }: { list: DeckList; 
   );
 }
 
-function ImportedRow({ line, choice, onChoose }: { line: ImportedLine; choice: string | undefined; onChoose: (cardId: string) => void }) {
+/** Uma linha lida, com as impressões para escolher quando há dúvida. */
+export function ImportedRow({ line, choice, onChoose }: { line: ImportedLine; choice: string | undefined; onChoose: (cardId: string) => void }) {
   const { cardIndex } = useWorkspace();
   const group = useId();
   const chosen = choice && line.options.includes(choice) ? choice : null;

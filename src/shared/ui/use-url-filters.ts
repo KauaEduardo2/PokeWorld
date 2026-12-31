@@ -45,5 +45,11 @@ export function useUrlFilters<Key extends string>(keys: readonly Key[]) {
     clear() {
       write(new URLSearchParams());
     },
+    /** Tira só estes, quando a tela guarda no endereço mais do que filtros. */
+    remove(...removed: Key[]) {
+      const next = new URLSearchParams(window.location.search);
+      for (const key of removed) next.delete(key);
+      write(next);
+    },
   };
 }
