@@ -10,6 +10,9 @@ const liveCode = new Map(Object.entries(LIVE_CODES).map(([live, printed]) => [pr
 const liveName = (card: Card) => (card.basicEnergy ? energyKey(card.nameEn).replace(/\b\w/g, (letter) => letter.toUpperCase()) : card.nameEn);
 const liveNumber = (number: string) => number.replace(/^0+/, "");
 
+/** Uma linha da lista, com a impressão da carta. */
+export const exportLine = (card: Card, quantity: number) => `${quantity} ${liveName(card)} ${liveCode.get(card.setCode) ?? card.setCode} ${liveNumber(card.number)}`;
+
 /** O importador aceita até 60 cópias por linha; juntar impressões repetidas pode passar disso. */
 const split = (quantity: number) => [...Array<number>(Math.floor(quantity / DECK_SIZE)).fill(DECK_SIZE), quantity % DECK_SIZE].filter(Boolean);
 
@@ -18,7 +21,7 @@ export function exportDeckList(lines: readonly { card: Card; quantity: number }[
   const sections = Object.entries(headings).flatMap(([category, heading]) => {
     const group = lines.filter(({ card }) => card.category === category);
     if (group.length === 0) return [];
-    return [[`${heading}: ${group.length}`, ...group.flatMap(({ card, quantity }) => split(quantity).map((copies) => `${copies} ${liveName(card)} ${liveCode.get(card.setCode) ?? card.setCode} ${liveNumber(card.number)}`))].join("\n")];
+    return [[`${heading}: ${group.length}`, ...group.flatMap(({ card, quantity }) => split(quantity).map((copies) => exportLine(card, copies)))].join("\n")];
   });
   return [...sections, `Total Cards: ${lines.reduce((sum, line) => sum + line.quantity, 0)}`].join("\n\n");
 }

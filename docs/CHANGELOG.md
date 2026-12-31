@@ -13,11 +13,14 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Alterado
 
+- 2026-12-31: a lista de compras não pede de novo a carta que já foi separada para um deck, mesmo que o estoque não a conte (032).
 - 2026-12-30: o menu do celular passa a ter duas linhas, com seis itens.
 - 2026-12-30: o custo padrão dos Pokémon ex passa de R$ 0,50 para R$ 5,00, inclusive nas vendas ainda não entregues.
 
 ### Adicionado
 
+- 2026-12-31: tela de montagem: na venda em montagem, "Separar cartas" abre o checklist do deck, feito para o celular, com o que já foi separado, o que há no estoque, o que falta comprar e a troca por outra versão que a pessoa já tem (032).
+- 2026-12-31: venda concluída pode voltar para a montagem, e concluir com cartas por separar mostra antes o que falta.
 - 2026-12-31: aba Comprar, no Estoque: junta o que falta para as encomendas em montagem, com custo estimado, quem pede, aviso de outra versão que a pessoa já tem, link da Liga Pokémon, cópia em texto e imagem (031).
 - 2026-12-31: registro de compra: as cartas entram no estoque e o valor pago vira o custo de cada uma, com histórico e opção de desfazer a mais recente.
 - 2026-12-30: página Estoque: as cartas que a pessoa tem, com imagem e quantidade, entrada rápida por sigla e número, lista colada, histórico de entradas e saídas e o que falta para as encomendas (030).

@@ -19,7 +19,8 @@ export const progress: SaleStatus[] = ["quote", "assembling", "done", "delivered
 const transitions: Record<SaleStatus, SaleStatus[]> = {
   quote: ["assembling", "cancelled"],
   assembling: ["done", "cancelled"],
-  done: ["delivered", "cancelled"],
+  // Um deck concluído com carta faltando volta para receber o que chegar.
+  done: ["assembling", "delivered", "cancelled"],
   delivered: ["cancelled"],
   cancelled: [],
 };

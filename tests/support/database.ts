@@ -12,6 +12,7 @@ export async function resetTestDatabase() {
     db.purchaseCard.deleteMany(),
     db.purchase.deleteMany(),
     db.cardStock.deleteMany(),
+    db.salePick.deleteMany(),
     db.saleCard.deleteMany(),
     db.sale.deleteMany(),
     db.cardCost.deleteMany(),

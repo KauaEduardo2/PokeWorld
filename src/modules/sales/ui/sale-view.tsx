@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import { isInRotation } from "@/modules/catalog/domain/card";
 import { CardList, type CardLine } from "@/modules/catalog/ui/card-list";
 import { resolveCards } from "@/modules/decks/domain/deck";
@@ -10,19 +11,29 @@ import { DeckIssues } from "@/modules/decks/ui/deck-issues";
 import { send, useWorkspace } from "@/modules/workspace/store";
 import { formatDay } from "@/shared/date";
 import { formatCents } from "@/shared/money";
+import { countCards } from "@/shared/text";
 import { Dialog } from "@/shared/ui/dialog";
 import { BackLink, EmptyState, pageClass } from "@/shared/ui/page";
 import { Scene } from "@/shared/ui/scene";
 import { toneOf, toneStyle } from "@/shared/ui/tone";
-import { canEdit, deliveryBlockers, progress, statusLabels, type Sale, type SaleDetail } from "../domain/sale";
+import { useRefreshIfStale } from "@/shared/ui/use-refresh-if-stale";
+import { pickingProgress, picksOfSale, type PickIndex, type SalePick } from "../domain/picking";
+import { canEdit, deliveryBlockers, progress, statusLabels, type SaleDetail } from "../domain/sale";
+import type { StatusOptions } from "../domain/sale-input";
 import { changeStatusAction } from "../server/actions";
 import { CancelSaleDialog } from "./cancel-sale-dialog";
+import { FinishDialog } from "./finish-dialog";
+import { PickingBar } from "./picking-progress";
 import { TakeFromStock } from "./sale-stock";
 import { StatusBadge } from "./status-badge";
 
 const titleId = "sale-title";
 
-export function SaleView({ sale: loaded }: { sale: SaleDetail }) {
+type SaleViewProps = { sale: SaleDetail; picks: readonly SalePick[]; loadedAt: number };
+
+export function SaleView({ sale: loaded, picks: loadedPicks, loadedAt }: SaleViewProps) {
+  useRefreshIfStale(loadedAt);
+  const picks = useMemo(() => picksOfSale(loadedPicks, loaded.id), [loadedPicks, loaded.id]);
   const { latest, knows, cardIndex, marks, figuresOf, summaryOf } = useWorkspace();
   const sale = latest(loaded);
   if (!knows(sale)) return <ReloadPage />;
@@ -59,7 +70,7 @@ export function SaleView({ sale: loaded }: { sale: SaleDetail }) {
 
       <div className="space-y-10 py-8 md:px-4">
         {!cancelled && <Progress sale={sale} />}
-        <Actions sale={sale} summary={summary} />
+        <Actions sale={sale} picks={picks} summary={summary} />
 
         <div className="grid gap-10 lg:grid-cols-2">
           <section>
@@ -144,22 +155,20 @@ function Progress({ sale }: { sale: SaleDetail }) {
   );
 }
 
-const next: Partial<Record<Sale["status"], { to: "assembling" | "done"; label: string }>> = {
-  quote: { to: "assembling", label: "Começar a montar" },
-  assembling: { to: "done", label: "Marcar como concluído" },
-};
-
 const standardCostText = (count: number) => (count === 1 ? "1 carta está com o custo padrão." : `${count} cartas estão com o custo padrão.`);
 
 /** `summary` só existe enquanto a venda pode ser editada. */
-function Actions({ sale, summary }: { sale: SaleDetail; summary: ReturnType<ReturnType<typeof useWorkspace>["summaryOf"]> | null }) {
+function Actions({ sale, picks, summary }: { sale: SaleDetail; picks: PickIndex; summary: ReturnType<ReturnType<typeof useWorkspace>["summaryOf"]> | null }) {
   const { cardIndex, marks, keepSale } = useWorkspace();
+  const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  const [dialog, setDialog] = useState<"deliver" | "cancel" | null>(null);
+  const [dialog, setDialog] = useState<"finish" | "deliver" | "cancel" | null>(null);
   const [moveStock, setMoveStock] = useState(true);
   if (sale.status === "cancelled") return null;
-  const step = next[sale.status];
+  const picking = pickingProgress(sale.list, picks);
+  const incomplete = picking.missing > 0 || picking.leftovers.length > 0;
+  const pickingHref = `/vendas/${sale.id}/montagem`;
   const standard = summary?.standardCost.length ?? 0;
   const blocked = deliveryBlockers(sale.list, cardIndex, marks).length > 0;
 
@@ -168,15 +177,17 @@ function Actions({ sale, summary }: { sale: SaleDetail; summary: ReturnType<Retu
     if (!saving) setDialog(null);
   }
 
-  async function change(to: Parameters<typeof changeStatusAction>[1]) {
+  async function change(to: Parameters<typeof changeStatusAction>[1], options?: StatusOptions) {
     if (saving) return;
     setSaving(true);
     setFailure(null);
-    const result = await send(changeStatusAction({ id: sale.id, version: sale.version }, to, to === "delivered" && moveStock));
+    const result = await send(changeStatusAction({ id: sale.id, version: sale.version }, to, options));
     setSaving(false);
     setDialog(null);
     if (!result.ok) {
       setFailure(result.error);
+      // As cartas separadas podem ter mudado em outro aparelho.
+      router.refresh();
       return;
     }
     keepSale(result.value);
@@ -196,16 +207,49 @@ function Actions({ sale, summary }: { sale: SaleDetail; summary: ReturnType<Retu
           {failure}
         </p>
       )}
+      {sale.status === "assembling" && (picking.total > 0 || incomplete) && (
+        <div className="mb-5 max-w-md">
+          <PickingBar progress={picking} />
+          <Link href={pickingHref} className={`${picking.complete ? "btn-secondary" : "btn-primary"} mt-4 min-h-14 w-full text-lg`}>
+            Separar cartas
+          </Link>
+        </div>
+      )}
+      {/* Sem nada separado, a pessoa montou sem usar a tela de montagem: não há o que avisar. */}
+      {sale.status === "done" && picking.picked > 0 && picking.missing > 0 && (
+        <p className="panel-warning mb-4">
+          Concluído com {countCards(picking.missing)} por separar. A lista de compras não pede cartas de deck concluído: para receber o que falta, volte para a montagem.
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
-        {step && (
-          // O botão da etapa seguinte nasce no mesmo lugar: um clique duplo avançaria duas, sem volta.
-          <button type="button" className="btn-primary" aria-disabled={saving} onClick={(event) => event.detail <= 1 && change(step.to)}>
-            {step.label}
+        {/* O botão da etapa seguinte nasce no mesmo lugar: um clique duplo avançaria duas. */}
+        {sale.status === "quote" && (
+          <button type="button" className="btn-primary" aria-disabled={saving} onClick={(event) => event.detail <= 1 && change("assembling")}>
+            Começar a montar
+          </button>
+        )}
+        {sale.status === "assembling" && (
+          <button
+            type="button"
+            className={picking.complete ? "btn-primary" : "btn-secondary"}
+            aria-disabled={saving}
+            onClick={(event) => {
+              if (event.detail > 1) return;
+              if (incomplete) setDialog("finish");
+              else void change("done");
+            }}
+          >
+            Marcar como concluído
           </button>
         )}
         {sale.status === "done" && (
           <button type="button" className="btn-primary disabled:cursor-not-allowed" disabled={blocked} onClick={() => setDialog("deliver")}>
             Marcar como entregue
+          </button>
+        )}
+        {sale.status === "done" && (
+          <button type="button" className="btn-secondary" aria-disabled={saving} onClick={() => change("assembling")}>
+            Voltar para a montagem
           </button>
         )}
         {canEdit(sale) && (
@@ -225,6 +269,20 @@ function Actions({ sale, summary }: { sale: SaleDetail; summary: ReturnType<Retu
         </button>
       </div>
 
+      {dialog === "finish" && (
+        <FinishDialog
+          progress={picking}
+          pendingLines={sale.list.pendingLines}
+          saving={saving}
+          onConfirm={() => change("done", { missing: picking.missing })}
+          onClose={closeDialog}
+          stay={
+            <Link href={pickingHref} className="btn-primary min-h-12">
+              Separar cartas
+            </Link>
+          }
+        />
+      )}
       {dialog === "deliver" && (
         <Dialog label="Marcar como entregue" onClose={closeDialog}>
           <h2 className="text-2xl font-semibold tracking-tight">Entregar e receber {formatCents(sale.priceCents)}?</h2>
@@ -232,7 +290,7 @@ function Actions({ sale, summary }: { sale: SaleDetail; summary: ReturnType<Retu
           {standard > 0 && <p className="panel-warning mt-4">{standardCostText(standard)} Depois da entrega, esse valor não muda mais nesta venda.</p>}
           <TakeFromStock cards={sale.list.cards} checked={moveStock} onChange={setMoveStock} />
           <div className="mt-7 flex flex-wrap gap-2">
-            <button type="button" className="btn-primary" aria-disabled={saving} onClick={() => change("delivered")}>
+            <button type="button" className="btn-primary" aria-disabled={saving} onClick={() => change("delivered", { moveStock })}>
               {saving ? "Salvando" : "Confirmar entrega"}
             </button>
             <button type="button" className="btn-secondary" aria-disabled={saving} onClick={closeDialog}>

@@ -7,16 +7,17 @@ import { CardDialog, SaleRows } from "@/modules/catalog/ui/card-dialog";
 import { CardImage } from "@/modules/catalog/ui/card-image";
 import { CardLayers } from "@/modules/catalog/ui/card-layers";
 import { LigaLink } from "@/modules/catalog/ui/liga-link";
+import type { SparePrint } from "@/modules/stock/domain/stock";
+import { SpareHint } from "@/modules/stock/ui/spare-hint";
 import { copies, NeedTag } from "@/modules/stock/ui/stock-card";
 import { formatCents } from "@/shared/money";
+import { Tag } from "@/shared/ui/tag";
 import type { DraftLine } from "../domain/purchase";
-import { estimatedCents, type ShoppingItem, type SparePrint } from "../domain/shopping";
+import { estimatedCents, type ShoppingItem } from "../domain/shopping";
 import { DraftFields } from "./draft-fields";
 
 /** Encomendas citadas na própria carta; as demais ficam na janela dela. */
 const SHOWN_USES = 2;
-
-const countSpares = (spares: readonly SparePrint[]) => spares.reduce((sum, spare) => sum + spare.copies, 0);
 
 type ShoppingCardProps = {
   item: ShoppingItem;
@@ -61,7 +62,7 @@ export function ShoppingCard({ item, spares, marks, line, onChange, onOpen }: Sh
       {missing > 0 ? (
         <NeedTag quantity={free} needed={needed} />
       ) : (
-        <p className="mt-1.5 self-start rounded-full bg-success-soft px-2.5 py-0.5 text-sm font-semibold text-success-ink">Não falta mais</p>
+        <Tag tone="success">Não falta mais</Tag>
       )}
       {missing > 0 && (
         <p className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2 tabular-nums">
@@ -86,16 +87,7 @@ export function ShoppingCard({ item, spares, marks, line, onChange, onOpen }: Sh
           {uses.length > SHOWN_USES && ` e mais ${uses.length - SHOWN_USES}`}
         </p>
       )}
-      {spares.length > 0 && missing > 0 && (
-        <button type="button" onClick={onOpen} className="mt-2 flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-xl bg-info-soft px-2.5 py-1.5 text-left text-sm leading-tight text-info-ink">
-          <span className="w-7 shrink-0">
-            <CardImage card={spares[0]!.card} />
-          </span>
-          <span>
-            Você tem {copies(countSpares(spares))} em outra versão<span className="sr-only"> de {printName(card)}</span>
-          </span>
-        </button>
-      )}
+      {missing > 0 && <SpareHint card={card} spares={spares} onClick={onOpen} />}
       <LigaLink card={card} className="text-link inline-flex min-h-11 items-center self-start text-sm" />
       <div className="mt-auto">
         {line ? (

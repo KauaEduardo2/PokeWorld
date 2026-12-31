@@ -27,6 +27,8 @@ for (const shop of shops) {
   });
   if (shop !== "vazia") await seedBusiness(business.id);
   if (shop !== "vazia" && shop !== "estoque") await seedStock(business.id);
+  // Outra versão da Dragapult ex, para trocar na montagem.
+  if (shop === "montagem") await db.cardStock.create({ data: { businessId: business.id, cardId: "sv06-200", quantity: 2 } });
   writeFileSync(sessionFile(shop), JSON.stringify(await signInAt(business.id)));
 }
 await db.$disconnect();

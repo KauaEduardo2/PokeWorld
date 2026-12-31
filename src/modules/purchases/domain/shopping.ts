@@ -1,14 +1,15 @@
-import { matchesCard, otherPrints, type BasicFilter, type Card, type CardIndex } from "@/modules/catalog/domain/card";
+import { matchesCard, type BasicFilter, type Card, type CardIndex } from "@/modules/catalog/domain/card";
+import { countCopies } from "@/modules/decks/domain/deck";
+import { picksOfSale, type SalePick } from "@/modules/sales/domain/picking";
 import type { CardUse, Sale, SaleStatus } from "@/modules/sales/domain/sale";
 import { copiesOf, type StockIndex } from "@/modules/stock/domain/stock";
-import { countCopies } from "./purchase";
 
 /** Uma carta que as encomendas pedem e o estoque não cobre. */
 export type ShoppingItem = {
   card: Card;
   /** Cópias que as encomendas da lista pedem. */
   needed: number;
-  /** Cópias que há no estoque para elas, sem contar as dos decks já montados. */
+  /** Cópias que há para elas, sem contar as dos decks já montados: o que o estoque conta ou, se for mais, o que já foi separado. */
   free: number;
   missing: number;
   uses: CardUse[];
@@ -30,15 +31,20 @@ export function salesToBuyFor(sales: readonly Sale[], withQuotes: boolean) {
   return sales.filter(({ status }) => statuses.includes(status));
 }
 
-/** O que falta comprar. Os decks concluídos ficam com as cópias deles antes das outras encomendas. */
-export function shoppingList(sales: readonly Sale[], stock: StockIndex, index: CardIndex, withQuotes: boolean): ShoppingItem[] {
+/**
+ * O que falta comprar. Os decks concluídos ficam com as cópias deles antes das outras encomendas.
+ * Cópia separada para um deck está na mão da pessoa, mesmo que o estoque não a conte: não se compra de novo.
+ */
+export function shoppingList(sales: readonly Sale[], picks: readonly SalePick[], stock: StockIndex, index: CardIndex, withQuotes: boolean): ShoppingItem[] {
   const held = usesOf(sales.filter(({ status }) => status === "done"));
+  const picked = new Map(sales.map(({ id }) => [id, picksOfSale(picks, id)]));
   return [...usesOf(salesToBuyFor(sales, withQuotes))].flatMap(([cardId, uses]) => {
     const card = index.get(cardId);
     if (!card) throw new Error(`Carta ausente do catálogo: ${cardId}`);
     const reserved = held.get(cardId) ?? [];
     const needed = countCopies(uses);
-    const free = Math.max(0, copiesOf(stock, cardId) - countCopies(reserved));
+    const inHand = uses.reduce((sum, { sale, quantity }) => sum + Math.min(quantity, picked.get(sale.id)?.get(cardId) ?? 0), 0);
+    const free = Math.max(inHand, copiesOf(stock, cardId) - countCopies(reserved));
     return needed > free ? [{ card, needed, free, missing: needed - free, uses, held: reserved }] : [];
   });
 }
@@ -49,14 +55,6 @@ export function withChosen(items: readonly ShoppingItem[], chosen: Iterable<stri
   const extra = [...chosen].flatMap((cardId) => (listed.has(cardId) ? [] : (index.get(cardId) ?? [])));
   return [...items, ...extra.map((card) => ({ card, needed: 0, free: 0, missing: 0, uses: [], held: [] }))];
 }
-
-export type SparePrint = { card: Card; copies: number };
-
-/** Outras impressões da mesma carta com cópias que nenhuma encomenda aberta usa. `needed` conta todas as abertas. */
-export const sparePrints = (card: Card, cards: readonly Card[], stock: StockIndex, needed: ReadonlyMap<string, number>): SparePrint[] =>
-  otherPrints(card, cards)
-    .map((other) => ({ card: other, copies: copiesOf(stock, other.id) - (needed.get(other.id) ?? 0) }))
-    .filter(({ copies }) => copies > 0);
 
 export const estimatedCents = ({ card, missing }: Pick<ShoppingItem, "card" | "missing">) => card.costCents * missing;
 

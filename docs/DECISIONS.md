@@ -4,6 +4,20 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 032. Montagem: cartas separadas por venda, sem mexer no estoque
+
+2026-12-31 · Aceita pelo usuário, depois de ver o protótipo. Ajusta a 019 (concluído pode voltar para em montagem), a 030 (carta separada deixa de ser livre para outro deck) e a 031 (cópia separada não é comprada de novo).
+
+- **Contexto:** o usuário monta o deck com as cartas na mão e o celular na outra, e precisa saber o que já separou, o que tem e o que falta comprar.
+- **Decisão:** `sale_picks` guarda quantas cópias de cada carta já foram separadas para cada venda em montagem. Fica fora de `sale_cards`, cujas linhas são refeitas quando a lista muda. Separar não gera movimento de estoque nem muda a versão da venda; a baixa continua na entrega. Entregar ou cancelar apaga as marcações.
+- **Além do estoque:** pode, com aviso na carta, pois a contagem do estoque pode estar errada.
+- **Lista mudou no meio:** o que ainda vale continua separado, e a tela aponta o que sobrou no deck. Linha sem carta definida conta como faltando.
+- **Concluir faltando:** avisa e mostra o que falta, sem impedir. O servidor confere o número que a pessoa viu.
+- **Outra versão da mesma carta:** a troca é feita na lista da venda, para o custo e a baixa saírem certos.
+- **Toques:** cada gravação diz de quanto para quanto. Repetida, não soma de novo; se outro aparelho mudou a carta, nada é gravado e a tela mostra o número atual.
+- **Alternativas:** marcar em `sale_cards`, que se perderia ao editar a lista; baixar o estoque ao separar, que exigiria devolver a cada desistência; impedir concluir faltando. Descartadas.
+- **Limite aceito:** se dois aparelhos somam a mesma cópia no mesmo instante, conta uma só. Erra para menos, e a pessoa vê.
+
 ## 031. Compra registrada define o custo da carta
 
 2026-12-31 · Aceita pelo usuário, depois de ver o protótipo. Ajusta a 005 e a 030, que dizia que o estoque não muda custo.

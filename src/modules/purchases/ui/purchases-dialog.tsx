@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { CardImage } from "@/modules/catalog/ui/card-image";
+import { countCopies } from "@/modules/decks/domain/deck";
 import { send, useWorkspace } from "@/modules/workspace/store";
 import { businessDay, formatDay } from "@/shared/date";
 import { formatCents } from "@/shared/money";
 import { countCards } from "@/shared/text";
 import { Dialog } from "@/shared/ui/dialog";
-import { cardsCents, countCopies, type Purchase, type PurchasePage } from "../domain/purchase";
+import { cardsCents, type Purchase, type PurchasePage } from "../domain/purchase";
 import { listPurchasesAction } from "../server/actions";
 
 const SHOWN_CARDS = 7;

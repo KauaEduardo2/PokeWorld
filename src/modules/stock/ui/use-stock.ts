@@ -1,8 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { send } from "@/modules/workspace/store";
+import { without } from "@/shared/map";
+import { useRefreshIfStale } from "@/shared/ui/use-refresh-if-stale";
+import { useSaveOnLeave } from "@/shared/ui/use-save-on-leave";
 import { copiesOf, type Balance, type StockIndex, type StockItem } from "../domain/stock";
 import type { StockChange } from "../domain/stock-input";
 import { changeStockAction } from "../server/actions";
@@ -12,28 +15,19 @@ export type StockData = { items: StockItem[]; loadedAt: number };
 
 /** Cliques seguidos no "+" viram uma gravação só. */
 const GROUP_CLICKS_MS = 400;
-const STALE_AFTER_MS = 5_000;
 /** Repetir a mesma entrada logo após uma falha é a mesma operação; mais tarde, é outra. */
 const RETRY_MS = 120_000;
 
 type Waiting = { delta: number; expected?: number; sending: boolean; timer?: number };
 
-const without = <Value,>(map: ReadonlyMap<string, Value>, key: string) => new Map([...map].filter(([id]) => id !== key));
-
 /** Estoque carregado do servidor, com o que foi gravado aqui por cima, até que uma leitura mais nova chegue. */
 export function useSavedStock({ items, loadedAt }: StockData) {
-  const router = useRouter();
+  useRefreshIfStale(loadedAt);
   const [saved, setSaved] = useState<StockIndex>(new Map());
   const index: StockIndex = useMemo(
     () => new Map([...items.map(({ cardId, ...item }) => [cardId, item] as const), ...[...saved].filter(([, { movedAt }]) => movedAt >= loadedAt)]),
     [items, loadedAt, saved],
   );
-
-  const refreshIfStale = useEffectEvent(() => {
-    // O "voltar" do navegador reabre a página como ela estava, sem o que foi gravado depois.
-    if (Date.now() - loadedAt > STALE_AFTER_MS) router.refresh();
-  });
-  useEffect(() => refreshIfStale(), []);
 
   return {
     index,
@@ -136,26 +130,9 @@ export function useStock(data: StockData) {
     return error;
   }
 
-  const flushAll = useEffectEvent(() => {
+  useSaveOnLeave(() => {
     for (const cardId of queue.current.keys()) void flush(cardId);
-  });
-  useEffect(() => {
-    // Sair da tela ou da aba não pode perder o último clique.
-    const leave = () => document.visibilityState === "hidden" && flushAll();
-    document.addEventListener("visibilitychange", leave);
-    return () => {
-      document.removeEventListener("visibilitychange", leave);
-      flushAll();
-    };
-  }, []);
-
-  const unsaved = pending.size > 0;
-  useEffect(() => {
-    if (!unsaved) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [unsaved]);
+  }, pending.size > 0);
 
   return {
     index,

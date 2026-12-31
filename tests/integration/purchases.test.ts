@@ -81,7 +81,7 @@ describe("registrar", () => {
   it("venda entregue não muda de custo; a que está em aberto usa o novo", async () => {
     const open = (deckName: string) => createSale(shop, randomUUID(), { deckName, customer: null, dueOn: null, priceCents: 10_000, notes: "", list: { text: "2 Dragapult ex TWM 130", choices: {} } });
     const deliver = async (sale: Awaited<ReturnType<typeof open>>) =>
-      changeStatus(shop, await changeStatus(shop, await changeStatus(shop, sale, "assembling"), "done"), "delivered");
+      changeStatus(shop, await changeStatus(shop, await changeStatus(shop, sale, "assembling"), "done", { missing: 2 }), "delivered");
     const delivered = await deliver(await open("Antes"));
     const waiting = await open("Depois");
     expect(delivered.soldCostCents).toBe(1_000);

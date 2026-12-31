@@ -28,7 +28,7 @@ async function readyToDeliver(context: BusinessContext) {
   await setCardCost(context, dreepy, 90);
   const quote = await create(context);
   const assembling = await changeStatus(context, quote, "assembling");
-  return changeStatus(context, assembling, "done");
+  return changeStatus(context, assembling, "done", { missing: 6 });
 }
 
 let shop: BusinessContext;
@@ -162,7 +162,7 @@ describe("entrega", () => {
   });
   it("com linha pendente não entrega e não deixa nada pela metade", async () => {
     const quote = await create(shop, { list: { text: "2 Dragapult ex TWM 130\nlinha solta", choices: {} } });
-    const done = await changeStatus(shop, await changeStatus(shop, quote, "assembling"), "done");
+    const done = await changeStatus(shop, await changeStatus(shop, quote, "assembling"), "done", { missing: 3 });
     await expect(changeStatus(shop, done, "delivered")).rejects.toThrow(/sem carta definida/);
     expect(await getSale(shop, 1)).toEqual(done);
     expect(await db.saleCard.count({ where: { unitCostCents: { not: null } } })).toBe(0);

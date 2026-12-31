@@ -19,6 +19,8 @@ erDiagram
   cards ||--o{ card_costs : custa
   cards |o--o{ sale_cards : usada_em
   sales ||--o{ sale_cards : lista
+  sales ||--o{ sale_picks : separa
+  cards ||--o{ sale_picks : separada_em
   businesses ||--o{ card_stock : guarda
   cards ||--o{ card_stock : estocada
   card_stock ||--o{ stock_movements : muda
@@ -46,6 +48,8 @@ Todas têm `business_id` obrigatório.
 **card_costs:** um custo por carta em cada negócio. Sem linha, vale o custo padrão, calculado na leitura (022). Não separa normal, reverse e holo: a lista importada não traz essa informação e nenhuma tela a usa.
 
 **sales:** numerada por negócio (1, 2, 3...). Guarda cliente, deck, capa, situação, datas, valor, observações e o texto colado, intacto. `creation_key` impede que um envio repetido crie duas vendas; `version` impede que uma aba antiga apague mudanças de outra.
+
+**sale_picks:** cópias de cada carta já separadas para uma venda em montagem ou concluída. Sem cópias, a linha não existe. Pode ter carta que a lista não pede mais: é a sobra que a tela aponta. Some na entrega e no cancelamento (032).
 
 **sale_cards:** uma linha para cada linha da lista, inclusive as pendentes (sem carta) e as não entendidas (quantidade zero). `chosen` marca a impressão escolhida pela pessoa. Na entrega, recebe nome, sigla, número e custo da carta, que não mudam mais.
 
@@ -119,6 +123,7 @@ Criados por `npm run db:setup`. O `pokeworld_shadow` é um banco auxiliar, usado
 - Linha congelada por inteiro ou nada.
 - Venda não é apagada; é cancelada.
 - Estoque entre 0 e 9.999; movimento nunca vazio e coerente com a quantidade que deixou; motivo de venda exige o número dela, e o de compra, o da compra, com entrada ao registrar e saída ao desfazer.
+- Carta separada entre 1 e 9.999, só para venda do mesmo negócio.
 - Compra com quantidade maior que zero, valores nunca negativos e cada carta uma vez só.
 - Entrega em uma única transação, protegida contra clique repetido.
 

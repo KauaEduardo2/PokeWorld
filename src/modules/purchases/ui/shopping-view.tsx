@@ -6,8 +6,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { setNames, type Card } from "@/modules/catalog/domain/card";
 import { CategoryTabs } from "@/modules/catalog/ui/category-tabs";
 import { exportDeckList } from "@/modules/decks/domain/export-list";
+import type { SalePick } from "@/modules/sales/domain/picking";
 import type { Sale } from "@/modules/sales/domain/sale";
-import { copiesOf } from "@/modules/stock/domain/stock";
+import { copiesOf, sparePrints } from "@/modules/stock/domain/stock";
 import { StockTabs } from "@/modules/stock/ui/stock-tabs";
 import { useSavedStock, type StockData } from "@/modules/stock/ui/use-stock";
 import type { WishlistCard } from "@/modules/wishlist/domain/wishlist";
@@ -20,7 +21,7 @@ import { toneOf, toneStyle } from "@/shared/ui/tone";
 import { UnsavedGuard } from "@/shared/ui/unsaved-guard";
 import { useUrlFilters } from "@/shared/ui/use-url-filters";
 import type { DraftLine } from "../domain/purchase";
-import { filterShopping, salesToBuyFor, shoppingList, shoppingOrders, shoppingTotals, sparePrints, withChosen, type ShoppingItem } from "../domain/shopping";
+import { filterShopping, salesToBuyFor, shoppingList, shoppingOrders, shoppingTotals, withChosen, type ShoppingItem } from "../domain/shopping";
 import { DraftBar } from "./draft-bar";
 import { PurchasesDialog } from "./purchases-dialog";
 import { ReviewDialog } from "./review-dialog";
@@ -35,7 +36,7 @@ const SHELF = 3;
 type OpenDialog = { kind: "review" } | { kind: "history" } | { kind: "card"; cardId: string } | { kind: "copy"; text: string };
 
 /** O que falta comprar para as encomendas, e o registro do que foi comprado. */
-export function ShoppingView({ data }: { data: StockData }) {
+export function ShoppingView({ data, picks }: { data: StockData; picks: readonly SalePick[] }) {
   const { cards, cardIndex, sales, marks, neededCopies } = useWorkspace();
   const { index: stock, keep } = useSavedStock(data);
   const { values, set, remove, query, resetCount } = useUrlFilters(keys);
@@ -62,7 +63,7 @@ export function ShoppingView({ data }: { data: StockData }) {
   }, [copied]);
 
   const withQuotes = values.orcamentos === "1";
-  const items = useMemo(() => withChosen(shoppingList(sales, stock, cardIndex, withQuotes), draft.keys(), cardIndex), [sales, stock, cardIndex, withQuotes, draft]);
+  const items = useMemo(() => withChosen(shoppingList(sales, picks, stock, cardIndex, withQuotes), draft.keys(), cardIndex), [sales, picks, stock, cardIndex, withQuotes, draft]);
   const position = useMemo(() => new Map(cards.map((card, place) => [card.id, place])), [cards]);
   const found = useMemo(
     () => filterShopping(items, { search: values.busca, set: values.expansao, category: values.categoria, order: values.ordem }, position),

@@ -49,6 +49,11 @@ describe("andamento", () => {
     expect(() => deliverSale(delivered, index, exampleMarks, "2026-12-06")).toThrow();
     expect(delivered).toMatchObject({ status: "delivered", deliveredOn: "2026-12-05", soldCards: [{ cardId: "sv06-130", quantity: 2, name: "Dragapult ex", number: "130", unitCostCents: 1850 }], soldCostCents: 3700 });
   });
+  it("deck concluído volta para a montagem; orçamento e entregue, não", () => {
+    expect(moveSale(done, "assembling").status).toBe("assembling");
+    expect(() => moveSale(delivered, "assembling")).toThrow();
+    expect(() => moveSale(moveSale(quote, "assembling"), "quote")).toThrow();
+  });
   it("cancela em qualquer etapa, uma vez só", () => {
     for (const sale of [quote, moveSale(quote, "assembling"), done, delivered]) expect(moveSale(sale, "cancelled").status).toBe("cancelled");
     expect(() => moveSale(moveSale(quote, "cancelled"), "cancelled")).toThrow();
