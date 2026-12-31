@@ -30,6 +30,19 @@ test("painel: o clima troca com o deck", async ({ page }) => {
   await checkScreen(page, "Painel");
 });
 
+test("cabeçalho: altura certa no celular, e Sair cabe em janela baixa", async ({ page }) => {
+  const header = page.getByRole("banner");
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    // As páginas que ocupam a tela descontam esta altura (`--chrome`).
+    expect((await header.boundingBox())?.height, `em ${width}`).toBe(148);
+    expect(await overflow(page), `em ${width}`).toBe(0);
+  }
+
+  await page.setViewportSize({ width: 1280, height: 560 });
+  await expect(header.getByRole("button", { name: "Sair" })).toBeInViewport({ ratio: 1 });
+});
+
 for (const [path, name, heading] of [
   ["/vendas", "Vendas", "Vendas"],
   ["/vendas/nova", "Venda-nova", "Nova venda"],
