@@ -1,0 +1,16 @@
+/* A cor sobe pela silhueta conforme as cartas são separadas. */
+.color {
+  clip-path: inset(calc(100% - var(--done)) 0 0 0);
+  transition: clip-path 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.complete {
+  animation: hop 0.7s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+@keyframes hop {
+  35% {
+    transform: translateY(-20px) scale(1.06);
+  }
+  70% {
+    transform: translateY(3px) scale(1.02, 0.97);
+  }
+}

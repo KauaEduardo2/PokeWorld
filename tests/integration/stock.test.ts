@@ -130,7 +130,7 @@ describe("venda", () => {
       deckName: "Dragapult ex", customer: null, dueOn: null, priceCents: 10000, notes: "",
       list: { text: "2 Dragapult ex TWM 130\n3 Dreepy TWM 128\n1 Dreepy TWM 128", choices: {} },
     });
-    return changeStatus(shop, await changeStatus(shop, quote, "assembling"), "done");
+    return changeStatus(shop, await changeStatus(shop, quote, "assembling"), "done", { missing: 6 });
   }
 
   it("a entrega baixa as cartas, até onde houver", async () => {

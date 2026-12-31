@@ -1,9 +1,11 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
+import { isInRotation, otherPrints } from "@/modules/catalog/domain/card";
 import { currentMarks, loadCards, loadCatalog } from "@/modules/catalog/server/catalog";
 import { buildCoverIndex, findCover } from "@/modules/decks/domain/cover";
-import type { DeckCard } from "@/modules/decks/domain/deck";
+import { MAX_LIST_LENGTH, type DeckCard } from "@/modules/decks/domain/deck";
 import { buildListIndex, groupLines, readDeckList, resolveLines, toDeckList, type ListLine } from "@/modules/decks/domain/import-list";
+import { swapPrint } from "@/modules/decks/domain/swap-print";
 import { recordAudit } from "@/modules/identity/server/audit";
 import type { BusinessContext } from "@/modules/identity/server/context";
 import { writeInBusiness } from "@/modules/identity/server/write";
@@ -11,8 +13,11 @@ import { returnFromSale, takeForSale } from "@/modules/stock/server/stock";
 import { businessDay, dayToDate, toDay } from "@/shared/date";
 import { db } from "@/shared/db";
 import { BusinessError } from "@/shared/errors";
+import { countCards } from "@/shared/text";
+import { pickingProgress } from "../domain/picking";
 import { canEdit, deliverSale, moveSale, soldCost, type Sale, type SaleDetail, type SaleStatus, type SoldCard } from "../domain/sale";
-import { saleKeySchema, type SaleContent, type SaleKey } from "../domain/sale-input";
+import { saleKeySchema, type PrintSwap, type SaleContent, type SaleKey } from "../domain/sale-input";
+import { clearPicks, readPicks } from "./picking";
 
 type Tx = Prisma.TransactionClient;
 
@@ -105,14 +110,15 @@ function toSoldCards(rows: readonly FrozenRow[]) {
   return [...sold.values()];
 }
 
+const coverIn = (index: ReturnType<typeof buildCoverIndex>, deckName: string, deck: readonly DeckCard[]) => findCover(deckName, deck, index)?.id ?? null;
+
 /** Relê a lista com o catálogo do servidor: do navegador só valem o texto e as escolhas. */
 async function prepare(context: BusinessContext, content: SaleContent) {
   const { cards, marks } = await loadCatalog(context);
   const lines = resolveLines(readDeckList(content.list.text, buildListIndex(cards), marks).lines, content.list.choices);
   const coverIndex = buildCoverIndex(cards);
-  const coverOf = (deck: readonly DeckCard[]) => findCover(content.deckName, deck, coverIndex)?.id ?? null;
   return {
-    coverOf,
+    coverOf: (deck: readonly DeckCard[]) => coverIn(coverIndex, content.deckName, deck),
     fields: {
       customerName: content.customer,
       deckName: content.deckName,
@@ -133,6 +139,11 @@ const writeLines = (tx: Tx, businessId: string, saleNumber: number, lines: reado
       businessId, saleNumber, position: index + 1, originalLine: line.raw, quantity: line.quantity, cardId: line.cardId, chosen: line.chosen,
     })),
   });
+
+async function rewriteLines(tx: Tx, businessId: string, saleNumber: number, lines: readonly ListLine[]) {
+  await tx.saleCard.deleteMany({ where: { businessId, saleNumber } });
+  await writeLines(tx, businessId, saleNumber, lines);
+}
 
 /** O que interessa em uma conferência, sem o nome do cliente nem as observações. */
 const forAudit = (sale: SaleDetail) => ({
@@ -202,10 +213,7 @@ async function replaceContent(tx: Tx, context: BusinessContext, sale: SaleDetail
   const untouched = sameList(sale, fields.listText, choices);
   const coverCardId = coverOf(untouched ? sale.list.cards : groupLines(lines).cards);
   await tx.sale.update({ where: { businessId_number: { businessId, number: sale.id } }, data: { ...fields, coverCardId, version: { increment: 1 } } });
-  if (!untouched) {
-    await tx.saleCard.deleteMany({ where: { businessId, saleNumber: sale.id } });
-    await writeLines(tx, businessId, sale.id, lines);
-  }
+  if (!untouched) await rewriteLines(tx, businessId, sale.id, lines);
   return finish(tx, context, sale.id, "editou", sale);
 }
 
@@ -217,25 +225,62 @@ async function currentSale(tx: Tx, { businessId }: BusinessContext, { id, versio
   return sale;
 }
 
+/**
+ * Troca, na lista de uma venda em montagem, cópias de uma carta por outra versão dela, que a pessoa já tem.
+ * As outras linhas não são relidas, e as cópias já separadas continuam na versão delas.
+ */
+export async function swapSalePrint(context: BusinessContext, key: SaleKey, { from, to, quantity }: PrintSwap): Promise<SaleDetail> {
+  const { businessId } = context;
+  const { cards, marks } = await loadCatalog(context);
+  const asked = cards.find((card) => card.id === from);
+  const other = asked && otherPrints(asked, cards).find((card) => card.id === to);
+  if (!asked || !other || !isInRotation(other, marks)) throw new BusinessError("Esta versão não serve no lugar da carta da lista.");
+  return writeInBusiness(context, async (tx) => {
+    const sale = await currentSale(tx, context, key);
+    if (sale.status !== "assembling") throw new BusinessError("Esta venda não está mais em montagem.");
+    const needed = sale.list.cards.find((card) => card.cardId === from)?.quantity ?? 0;
+    const picked = (await readPicks(tx, businessId, sale.id)).get(from) ?? 0;
+    if (quantity > needed - picked) throw new BusinessError("Não há tantas cópias desta carta por separar. Recarregue a página.");
+
+    const rows = await tx.saleCard.findMany({ where: { businessId, saleNumber: sale.id }, orderBy: { position: "asc" }, select: lineFields });
+    const { text, lines } = swapPrint(sale.list.text, rows.map(toLine), asked, other, quantity);
+    if (text.length > MAX_LIST_LENGTH) throw new BusinessError("A lista ficou longa demais para trocar a versão aqui. Use Editar.");
+    await tx.sale.update({
+      where: { businessId_number: { businessId, number: sale.id } },
+      data: { listText: text, coverCardId: coverIn(buildCoverIndex(cards), sale.deckName, groupLines(lines).cards), version: { increment: 1 } },
+    });
+    await rewriteLines(tx, businessId, sale.id, lines);
+    return finish(tx, context, sale.id, "trocou a versão", sale);
+  });
+}
+
 const actionNames = { assembling: "começou a montar", done: "concluiu", delivered: "entregou", cancelled: "cancelou" } as const;
 
 /**
  * Muda o andamento. Na entrega, congela nome e custo de cada carta.
  * `moveStock`: a entrega tira as cartas do estoque, e o cancelamento devolve as que ela tirou.
+ * `missing`: quantas cartas a pessoa viu que faltam separar. Concluir com outro número é recusado, para nada faltar sem aviso.
  */
-export async function changeStatus(context: BusinessContext, key: SaleKey, to: Exclude<SaleStatus, "quote">, { moveStock = false } = {}): Promise<SaleDetail> {
+export async function changeStatus(context: BusinessContext, key: SaleKey, to: Exclude<SaleStatus, "quote">, { moveStock = false, missing = 0 } = {}): Promise<SaleDetail> {
   const { businessId } = context;
   const marks = await currentMarks();
   return writeInBusiness(context, async (tx) => {
     const sale = await currentSale(tx, context, key);
+    if (sale.status === "assembling" && to === "done") {
+      const left = pickingProgress(sale.list, await readPicks(tx, businessId, sale.id)).missing;
+      if (left !== missing) {
+        throw new BusinessError(left === 0 ? "As cartas foram todas separadas em outra aba ou aparelho. Recarregue a página." : `${left === 1 ? "Falta" : "Faltam"} ${countCards(left)} por separar. Recarregue a página para conferir.`);
+      }
+    }
     const changed = to === "delivered" ? await deliver(tx, businessId, sale, marks) : moveSale(sale, to);
     await tx.sale.update({
       where: { businessId_number: { businessId, number: sale.id } },
       data: { status: changed.status, deliveredOn: changed.deliveredOn && dayToDate(changed.deliveredOn), version: { increment: 1 } },
     });
+    if (to === "delivered" || to === "cancelled") await clearPicks(tx, businessId, sale.id);
     if (moveStock && to === "delivered") await takeForSale(tx, context, sale.id, changed.soldCards ?? []);
     if (moveStock && to === "cancelled") await returnFromSale(tx, context, sale.id);
-    return finish(tx, context, sale.id, actionNames[to], sale);
+    return finish(tx, context, sale.id, sale.status === "done" && to === "assembling" ? "voltou para a montagem" : actionNames[to], sale);
   });
 }
 

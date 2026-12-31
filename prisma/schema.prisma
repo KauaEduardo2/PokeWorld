@@ -231,6 +231,7 @@ model Card {
   set           CardSet        @relation(fields: [setId], references: [id], onDelete: Restrict)
   costs         CardCost[]
   saleCards     SaleCard[]
+  salePicks     SalePick[]
   covers        Sale[]
   stock         CardStock[]
   purchaseCards PurchaseCard[]
@@ -306,6 +307,7 @@ model Sale {
   business       Organization    @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   coverCard      Card?           @relation(fields: [coverCardId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   cards          SaleCard[]
+  picks          SalePick[]
   stockMovements StockMovement[]
 
   @@id([businessId, number])
@@ -339,6 +341,23 @@ model SaleCard {
   @@id([businessId, saleNumber, position])
   @@index([cardId])
   @@map("sale_cards")
+}
+
+/// Cópias de uma carta já separadas para uma venda em montagem. Fica fora de SaleCard, cujas linhas são refeitas quando a lista muda.
+/// Não mexe no estoque nem na versão da venda. Some na entrega e no cancelamento.
+model SalePick {
+  businessId String   @map("business_id")
+  saleNumber Int      @map("sale_number") @db.UnsignedInt
+  cardId     String   @map("card_id") @db.VarChar(64)
+  quantity   Int      @db.UnsignedInt
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  sale Sale @relation(fields: [businessId, saleNumber], references: [businessId, number], onDelete: Restrict, onUpdate: Restrict)
+  card Card @relation(fields: [cardId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([businessId, saleNumber, cardId])
+  @@index([cardId])
+  @@map("sale_picks")
 }
 
 // ---------------------------------------------------------------------------

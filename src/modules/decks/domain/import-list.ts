@@ -28,6 +28,10 @@ export const LIVE_CODES: Readonly<Record<string, string>> = { "PR-SV": "SVP", "P
 export const SET_CODE = String.raw`(?=[\dA-Z-]*[A-Z])[A-Z0-9][A-Z0-9-]{1,7}`;
 const LINE = new RegExp(String.raw`^(\d{1,2})x?\s+(.+?)(?:\s+(${SET_CODE})\s+([A-Z]*\d+[a-z]?|[A-Z]))?(?:\s+PH)?$`);
 
+const QUANTITY = /^(\d{1,2})x?\s/;
+/** Quantas cartas uma linha representa, mesmo sem ser entendida. Sem quantidade escrita, uma. */
+export const lineQuantity = (line: string) => Math.max(1, Number(QUANTITY.exec(line)?.[1] ?? 1));
+
 /** Linhas com texto. Espaços seguidos viram um só em `text`: milhares deles travariam as expressões acima. */
 export const textLines = (list: string) =>
   list.split(/\r?\n/).flatMap((original, position) => {
@@ -65,7 +69,7 @@ export function readDeckList(text: string, index: ListIndex, marks: readonly str
     const total = TOTAL.exec(written);
     if (total) declaredTotal = Number(total[2]);
     if (isIgnoredLine(written)) continue;
-    lines.push({ line, raw, ...readLine(loose && !/^\d{1,2}x?\s/.test(written) ? `1 ${written}` : written, index, marks) });
+    lines.push({ line, raw, ...readLine(loose && !QUANTITY.test(written) ? `1 ${written}` : written, index, marks) });
   }
 
   const size = lines.reduce((sum, line) => sum + line.quantity, 0);

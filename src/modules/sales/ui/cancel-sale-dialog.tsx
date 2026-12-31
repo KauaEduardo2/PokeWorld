@@ -32,7 +32,7 @@ export function CancelSaleDialog({ sale, onClose, onCancelled, onFailure }: Canc
   async function confirm() {
     if (blocked) return;
     setSaving(true);
-    const result = await send(changeStatusAction({ id: sale.id, version: sale.version }, "cancelled", returned));
+    const result = await send(changeStatusAction({ id: sale.id, version: sale.version }, "cancelled", { moveStock: returned }));
     onClose();
     if (!result.ok) {
       onFailure(result.error);
