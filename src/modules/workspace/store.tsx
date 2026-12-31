@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, use, useEffect, useMemo, useRef, useState } from "react";
-import { announceBadges } from "@/modules/badges/ui/announce";
+import { announceEarned } from "@/modules/badges/ui/announce";
 import { withCost, type Card, type OwnCost } from "@/modules/catalog/domain/card";
 import { setCardCostAction } from "@/modules/catalog/server/actions";
 import { buildCoverIndex } from "@/modules/decks/domain/cover";
@@ -27,7 +27,7 @@ export type WorkspaceData = {
 export async function send<Value>(action: Promise<ActionResult<Value>>): Promise<ActionResult<Value>> {
   try {
     const result = await action;
-    if (result.ok && result.earned) announceBadges();
+    if (result.ok && result.earned) announceEarned();
     return result;
   } catch (error) {
     console.error(error);

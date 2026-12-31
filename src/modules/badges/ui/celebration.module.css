@@ -55,3 +55,35 @@
     opacity: 0;
   }
 }
+
+/* O parceiro atrás do estojo: sobe quando a insígnia encaixa e pula duas vezes. */
+.cheering {
+  display: grid;
+  height: 128px;
+  margin-bottom: -18px;
+  overflow: hidden;
+  place-items: end center;
+}
+.jump {
+  width: 128px;
+  height: 116px;
+  animation: jump 3.3s ease-out both;
+}
+@keyframes jump {
+  0%,
+  45% {
+    transform: translateY(100%);
+  }
+  56%,
+  62%,
+  78%,
+  100% {
+    transform: none;
+  }
+  70% {
+    transform: translateY(-9%) rotate(-4deg);
+  }
+  88% {
+    transform: translateY(-9%) rotate(4deg);
+  }
+}

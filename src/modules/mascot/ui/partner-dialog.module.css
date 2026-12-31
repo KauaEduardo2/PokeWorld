@@ -1,0 +1,49 @@
+/* As três formas ligadas por uma linha, que se enche até a atual. */
+.line {
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 16px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--color-ink-soft);
+}
+.dot {
+  position: relative;
+  display: block;
+  height: 13px;
+  margin: 6px 0 8px;
+}
+.dot::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: -50%;
+  width: 100%;
+  height: 3px;
+  background: var(--color-line);
+}
+.line li:first-child .dot::before {
+  display: none;
+}
+/* Acima do traço do passo seguinte, que começa no centro desta bolinha. */
+.dot::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  border: 3px solid var(--color-control);
+  border-radius: 50%;
+  background: #fff;
+}
+.reached .dot::before {
+  background: var(--tone-ink);
+}
+.reached .dot::after {
+  border-color: var(--tone-ink);
+  background: var(--tone-ink);
+}
