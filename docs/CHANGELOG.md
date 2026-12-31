@@ -23,6 +23,7 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Adicionado
 
+- 2026-12-31: "Testar mão" no Deck Builder: embaralha o deck de 60 cartas, mostra as 7 da mão inicial e os 6 prêmios, compra as próximas e diz a chance exata de sair sem Pokémon Básico (036).
 - 2026-12-31: Pokémon parceiro: escolhido em uma lista de oito, evolui com 10 e com 30 decks entregues, com uma animação que aparece uma vez só, e comemora junto as insígnias novas (035).
 - 2026-12-31: insígnias: oito marcos do trabalho com decks, com estojo próprio, resumo no Painel e uma comemoração quando uma delas é ganha (034).
 - 2026-12-31: no Estoque, cada carta diz quantas cópias dá para vender sem desfalcar um deck encomendado, com filtro "Pode vender" e aviso ao tirar uma cópia que um deck usa (033).

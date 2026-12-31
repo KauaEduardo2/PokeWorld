@@ -20,11 +20,13 @@ import { DeckScene } from "./deck-scene";
 import { ImportDialog, OptionsDialog, ResetDialog, ZoomDialog } from "./dialogs";
 import { keepDraft, readDraft } from "./draft-storage";
 import { flyToBall } from "./effects";
+import { HandDialog } from "./hand-dialog";
 import { Library } from "./library";
 import type { LibraryGridHandle } from "./library-grid";
 import { MenuTeam } from "./menu-team";
 import { blockTexts } from "./quantity-step";
 import { SheetHeader } from "./sheet-header";
+import { TestHandButton } from "./test-hand-button";
 import { useMessage } from "./use-message";
 import { useSheet } from "./use-sheet";
 
@@ -46,7 +48,7 @@ export function DeckBuilderView({ businessId }: { businessId: string }) {
   );
 }
 
-type OpenDialog = { kind: "zoom"; cardId: string } | { kind: "copy"; text: string } | { kind: "import" | "reset" | "options" };
+type OpenDialog = { kind: "zoom"; cardId: string } | { kind: "copy"; text: string } | { kind: "import" | "reset" | "options" | "hand" };
 
 /** Monta um deck de 60 cartas do zero ou a partir de uma lista. Nada é gravado: o resultado é a lista copiada. */
 function Builder({ businessId }: { businessId: string }) {
@@ -184,6 +186,7 @@ function Builder({ businessId }: { businessId: string }) {
       Copiar lista
     </button>
   );
+  const testHand = { size: summary.size, pending: pending.length, onOpen: () => setDialog({ kind: "hand" }) };
   const zoomed = dialog?.kind === "zoom" ? cardIndex.get(dialog.cardId) : undefined;
   const closeDialog = () => setDialog(null);
 
@@ -230,7 +233,9 @@ function Builder({ businessId }: { businessId: string }) {
         // Coberto pelo painel aberto por inteiro, o deck sai do caminho do teclado.
         className={`flex h-full min-h-0 flex-col overflow-hidden bg-white lg:rounded-[28px] lg:shadow-[0_0_0_1px_var(--color-line),0_18px_44px_-26px_#16181d59] ${sheet.snap === "full" ? "max-lg:invisible" : ""}`}
       >
-        <DeckScene size={summary.size} cover={cover} party={summary.size === DECK_SIZE ? party : null} />
+        <DeckScene size={summary.size} cover={cover} party={summary.size === DECK_SIZE ? party : null}>
+          <TestHandButton {...testHand} className="absolute bottom-1.5 left-3 lg:hidden" />
+        </DeckScene>
         <DeckPanel
           lines={lines}
           pending={pending}
@@ -242,11 +247,12 @@ function Builder({ businessId }: { businessId: string }) {
           onZoom={(card) => setDialog({ kind: "zoom", cardId: card.id })}
           onImport={() => setDialog({ kind: "import" })}
         />
-        <div className="hidden shrink-0 items-center gap-3 border-t border-line px-4 py-3 lg:flex">
-          <dl className="mr-auto leading-tight">
+        <div className="hidden shrink-0 flex-wrap items-center gap-2 border-t border-line px-4 py-3 lg:flex [&>.btn-primary]:px-4 max-[1399px]:[&>button]:flex-1">
+          <dl className="mr-auto leading-tight max-[1399px]:w-full">
             <dt className="text-sm text-ink-soft">Custo das cartas</dt>
             <dd className="font-semibold tabular-nums">{summary.costCents !== null ? formatCents(summary.costCents) : pendingLines.length > 0 ? "Incompleto" : "Sem cartas"}</dd>
           </dl>
+          <TestHandButton {...testHand} />
           {copyButton}
         </div>
       </div>
@@ -260,6 +266,7 @@ function Builder({ businessId }: { businessId: string }) {
       <MenuTeam team={team} cover={cover} />
 
       {zoomed && <ZoomDialog card={zoomed} message={message} quantity={quantityOf(zoomed)} block={blockOf(zoomed)} onChange={change} onClose={closeDialog} />}
+      {dialog?.kind === "hand" && <HandDialog lines={lines} onClose={closeDialog} />}
       {dialog?.kind === "import" && <ImportDialog replaces={draft.cards.length + draft.pendingLines.length > 0} onOpen={openList} onClose={closeDialog} />}
       {dialog?.kind === "copy" && <CopyDialog label="Lista do deck" text={dialog.text} onClose={closeDialog} />}
       {dialog?.kind === "options" && (

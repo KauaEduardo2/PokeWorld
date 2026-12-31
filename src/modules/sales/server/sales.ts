@@ -13,7 +13,7 @@ import { returnFromSale, takeForSale } from "@/modules/stock/server/stock";
 import { businessDay, dayToDate, toDay } from "@/shared/date";
 import { db } from "@/shared/db";
 import { BusinessError } from "@/shared/errors";
-import { countCards } from "@/shared/text";
+import { missingCards } from "@/shared/text";
 import { pickingProgress } from "../domain/picking";
 import { canEdit, deliverSale, moveSale, soldCost, type Sale, type SaleDetail, type SaleStatus, type SoldCard } from "../domain/sale";
 import { saleKeySchema, type PrintSwap, type SaleContent, type SaleKey } from "../domain/sale-input";
@@ -269,7 +269,7 @@ export async function changeStatus(context: BusinessContext, key: SaleKey, to: E
     if (sale.status === "assembling" && to === "done") {
       const left = pickingProgress(sale.list, await readPicks(tx, businessId, sale.id)).missing;
       if (left !== missing) {
-        throw new BusinessError(left === 0 ? "As cartas foram todas separadas em outra aba ou aparelho. Recarregue a página." : `${left === 1 ? "Falta" : "Faltam"} ${countCards(left)} por separar. Recarregue a página para conferir.`);
+        throw new BusinessError(left === 0 ? "As cartas foram todas separadas em outra aba ou aparelho. Recarregue a página." : `${missingCards(left)} por separar. Recarregue a página para conferir.`);
       }
     }
     const changed = to === "delivered" ? await deliver(tx, businessId, sale, marks) : moveSale(sale, to);

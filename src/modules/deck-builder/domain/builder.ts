@@ -1,10 +1,10 @@
 import { categories, matchesCard, trainerTypeLabels, type Card, type CardCategory, type CardIndex } from "@/modules/catalog/domain/card";
-import type { DeckCard, DeckList } from "@/modules/decks/domain/deck";
+import type { DeckCard, DeckLine, DeckList } from "@/modules/decks/domain/deck";
 import type { ImportedLine } from "@/modules/decks/domain/import-list";
 
 /** Deck em montagem. Não é gravado no banco: fica só na aba do navegador. */
 export type Draft = Pick<DeckList, "cards" | "pendingLines">;
-export type DraftLine = { card: Card; quantity: number };
+export type DraftLine = DeckLine;
 
 export const emptyDraft: Draft = { cards: [], pendingLines: [] };
 

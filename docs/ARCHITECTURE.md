@@ -136,6 +136,7 @@ O navegador lê as imagens grandes direto da TCGdex e da Limitless, que permitem
 - **ACE SPEC:** a TCGdex só marca a raridade, e as promocionais não a trazem; por isso a sincronização estende a marca a todas as impressões de mesmo nome.
 - **Lista virtual:** são cerca de 2.200 cartas. A altura é a de todas, mas só entram na página as que estão perto da janela, e a que tem o foco do teclado. A conta fica em `domain/grid.ts`.
 - **Rascunho:** lido do `sessionStorage` já no navegador e validado, porque qualquer um pode alterá-lo. Sair do sistema o apaga.
+- **Mão inicial:** `decks/domain/opening-hand.ts` embaralha, dá as cartas e calcula, sem depender da tela. Os textos da janela (título, chance e avisos) saem de `deck-builder/domain/hand-texts.ts`, testados à parte. Cada mão tem um número, e a animação (`animate-hand.ts`) é cancelada quando ele muda (036).
 - **Símbolos de energia:** recorte circular de cartas oficiais (`integrations/energy-symbols.ts`), pelo mesmo caminho das outras imagens.
 
 ### Artes dos Pokémon

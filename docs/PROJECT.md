@@ -28,7 +28,7 @@ Quase toda lista é diferente da anterior, então não existem decks salvos: cad
 | Parceiro | um Pokémon escolhido entre oito, que evolui com 10 e com 30 decks entregues; troca livre, sem perder o progresso (035) |
 | Despesas | cadastro simples; necessário para o lucro líquido |
 | Wishlist | lista curta vira PNG transparente com as cartas lado a lado; opção de trocar full arts e promocionais pela versão comum; botão que copia a imagem e abre o WhatsApp Web |
-| Deck Builder | monta um deck de 60 cartas do zero ou de uma lista importada, avisa quando não tem 60 cartas e copia a lista; não salva decks |
+| Deck Builder | monta um deck de 60 cartas do zero ou de uma lista importada, avisa quando não tem 60 cartas, testa a mão inicial e copia a lista; não salva decks |
 | Acesso | login do administrador principal, um negócio |
 
 **Preparado, mas sem telas no MVP:** vários usuários, vários negócios, administração da plataforma.
