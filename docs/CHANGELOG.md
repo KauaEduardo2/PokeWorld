@@ -13,6 +13,7 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Alterado
 
+- 2026-12-31: os nomes do sistema e do negócio no menu dão lugar à logo do PokéWorld, desenhada para o projeto; em janela baixa, o filhote do menu some para "Sair" caber.
 - 2026-12-31: a lista de compras não pede de novo a carta que já foi separada para um deck, mesmo que o estoque não a conte (032).
 - 2026-12-30: o menu do celular passa a ter duas linhas, com seis itens.
 - 2026-12-30: o custo padrão dos Pokémon ex passa de R$ 0,50 para R$ 5,00, inclusive nas vendas ainda não entregues.

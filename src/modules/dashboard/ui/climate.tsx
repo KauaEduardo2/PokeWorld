@@ -41,7 +41,7 @@ export function Companion() {
       alt=""
       width={104}
       height={104}
-      className="hidden transition-transform duration-300 hover:-translate-y-2 hover:-rotate-3 md:block"
+      className="hidden transition-transform duration-300 hover:-translate-y-2 hover:-rotate-3 md:tall:block"
     />
   );
 }

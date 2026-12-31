@@ -6,7 +6,7 @@ test("sem login, o painel leva à entrada", async ({ page }) => {
   const response = await page.goto("/");
   await expect(page).toHaveURL("/entrar");
   expect(response?.headers()["x-frame-options"]).toBe("DENY");
-  expect(await response?.text()).not.toContain(testAdmin.businessName);
+  expect(await response?.text()).not.toContain("Deck Builder");
 });
 
 test("senha errada explica e mantém a pessoa na entrada", async ({ page }) => {
@@ -24,7 +24,7 @@ test("entra pelo teclado, continua após recarregar e sai", async ({ page }) => 
   await page.keyboard.type(testAdmin.password);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: dashboardTitle })).toBeVisible();
-  await expect(page.getByText(testAdmin.businessName)).toBeVisible();
+  await expect(page.getByRole("img", { name: "PokéWorld" })).toBeVisible();
 
   await page.reload();
   await expect(page.getByRole("heading", { name: dashboardTitle })).toBeVisible();
