@@ -158,3 +158,6 @@ export function filterSales(sales: readonly Sale[], filter: SaleFilter, today: s
     .filter((sale) => matchesSearch(filter.search, sale.customer, sale.deckName) && inPeriod(sale) && isListed(sale, filter.status))
     .toSorted(newestFirst);
 }
+
+/** Uma venda que leva certa carta, e quantas cópias. */
+export type CardUse = { sale: Sale; quantity: number };

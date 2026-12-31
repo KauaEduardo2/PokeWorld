@@ -11,12 +11,13 @@ import type { ImportedLine } from "@/modules/decks/domain/import-list";
 import { teamOf } from "@/modules/decks/domain/team";
 import { useWorkspace } from "@/modules/workspace/store";
 import { formatCents } from "@/shared/money";
+import { CopyDialog } from "@/shared/ui/copy-dialog";
 import { toneOf, toneStyle } from "@/shared/ui/tone";
 import { arrangeLines, changeQuantity, draftFrom, emptyDraft, inCategory, libraryOf, noFilters, searchFor, type Draft, type LibraryFilters } from "../domain/builder";
 import styles from "./deck-builder.module.css";
 import { DeckPanel, type PendingLine } from "./deck-panel";
 import { DeckScene } from "./deck-scene";
-import { CopyDialog, ImportDialog, OptionsDialog, ResetDialog, ZoomDialog } from "./dialogs";
+import { ImportDialog, OptionsDialog, ResetDialog, ZoomDialog } from "./dialogs";
 import { keepDraft, readDraft } from "./draft-storage";
 import { flyToBall } from "./effects";
 import { Library } from "./library";
@@ -260,7 +261,7 @@ function Builder({ businessId }: { businessId: string }) {
 
       {zoomed && <ZoomDialog card={zoomed} message={message} quantity={quantityOf(zoomed)} block={blockOf(zoomed)} onChange={change} onClose={closeDialog} />}
       {dialog?.kind === "import" && <ImportDialog replaces={draft.cards.length + draft.pendingLines.length > 0} onOpen={openList} onClose={closeDialog} />}
-      {dialog?.kind === "copy" && <CopyDialog text={dialog.text} onClose={closeDialog} />}
+      {dialog?.kind === "copy" && <CopyDialog label="Lista do deck" text={dialog.text} onClose={closeDialog} />}
       {dialog?.kind === "options" && (
         <OptionsDialog filters={filters} sets={sets} onFilter={filter} onClose={closeDialog}>
           {actions}

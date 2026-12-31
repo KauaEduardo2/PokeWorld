@@ -1,7 +1,6 @@
-import { categories, trainerTypeLabels, type Card, type CardCategory, type CardIndex } from "@/modules/catalog/domain/card";
+import { categories, matchesCard, trainerTypeLabels, type Card, type CardCategory, type CardIndex } from "@/modules/catalog/domain/card";
 import type { DeckCard, DeckList } from "@/modules/decks/domain/deck";
 import type { ImportedLine } from "@/modules/decks/domain/import-list";
-import { matchesSearch } from "@/shared/text";
 
 /** Deck em montagem. Não é gravado no banco: fica só na aba do navegador. */
 export type Draft = Pick<DeckList, "cards" | "pendingLines">;
@@ -110,15 +109,13 @@ const matchesKind = (card: Card, kind: string) =>
 
 /** Cartas a mostrar, por categoria. Sem busca nem filtro, são todas. */
 export function filterLibrary(library: readonly Card[], filters: LibraryFilters): Card[] {
-  const { category, search, set, energyType, stage, kind, order } = filters;
+  const { energyType, stage, kind, order } = filters;
   const found = library.filter(
     (card) =>
-      (!category || card.category === category) &&
-      (!set || card.set === set) &&
+      matchesCard(card, filters) &&
       (!energyType || card.energyType === energyType) &&
       (!stage || card.stage === stage) &&
-      (!kind || matchesKind(card, kind)) &&
-      (!search || matchesSearch(search, card.name, card.nameEn, card.setCode, card.number)),
+      (!kind || matchesKind(card, kind)),
   );
   if (order === "name") found.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
   return found.sort((a, b) => categories.indexOf(a.category) - categories.indexOf(b.category) || Number(b.category === "energy" && b.basicEnergy) - Number(a.category === "energy" && a.basicEnergy));

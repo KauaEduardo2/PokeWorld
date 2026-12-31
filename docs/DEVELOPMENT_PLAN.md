@@ -2,9 +2,9 @@
 
 ## Onde paramos
 
-2026-12-30: tudo o que está pronto foi reunido na `main` pelo merge da `feature/tela-estoque`, que continha as branches anteriores: fundação, vendas (019, 021), catálogo real (020), Wishlist (024), Deck Builder (025), topos temáticos de Vendas e Cartas, custo padrão dos Pokémon ex (027), envio assistido no WhatsApp (028), ajustes de Vendas (029) e **Estoque (030)**. Trabalho novo parte da `main`.
+2026-12-31: **lista de compras e registro de compra (031)** prontos, vindos da branch `feature/lista-de-compras` e reunidos na `develop`, criada a partir da `main` a pedido do usuário. A `main` tem o que veio antes, até o Estoque (030). Trabalho novo parte da `develop`.
 
-**Migrações:** todas estão aplicadas em `pokeworld` e `pokeworld_test`. A do Estoque foi aplicada sem backup antes, a pedido do usuário. Servidor de desenvolvimento aberto antes de uma migração precisa ser reiniciado.
+**Migrações:** todas estão aplicadas em `pokeworld` e `pokeworld_test`. A de compras foi aplicada depois de um backup restaurado e conferido tabela a tabela. Servidor de desenvolvimento aberto antes de uma migração precisa ser reiniciado.
 
 **Falta conferir:** a colagem da imagem da wishlist em um grupo real do WhatsApp e, na tela de Vendas, o selo "Trocada".
 
@@ -14,11 +14,13 @@ O banco `pokeworld` recebeu, a pedido do usuário, 8 vendas de exemplo (números
 
 Os exemplos saíram das telas e ficam em `tests/support/example`. O sistema é entregue sem vendas e com custo padrão nas cartas (022).
 
-**Próximo passo:** backup com restauração testada. Há só cópias avulsas em `backups/`, a última de antes das vendas de exemplo, sem teste de restauração. **Não há backup de rotina ainda**: até lá, não registrar vendas que não possam ser perdidas.
+**Próximo passo:** backup de rotina. Em 2026-12-31 uma cópia feita à mão (`backups/pokeworld-antes-das-compras-20261231.sql`) foi restaurada no banco auxiliar, com todas as tabelas iguais. **Ainda não há rotina**: até lá, não registrar vendas nem compras que não possam ser perdidas.
 
-**Do usuário:** conferir a importação com listas dele; ele também citou outros detalhes da tela de vendas.
+**Do usuário:** usar a lista de compras com encomendas reais; conferir a importação com listas dele; ele também citou outros detalhes da tela de vendas.
 
-**Conhecido:** o teste de navegador de busca em Cartas falhou uma vez e passou nas 5 repetições; suspeita (não confirmada) de o campo ser recriado logo após "Limpar filtros". O teste do lixinho em Vendas falhou uma vez na suíte completa (a lista não recebeu o foco depois de cancelar) e passou em 4 execuções isoladas; causa não investigada. "Limpar filtros" perde o foco do teclado em Vendas e Cartas; o botão Voltar do navegador não avisa sobre formulário preenchido. No Deck Builder, arrastar o painel com mouse se perde se o primeiro movimento já sai do cabeçalho (inferido do teste; no toque não deve ocorrer).
+**Limite aceito na lista de compras (2026-12-31):** se um deck foi concluído sem as cartas dele no estoque, as próximas compradas contam primeiro para ele, e a lista continua pedindo a carta. O usuário decidiu não mudar a regra: as vendas atuais são de teste, e ele vai limpar o banco antes do uso real. Se acontecer depois, dar entrada das cartas do deck resolve.
+
+**Conhecido:** o teste de navegador de busca em Cartas falhou uma vez e passou nas 5 repetições; suspeita (não confirmada) de o campo ser recriado logo após "Limpar filtros". O teste do lixinho em Vendas falhou duas vezes na suíte completa, a última em 2026-12-31 (a lista não recebeu o foco depois de cancelar), e passa sempre que roda isolado; causa não investigada, suspeita no `requestAnimationFrame` de `sales-view.tsx`. "Limpar filtros" perde o foco do teclado em Vendas e Cartas; o botão Voltar do navegador não avisa sobre formulário preenchido. No Deck Builder, arrastar o painel com mouse se perde se o primeiro movimento já sai do cabeçalho (inferido do teste; no toque não deve ocorrer).
 
 ## Etapas do MVP
 
@@ -37,7 +39,7 @@ Os exemplos saíram das telas e ficam em `tests/support/example`. O sistema é e
   - *Pronto quando:* as listas reais do usuário importam sem nenhuma escolha errada silenciosa
 - [ ] **4. Vendas**
   - Feito: orçamento, montagem, entrega com Pix, cancelamento, custo congelado
-  - Falta: backup com restauração testada
+  - Falta: backup de rotina (a restauração já foi testada à mão)
   - *Pronto quando:* mudar custo não altera venda antiga, e o lucro confere com cálculo manual
 - [ ] **5. Painel com dados reais**
   - Despesas, indicadores, períodos, evolução, encomendas

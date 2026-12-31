@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { Card } from "@/modules/catalog/domain/card";
 import { HoloCard } from "@/modules/catalog/ui/holo-card";
 import type { AddBlock } from "@/modules/decks/domain/deck-rules";
@@ -82,22 +82,6 @@ export function ResetDialog({ size, onReset, onClose }: { size: number; onReset:
           Começar do zero
         </button>
       </div>
-    </Dialog>
-  );
-}
-
-/** Para quando o navegador não deixa copiar sozinho. */
-export function CopyDialog({ text, onClose }: { text: string; onClose: () => void }) {
-  const field = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => field.current?.select(), []);
-  return (
-    <Dialog label="Copiar lista" onClose={onClose}>
-      <h2 className={titleClass}>Copiar lista</h2>
-      <p className="mt-1 mb-4 text-ink-soft">O navegador não deixou copiar sozinho. O texto já está selecionado: use Ctrl+C ou o menu de copiar.</p>
-      <textarea ref={field} aria-label="Lista do deck" readOnly value={text} rows={10} className="field w-full py-3" />
-      <button type="button" onClick={onClose} className="btn-secondary mt-4">
-        Fechar
-      </button>
     </Dialog>
   );
 }

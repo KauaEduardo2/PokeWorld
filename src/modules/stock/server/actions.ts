@@ -2,7 +2,7 @@
 
 import type { z } from "zod";
 import { runAction } from "@/modules/identity/server/write";
-import { saleNumberSchema } from "@/shared/ids";
+import { recordNumberSchema } from "@/shared/ids";
 import { cardIdsSchema, movementsQuerySchema, stockChangeSchema, type StockChange } from "../domain/stock-input";
 import { changeStock, listMovements, stockOf, takenBySale } from "./stock";
 
@@ -20,5 +20,5 @@ export async function stockOfAction(cardIds: readonly string[]) {
 }
 
 export async function takenBySaleAction(saleNumber: number) {
-  return runAction(async (context) => takenBySale(context, saleNumberSchema.parse(saleNumber)));
+  return runAction(async (context) => takenBySale(context, recordNumberSchema.parse(saleNumber)));
 }

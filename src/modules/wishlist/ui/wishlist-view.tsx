@@ -24,7 +24,7 @@ export function WishlistView() {
   // A imagem fica no endereço: o "voltar" do navegador e o menu retornam à lista, ainda preenchida.
   const imageOpen = useSearchParams().has("imagem");
 
-  if (imageOpen && generated) return <WishlistImage cards={generated} fileName={`wishlist-${today}.png`} onBack={() => window.history.back()} />;
+  if (imageOpen && generated) return <WishlistImage title="Imagem da wishlist" description="Cartas da wishlist" cards={generated} fileName={`wishlist-${today}.png`} onBack={() => window.history.back()} />;
 
   // O catálogo pode ser recarregado com a página aberta e já não ter uma carta da lista: ela volta a ser pendente.
   const known = list.cards.filter(({ cardId }) => cardIndex.has(cardId));

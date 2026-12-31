@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, use, useEffect, useMemo, useRef, useState } from "react";
-import { withCost, type Card } from "@/modules/catalog/domain/card";
+import { withCost, type Card, type OwnCost } from "@/modules/catalog/domain/card";
 import { setCardCostAction } from "@/modules/catalog/server/actions";
 import { buildCoverIndex } from "@/modules/decks/domain/cover";
 import { summarizeDeck, type DeckList } from "@/modules/decks/domain/deck";
@@ -86,6 +86,9 @@ function useWorkspaceState({ cards: loadedCards, marks, sales: loadedSales, toda
     const knows = (sale: SaleDetail) => sale.list.cards.every((card) => cardIndex.has(card.cardId));
     const linesOf = (sale: Sale) => sale.list?.cards ?? [];
     const needed = neededCopies(openSales.map(linesOf));
+    /** Mostra custos que o servidor acabou de gravar. */
+    const keepCosts = (costs: readonly OwnCost[], savedAt: number) =>
+      setSavedCosts((current) => new Map([...current, ...costs.map(({ cardId, costCents }) => [cardId, { costCents, savedAt }] as const)]));
 
     return {
       cards,
@@ -113,9 +116,10 @@ function useWorkspaceState({ cards: loadedCards, marks, sales: loadedSales, toda
       async setCardCost(cardId: string, costCents: number | null): Promise<string | null> {
         const result = await send(setCardCostAction(cardId, costCents));
         if (!result.ok) return result.error;
-        setSavedCosts((current) => new Map(current).set(cardId, { costCents, savedAt: result.value }));
+        keepCosts([{ cardId, costCents }], result.value);
         return null;
       },
+      keepCosts,
       /** A página pode ter sido carregada antes da última gravação feita aqui: vale a versão mais nova. */
       latest(loaded: SaleDetail) {
         const kept = details.get(loaded.id);

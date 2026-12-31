@@ -75,7 +75,7 @@ export function Movements({ cardId, revision, heading: Heading }: { cardId?: str
                     )}
                     <p className="text-sm text-ink-soft">
                       {item.saleNumber === null ? (
-                        reasonLabels[item.reason]
+                        `${reasonLabels[item.reason]}${item.purchaseNumber === null ? "" : ` ${item.purchaseNumber}`}`
                       ) : (
                         <Link href={`/vendas/${item.saleNumber}`} className="text-link inline-block py-0.5">
                           {reasonLabels[item.reason]} {item.saleNumber}

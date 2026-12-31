@@ -3,6 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { BusinessContext } from "@/modules/identity/server/context";
 import { businessDay, dayToDate } from "@/shared/date";
 import { db } from "@/shared/db";
+import { BusinessError } from "@/shared/errors";
 import { isInRotation, withCost, type Card, type CardCategory } from "../domain/card";
 import { findCommonVersions, findSimpleVersions } from "../domain/common-version";
 
@@ -71,4 +72,11 @@ export async function loadCards(tx: Prisma.TransactionClient, businessId: string
     include: { ...withSet, costs: { where: { businessId }, select: { unitCostCents: true } } },
   });
   return rows.map((row) => toCard(row, row.costs[0]?.unitCostCents ?? null));
+}
+
+/** Comparação exata: o banco ignora maiúsculas e acentos, e "SV06-128" passaria por "sv06-128". */
+export async function assertInCatalog(tx: Prisma.TransactionClient, cardIds: readonly string[]) {
+  const known = new Set((await tx.card.findMany({ where: { id: { in: [...cardIds] } }, select: { id: true } })).map((card) => card.id));
+  if (cardIds.every((cardId) => known.has(cardId))) return;
+  throw new BusinessError(cardIds.length === 1 ? "Esta carta não está mais no catálogo." : "Uma das cartas não está mais no catálogo.");
 }

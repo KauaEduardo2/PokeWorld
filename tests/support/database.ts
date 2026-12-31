@@ -9,6 +9,8 @@ export async function resetTestDatabase() {
 
   await db.$transaction([
     db.stockMovement.deleteMany(),
+    db.purchaseCard.deleteMany(),
+    db.purchase.deleteMany(),
     db.cardStock.deleteMany(),
     db.saleCard.deleteMany(),
     db.sale.deleteMany(),
