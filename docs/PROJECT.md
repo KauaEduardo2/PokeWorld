@@ -24,6 +24,7 @@ Quase toda lista é diferente da anterior, então não existem decks salvos: cad
 | Estoque | cartas que a pessoa tem, com imagem, quantidade e histórico; o que falta para as encomendas; quantas dá para vender sem desfalcar um deck (033); baixa na entrega (030) |
 | Montagem | na venda em montagem: o que já foi separado, o que há no estoque e o que falta comprar, carta por carta, com aviso antes de concluir faltando; salvo no servidor (032) |
 | Compras | aba do Estoque: o que falta para as encomendas em montagem, com custo estimado, cópia em texto e imagem; registro do que foi comprado, que entra no estoque e define o custo, com volta (031) |
+| Fichário | página do Estoque para folhear e mostrar a coleção, sem custo à vista e sem gravar nada (037) |
 | Insígnias | oito marcos do trabalho com decks, permanentes, em um estojo com data e progresso; comemoração uma vez só (034) |
 | Parceiro | um Pokémon escolhido entre oito, que evolui com 10 e com 30 decks entregues; troca livre, sem perder o progresso (035) |
 | Despesas | cadastro simples; necessário para o lucro líquido |
