@@ -1,3 +1,4 @@
+import { Celebration } from "@/modules/badges/ui/celebration";
 import { loadCatalog } from "@/modules/catalog/server/catalog";
 import { ClimateProvider, Companion } from "@/modules/dashboard/ui/climate";
 import { requireBusinessContext } from "@/modules/identity/server/context";
@@ -37,6 +38,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             {children}
           </main>
         </div>
+        <Celebration />
       </ClimateProvider>
     </WorkspaceProvider>
   );
