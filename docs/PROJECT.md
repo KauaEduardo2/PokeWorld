@@ -22,6 +22,7 @@ Quase toda lista é diferente da anterior, então não existem decks salvos: cad
 | Vendas | nome livre do deck, lista importada na venda, orçamento, montagem, entrega, lucro, cartas congeladas |
 | Painel | resultado do período, evolução, encomendas em andamento, últimas vendas, mais vendidos |
 | Estoque | cartas que a pessoa tem, com imagem, quantidade e histórico; o que falta para as encomendas; baixa na entrega (030) |
+| Montagem | na venda em montagem: o que já foi separado, o que há no estoque e o que falta comprar, carta por carta, com aviso antes de concluir faltando; salvo no servidor (032) |
 | Compras | aba do Estoque: o que falta para as encomendas em montagem, com custo estimado, cópia em texto e imagem; registro do que foi comprado, que entra no estoque e define o custo, com volta (031) |
 | Despesas | cadastro simples; necessário para o lucro líquido |
 | Wishlist | lista curta vira PNG transparente com as cartas lado a lado; opção de trocar full arts e promocionais pela versão comum; botão que copia a imagem e abre o WhatsApp Web |
