@@ -2,7 +2,7 @@
 
 ## Onde paramos
 
-2026-12-31: **lista de compras e registro de compra (031)** prontos na branch `feature/lista-de-compras`, ainda sem commit. A `main` reúne o que veio antes, até o Estoque (030).
+2026-12-31: **lista de compras e registro de compra (031)** prontos, vindos da branch `feature/lista-de-compras` e reunidos na `develop`, criada a partir da `main` a pedido do usuário. A `main` tem o que veio antes, até o Estoque (030). Trabalho novo parte da `develop`.
 
 **Migrações:** todas estão aplicadas em `pokeworld` e `pokeworld_test`. A de compras foi aplicada depois de um backup restaurado e conferido tabela a tabela. Servidor de desenvolvimento aberto antes de uma migração precisa ser reiniciado.
 
