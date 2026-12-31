@@ -2,6 +2,7 @@ import type { Card } from "@/modules/catalog/domain/card";
 import { EnergySymbol } from "@/modules/catalog/ui/energy-symbol";
 import { DECK_SIZE } from "@/modules/decks/domain/deck";
 import { DeckArt } from "@/modules/decks/ui/deck-art";
+import { missingCards } from "@/shared/text";
 import { Scene } from "@/shared/ui/scene";
 import styles from "./deck-builder.module.css";
 
@@ -9,13 +10,16 @@ import styles from "./deck-builder.module.css";
 function progress(size: number) {
   const missing = DECK_SIZE - size;
   if (size === 0) return "Escolha a primeira carta";
-  if (missing > 0) return missing === 1 ? "Falta 1 carta" : `Faltam ${missing} cartas`;
+  if (missing > 0) return missingCards(missing);
   if (missing < 0) return missing === -1 ? "Passou 1 carta" : `Passaram ${-missing} cartas`;
   return "Deck completo";
 }
 
+/** `children`: a ação que, no celular, fica na parte de baixo da cena. */
+type DeckSceneProps = { size: number; cover: Card | null; party: { id: number; types: readonly string[] } | null; children?: React.ReactNode };
+
 /** Topo do deck: o Pokémon principal, quantas cartas já tem e quantas faltam ou sobram. */
-export function DeckScene({ size, cover, party }: { size: number; cover: Card | null; party: { id: number; types: readonly string[] } | null }) {
+export function DeckScene({ size, cover, party, children }: DeckSceneProps) {
   return (
     <div className="relative shrink-0">
       <Scene className="h-32 lg:h-46 lg:[@media(max-height:760px)]:h-37">
@@ -34,8 +38,9 @@ export function DeckScene({ size, cover, party }: { size: number; cover: Card | 
             </span>
             <span className="text-xl font-medium lg:text-2xl">/{DECK_SIZE}</span>
           </p>
-          <p className={`mt-1.5 w-max text-sm font-semibold lg:mt-2.5 lg:text-base ${size > DECK_SIZE ? "-ml-1 rounded-full bg-warning-soft px-3 py-1 text-warning-ink" : ""}`}>{progress(size)}</p>
+          <p className={`mt-0.5 w-max text-sm font-semibold lg:mt-2.5 lg:text-base ${size > DECK_SIZE ? "-ml-1 rounded-full bg-warning-soft px-3 py-1 text-warning-ink" : ""}`}>{progress(size)}</p>
         </div>
+        {children}
       </Scene>
       {party && <Party key={party.id} types={party.types} />}
     </div>
