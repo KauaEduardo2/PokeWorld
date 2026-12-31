@@ -1,15 +1,17 @@
-import type { Card } from "@/modules/catalog/domain/card";
+import { matchesCard, otherPrints, type BasicFilter, type Card } from "@/modules/catalog/domain/card";
 import type { DeckCard } from "@/modules/decks/domain/deck";
-import { matchesSearch } from "@/shared/text";
 
 /** Cópias de uma mesma impressão. O banco também recusa mais que isso. */
 export const MAX_STOCK = 9999;
 export const tooManyCopies = `O limite é de ${MAX_STOCK} cópias de cada carta.`;
+/** A quantidade digitada, ou `null` se não for um número até `MAX_STOCK`. */
+export const readQuantity = (text: string) => (/^\d{1,4}$/.test(text.trim()) ? Number(text) : null);
 /** Cartas diferentes em uma gravação só. */
 export const MAX_MOVES = 500;
 
 /** Uma impressão que o negócio tem. `movedAt` é a hora da última mudança, em milissegundos. */
 export type StockItem = { cardId: string; quantity: number; movedAt: number };
+export type Balance = Pick<StockItem, "cardId" | "quantity">;
 export type StockIndex = ReadonlyMap<string, Omit<StockItem, "cardId">>;
 export const copiesOf = (stock: StockIndex, cardId: string) => stock.get(cardId)?.quantity ?? 0;
 
@@ -19,6 +21,8 @@ export const reasonLabels = {
   list: "Lista colada",
   sale: "Venda",
   sale_return: "Devolução da venda",
+  purchase: "Compra",
+  purchase_undo: "Desfez a compra",
 } as const;
 export type StockReason = keyof typeof reasonLabels;
 
@@ -33,6 +37,7 @@ export type StockMovement = {
   balanceAfter: number;
   reason: StockReason;
   saleNumber: number | null;
+  purchaseNumber: number | null;
   /** Data e hora em ISO. */
   createdAt: string;
 };
@@ -58,15 +63,13 @@ export const shortfall = (cards: readonly DeckCard[], owned: Readonly<Record<str
   });
 
 /** Cópias da mesma carta em outras impressões: valem o mesmo no jogo. */
-export function copiesInOtherPrints(card: Card, cards: readonly Card[], stock: StockIndex) {
-  if (card.simpleId === null) return 0;
-  return cards.reduce((sum, other) => (other.id !== card.id && other.simpleId === card.simpleId ? sum + copiesOf(stock, other.id) : sum), 0);
-}
+export const copiesInOtherPrints = (card: Card, cards: readonly Card[], stock: StockIndex) =>
+  otherPrints(card, cards).reduce((sum, other) => sum + copiesOf(stock, other.id), 0);
 
 export const situations = [["", "Tudo que tenho"], ["faltam", "Faltam para encomendas"], ["quatro", "4 cópias ou mais"], ["uma", "Só 1 cópia"]] as const;
 export const orders = [["", "Mexidas por último"], ["mais", "Mais cópias"], ["nome", "Nome"], ["expansao", "Por expansão"]] as const;
 
-export type StockFilter = { search: string; set: string; category: string; situation: string; order: string };
+export type StockFilter = BasicFilter & { situation: string; order: string };
 
 /** `all`: o catálogo inteiro, para adicionar; sem ele, só o que há no estoque ou falta para as encomendas. */
 export function filterStock(cards: readonly Card[], stock: StockIndex, needed: ReadonlyMap<string, number>, filter: StockFilter, { all = false } = {}) {
@@ -81,9 +84,7 @@ export function filterStock(cards: readonly Card[], stock: StockIndex, needed: R
   const found = cards.filter(
     (card) =>
       fits(card) &&
-      (!filter.set || card.set === filter.set) &&
-      (!filter.category || card.category === filter.category) &&
-      (!filter.search || matchesSearch(filter.search, card.name, card.nameEn, card.setCode, card.number)),
+      matchesCard(card, filter),
   );
   // O catálogo já vem por expansão e número, da mais nova para a mais antiga.
   if (filter.order === "mais") return found.toSorted((a, b) => copiesOf(stock, b.id) - copiesOf(stock, a.id));

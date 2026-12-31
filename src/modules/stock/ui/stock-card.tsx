@@ -1,11 +1,9 @@
 import { printName, type Card } from "@/modules/catalog/domain/card";
 import { CardCaption } from "@/modules/catalog/ui/card-caption";
 import { CardImage } from "@/modules/catalog/ui/card-image";
+import { CardLayers } from "@/modules/catalog/ui/card-layers";
 import { StockStep } from "./stock-step";
 import type { Stock } from "./use-stock";
-
-/** Deslocamento das cópias de trás; da quarta em diante a pilha não cresce mais. */
-const layers = ["translate-x-[5px] -translate-y-[5px] brightness-93", "translate-x-[10px] -translate-y-[10px] brightness-86", "translate-x-[15px] -translate-y-[15px] brightness-80"];
 
 export const copies = (quantity: number) => (quantity === 1 ? "1 cópia" : `${quantity.toLocaleString("pt-BR")} cópias`);
 
@@ -42,11 +40,7 @@ export function StockCard({ card, stock, needed, marks, fade, onOpen }: StockCar
         aria-label={`Ver ${printName(card)}, ${copies(quantity)}`}
         className="relative isolate block cursor-zoom-in rounded-[4.6%/3.4%] transition-transform duration-200 hover:-translate-y-1"
       >
-        {layers.slice(0, Math.max(0, quantity - 1)).map((place, position) => (
-          <span key={place} aria-hidden="true" className={`absolute inset-0 ${place}`} style={{ zIndex: -1 - position }}>
-            <CardImage card={card} className="shadow-md" />
-          </span>
-        ))}
+        <CardLayers card={card} quantity={quantity} />
         <span className={`block rounded-[4.6%/3.4%] ${faded ? "outline-2 outline-offset-2 outline-control outline-dashed" : ""}`}>
           <CardImage card={card} className={faded ? "opacity-40 grayscale" : "shadow-md"} />
         </span>

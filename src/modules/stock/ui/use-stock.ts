@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { send } from "@/modules/workspace/store";
-import { copiesOf, type StockIndex, type StockItem } from "../domain/stock";
+import { copiesOf, type Balance, type StockIndex, type StockItem } from "../domain/stock";
 import type { StockChange } from "../domain/stock-input";
 import { changeStockAction } from "../server/actions";
 
@@ -20,10 +20,32 @@ type Waiting = { delta: number; expected?: number; sending: boolean; timer?: num
 
 const without = <Value,>(map: ReadonlyMap<string, Value>, key: string) => new Map([...map].filter(([id]) => id !== key));
 
-/** Estoque carregado do servidor, com o que foi gravado aqui e o que ainda está a caminho. */
-export function useStock({ items, loadedAt }: StockData) {
+/** Estoque carregado do servidor, com o que foi gravado aqui por cima, até que uma leitura mais nova chegue. */
+export function useSavedStock({ items, loadedAt }: StockData) {
   const router = useRouter();
-  const [saved, setSaved] = useState<ReadonlyMap<string, { quantity: number; movedAt: number }>>(new Map());
+  const [saved, setSaved] = useState<StockIndex>(new Map());
+  const index: StockIndex = useMemo(
+    () => new Map([...items.map(({ cardId, ...item }) => [cardId, item] as const), ...[...saved].filter(([, { movedAt }]) => movedAt >= loadedAt)]),
+    [items, loadedAt, saved],
+  );
+
+  const refreshIfStale = useEffectEvent(() => {
+    // O "voltar" do navegador reabre a página como ela estava, sem o que foi gravado depois.
+    if (Date.now() - loadedAt > STALE_AFTER_MS) router.refresh();
+  });
+  useEffect(() => refreshIfStale(), []);
+
+  return {
+    index,
+    keep: (balances: readonly Balance[], savedAt: number) =>
+      setSaved((current) => new Map([...current, ...balances.map(({ cardId, quantity }) => [cardId, { quantity, movedAt: savedAt }] as const)])),
+  };
+}
+
+/** O estoque gravado, com o que ainda está a caminho do servidor. */
+export function useStock(data: StockData) {
+  const router = useRouter();
+  const { index: saved, keep } = useSavedStock(data);
   /** Mudanças que a tela já mostra e o servidor ainda não confirmou. */
   const [pending, setPending] = useState<ReadonlyMap<string, { delta: number; movedAt: number }>>(new Map());
   const [errors, setErrors] = useState<ReadonlyMap<string, string>>(new Map());
@@ -34,11 +56,10 @@ export function useStock({ items, loadedAt }: StockData) {
   const failed = useRef(new Map<string, { key: string; at: number }>());
 
   const index: StockIndex = useMemo(() => {
-    const current = new Map(items.map(({ cardId, quantity, movedAt }) => [cardId, { quantity, movedAt }]));
-    for (const [cardId, item] of saved) if (item.movedAt >= loadedAt) current.set(cardId, item);
+    const current = new Map(saved);
     for (const [cardId, { delta, movedAt }] of pending) current.set(cardId, { quantity: Math.max(0, copiesOf(current, cardId) + delta), movedAt });
     return current;
-  }, [items, loadedAt, saved, pending]);
+  }, [saved, pending]);
 
   function addPending(cardId: string, delta: number) {
     setPending((current) => {
@@ -50,8 +71,7 @@ export function useStock({ items, loadedAt }: StockData) {
   async function submit(change: StockChange) {
     const result = await send(changeStockAction(change));
     if (result.ok) {
-      const { balances, savedAt } = result.value;
-      setSaved((current) => new Map([...current, ...balances.map(({ cardId, quantity }) => [cardId, { quantity, movedAt: savedAt }] as const)]));
+      keep(result.value.balances, result.value.savedAt);
       setRevision((current) => current + 1);
       return null;
     }
@@ -119,12 +139,7 @@ export function useStock({ items, loadedAt }: StockData) {
   const flushAll = useEffectEvent(() => {
     for (const cardId of queue.current.keys()) void flush(cardId);
   });
-  const refreshIfStale = useEffectEvent(() => {
-    // O "voltar" do navegador reabre a página como ela estava, sem o que foi gravado depois.
-    if (Date.now() - loadedAt > STALE_AFTER_MS) router.refresh();
-  });
   useEffect(() => {
-    refreshIfStale();
     // Sair da tela ou da aba não pode perder o último clique.
     const leave = () => document.visibilityState === "hidden" && flushAll();
     document.addEventListener("visibilitychange", leave);
