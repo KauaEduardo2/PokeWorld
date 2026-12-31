@@ -1,6 +1,6 @@
 # Banco de dados
 
-**Status:** MySQL aceito em 2026-12-28; identidade, `audit_log`, catálogo, custos e vendas implementados; `expenses` ainda é *proposta*. MariaDB 10.4 do XAMPP com Prisma.
+**Status:** MySQL aceito em 2026-12-28; identidade, `audit_log`, catálogo, custos, vendas e estoque implementados; `expenses` ainda é *proposta*. MariaDB 10.4 do XAMPP com Prisma.
 
 ## Ideia central
 
@@ -19,6 +19,10 @@ erDiagram
   cards ||--o{ card_costs : custa
   cards |o--o{ sale_cards : usada_em
   sales ||--o{ sale_cards : lista
+  businesses ||--o{ card_stock : guarda
+  cards ||--o{ card_stock : estocada
+  card_stock ||--o{ stock_movements : muda
+  sales |o--o{ stock_movements : baixa
 ```
 
 ## Identidade (Better Auth)
@@ -54,8 +58,19 @@ Todas têm `business_id` obrigatório.
 - Entregar: confere pendências, congela e muda a situação em uma transação. O segundo clique é recusado.
 - Cancelar: muda só a situação. Se já foi entregue, mantém data e custos.
 - Quem tem papel de leitura não grava. Toda alteração vai para `audit_log`, sem nome do cliente nem observações.
-- Carta que sair da rotação continua sendo carregada para o negócio que a tem em alguma venda.
+- Carta que sair da rotação continua sendo carregada para o negócio que a tem em alguma venda ou no estoque.
 - Data de entrega e de orçamento é o dia em São Paulo.
+
+### Estoque
+
+**card_stock:** quantidade atual de cada impressão no negócio. Ao acabar, a linha fica com zero, pois o histórico aponta para ela.
+
+**stock_movements:** cada entrada ou saída, com a quantidade que ficou, o motivo (`manual`, `count`, `list`, `sale`, `sale_return`), a venda, o autor e a hora. Só recebe inclusões, e a soma de `delta` é sempre a quantidade atual. Por isso é a exceção ao `audit_log`: já é o registro da alteração.
+
+- A tela envia a diferença, não o total, dentro de `writeInBusiness`: cliques e abas simultâneas somam certo.
+- `operation_key` identifica o envio: repetido, devolve as quantidades gravadas sem somar de novo.
+- A contagem digitada leva também o total esperado; se outra aba mudou a quantidade, é recusada.
+- A baixa e a devolução acontecem na mesma transação que muda a venda.
 
 **expenses:** `spent_on`, `category`, `description`, `amount_cents`.
 
@@ -93,14 +108,11 @@ Criados por `npm run db:setup`. O `pokeworld_shadow` é um banco auxiliar vazio,
 - Entregue exige data de entrega; venda em aberto não pode ter uma.
 - Linha congelada por inteiro ou nada.
 - Venda não é apagada; é cancelada.
+- Estoque entre 0 e 9.999; movimento nunca vazio e coerente com a quantidade que deixou; motivo de venda exige o número dela.
 - Entrega em uma única transação, protegida contra clique repetido.
 
 `CHECK` pode exigir SQL escrito à mão na migração.
 
 ## Índices iniciais
 
-`sales(business_id, delivered_on)`, `sales(business_id, status)`, `expenses(business_id, spent_on)`, `cards(set_id, number)`, único. A busca roda no navegador, sem índice por nome. Outros só com medição.
-
-## Evolução prevista
-
-**Estoque:** `stock_movements` por negócio, carta e variante, ligado à carta vendida. Não altera as tabelas acima.
+`sales(business_id, delivered_on)`, `sales(business_id, status)`, `expenses(business_id, spent_on)`, `cards(set_id, number)`, único, e `stock_movements(business_id, card_id, id)`, para o histórico. A busca roda no navegador, sem índice por nome. Outros só com medição.

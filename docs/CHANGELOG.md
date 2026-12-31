@@ -13,10 +13,14 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Alterado
 
+- 2026-12-30: o menu do celular passa a ter duas linhas, com seis itens.
 - 2026-12-30: o custo padrão dos Pokémon ex passa de R$ 0,50 para R$ 5,00, inclusive nas vendas ainda não entregues.
 
 ### Adicionado
 
+- 2026-12-30: página Estoque: as cartas que a pessoa tem, com imagem e quantidade, entrada rápida por sigla e número, lista colada, histórico de entradas e saídas e o que falta para as encomendas (030).
+- 2026-12-30: a entrega da venda tira as cartas do estoque, e o cancelamento de uma entregue pergunta se elas voltaram.
+- 2026-12-30: corrigido: uma linha com milhares de espaços na lista de cartas ocupava o servidor por quase um segundo.
 - 2026-12-30: botão "Enviar no WhatsApp" na imagem da wishlist: copia a imagem e abre o WhatsApp Web, para colar nos grupos.
 - 2026-12-30: topo temático em Cartas: os Pokémon das cartas mais caras da lista saem das próprias cartas e dão a cor da página; o aviso de custo padrão vira um botão que filtra.
 - 2026-12-30: lixinho em cada venda da lista, que a cancela com confirmação; a lista passa a mostrar o desenho do Pokémon no lugar do recorte da carta, e as canceladas só aparecem na situação Cancelada, em qualquer período.

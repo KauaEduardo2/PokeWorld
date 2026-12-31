@@ -21,6 +21,7 @@ Quase toda lista é diferente da anterior, então não existem decks salvos: cad
 | Cartas | busca em português e inglês, só cartas da rotação atual, custo manual por carta, link para o preço na Liga Pokémon |
 | Vendas | nome livre do deck, lista importada na venda, orçamento, montagem, entrega, lucro, cartas congeladas |
 | Painel | resultado do período, evolução, encomendas em andamento, últimas vendas, mais vendidos |
+| Estoque | cartas que a pessoa tem, com imagem, quantidade e histórico; o que falta para as encomendas; baixa na entrega (030) |
 | Despesas | cadastro simples; necessário para o lucro líquido |
 | Wishlist | lista curta vira PNG transparente com as cartas lado a lado; opção de trocar full arts e promocionais pela versão comum; botão que copia a imagem e abre o WhatsApp Web |
 | Deck Builder | monta um deck de 60 cartas do zero ou de uma lista importada, avisa quando não tem 60 cartas e copia a lista; não salva decks |
@@ -28,7 +29,7 @@ Quase toda lista é diferente da anterior, então não existem decks salvos: cad
 
 **Preparado, mas sem telas no MVP:** vários usuários, vários negócios, administração da plataforma.
 
-**Fora do MVP:** estoque, conferência das regras de construção na venda, publicação na internet, preços externos, cadastro de clientes, loja, emissão fiscal.
+**Fora do MVP:** conferência das regras de construção na venda, publicação na internet, preços externos, cadastro de clientes, loja, emissão fiscal.
 
 ## Definições financeiras *(proposta)*
 

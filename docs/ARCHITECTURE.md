@@ -47,6 +47,7 @@ src/
     catalog/           cartas, expansões, rotação, sincronização
     decks/             leitura da lista, custo e arte do deck
     sales/  expenses/  dashboard/
+    stock/             cartas que o negócio tem e o histórico delas
     wishlist/          imagem PNG de uma lista curta, sem gravar nada
     deck-builder/      montagem de um deck, sem gravar nada
     workspace/         cartas, custos e vendas carregados, compartilhados pelas telas
@@ -58,11 +59,11 @@ src/
 prisma/  tests/
 ```
 
-- Dependência em um só sentido: Painel → Vendas → Decks → Catálogo. Os módulos importam arquivos uns dos outros direto, e o sentido depende de revisão. O lint só impede que `app/` e `ui/` acessem o banco.
+- Dependência em um só sentido: Painel → Vendas → Estoque → Decks → Catálogo. Os módulos importam arquivos uns dos outros direto, e o sentido depende de revisão. O lint só impede que `app/` e `ui/` acessem o banco.
 - Toda alteração passa por: sessão → negócio e permissão → validação → caso de uso → transação.
 - Dinheiro é inteiro em centavos. O servidor recalcula tudo.
 - As telas gravam por *server actions* (`server/actions.ts` de cada módulo), sempre dentro de `runAction`: sessão, validação com Zod e resposta `{ ok, value | error }`. Só recusa prevista (`BusinessError`) chega à tela; o resto vai para o log.
-- O layout carrega cartas, custos e vendas de uma vez. Depois de gravar, a tela usa a venda devolvida pelo servidor. Outra aba busca a mudança ao voltar a ser usada, menos no formulário, e a versão da venda impede que ela sobrescreva algo.
+- O layout carrega cartas, custos e vendas de uma vez; o estoque é carregado só na página dele, que junta cliques seguidos em uma gravação. Depois de gravar, a tela usa a venda devolvida pelo servidor. Outra aba busca a mudança ao voltar a ser usada, menos no formulário, e a versão da venda impede que ela sobrescreva algo.
 
 ## Vários negócios
 

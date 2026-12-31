@@ -4,6 +4,17 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 030. Estoque por impressão, com histórico e baixa na entrega
+
+2026-12-30 · Aceita pelo usuário, depois de ver o protótipo
+
+- **Contexto:** o usuário quer saber quais cartas tem em casa, vendo as imagens, e o que entrou e saiu.
+- **Decisão:** `card_stock` guarda a quantidade atual e `stock_movements`, cada mudança. A chave é a impressão: normal, reverse, holo, português e inglês contam juntas; full art tem número próprio e conta à parte. Entram as cartas do catálogo: H, I e J, incluindo energias especiais, mais as energias básicas.
+- **Venda:** a entrega tira as cartas do estoque, com uma caixa já marcada que dá para desmarcar. Faltar carta avisa, mas não impede: sai o que houver. Ao cancelar uma venda entregue, a devolução só acontece se a pessoa marcar, e devolve exatamente o que a entrega tirou.
+- **Cartas digitadas ou coladas:** ao contrário da lista de um deck (029), sem a impressão exata a pessoa escolhe. Aqui importa a carta que está na mão.
+- **Alternativas:** calcular a quantidade somando o histórico a cada leitura, sem a primeira tabela: descartada, pois a trava de "nunca negativo" ficaria só na aplicação. Reservar cartas para encomendas: descartada; a tela só mostra o que falta.
+- **Consequência:** duas tabelas novas, nenhuma alterada. O estoque não muda custo nem lucro. O histórico já guarda autor e hora, então não há cópia em `audit_log`.
+
 ## 029. Impressão antiga entra sozinha quando só há uma carta possível
 
 2026-12-30 · Aceita, a pedido do usuário. Estende a todas as listas a regra que a 025 aplicava só no Deck Builder; ajusta a 013.

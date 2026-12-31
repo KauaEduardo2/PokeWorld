@@ -2,25 +2,17 @@
 
 ## Onde paramos
 
-2026-12-30: tudo com commit na branch `feature/fundacao`, ainda sem merge na `main`: etapas 1 e 2, vendas refeitas (019), catálogo real (020), ajustes em Vendas, dropdown único e **custos e vendas gravados no banco (021)**. A `feature/wishlist` parte dela e tem a **página Wishlist pronta** (024), ainda sem merge, com a migração `20261230000000_card_gameplay_key` aplicada nos dois bancos e o catálogo sincronizado. As três branches estão no GitHub, em repositório público (023).
+2026-12-30: tudo o que está pronto foi reunido na `main` pelo merge da `feature/tela-estoque`, que continha as branches anteriores: fundação, vendas (019, 021), catálogo real (020), Wishlist (024), Deck Builder (025), topos temáticos de Vendas e Cartas, custo padrão dos Pokémon ex (027), envio assistido no WhatsApp (028), ajustes de Vendas (029) e **Estoque (030)**. Trabalho novo parte da `main`.
 
-A `feature/deck-builder` parte da `feature/wishlist` e tem a **página Deck Builder pronta** (025), enviada ao GitHub e ainda sem merge, com a migração `20261230010000_card_deck_rules` aplicada nos dois bancos e o catálogo sincronizado. Servidor de desenvolvimento aberto antes dela precisa ser reiniciado.
+**Migrações:** todas estão aplicadas em `pokeworld` e `pokeworld_test`. A do Estoque foi aplicada sem backup antes, a pedido do usuário. Servidor de desenvolvimento aberto antes de uma migração precisa ser reiniciado.
 
-A `feature/ajustes-tela-vendas` parte da `feature/deck-builder`, pois a `main` ainda não tem o código, para os ajustes da tela de Vendas. Feito, enviado ao GitHub e ainda sem merge: o topo temático com a rota das encomendas, o lixinho que cancela pela lista, canceladas fora da lista e o desenho do Pokémon como miniatura. Depois veio uma revisão do código de Vendas (simplificação, React, TypeScript e segurança), sem falha de segurança e com as limpezas aplicadas.
-
-A situação Cancelada ignora o período.
-
-A `feature/design-page-cartas` parte da `feature/ajustes-tela-vendas` e tem o **topo temático de Cartas** pronto, e o custo padrão de R$ 5,00 nos Pokémon ex (027), com lint, tipos, testes e build aprovados. Enviada ao GitHub e ainda sem merge.
-
-A `feature/integracao-whatsapp-wishlist` parte da `feature/design-page-cartas` e tem o botão **Enviar no WhatsApp** na imagem da wishlist (028): copia a imagem e abre o WhatsApp Web. Enviado ao GitHub e ainda sem merge; falta o usuário conferir a colagem em um grupo real.
-
-A `feature/ajustes-vendas-v2` parte da `feature/integracao-whatsapp-wishlist` e corrige os dropdowns que abriam para cima e a leitura de impressões antigas (029), com testes de unidade, lint, tipos e build aprovados. Com commit, sem push. Os de navegador passaram por inteiro em duas rodadas e falharam em outras três (o do lixinho em duas; em uma, outros quatro, que não se repetiram, de causa desconhecida). Falta conferir na tela o selo "Trocada".
+**Falta conferir:** a colagem da imagem da wishlist em um grupo real do WhatsApp e, na tela de Vendas, o selo "Trocada".
 
 O banco `pokeworld` recebeu, a pedido do usuário, 8 vendas de exemplo (números 6 a 13, clientes "Cliente Exemplo A" a "H"). As entregues entram no faturamento do painel. Não são dados reais; antes do uso real, remover. Cópia anterior a elas em `backups/pokeworld-antes-das-vendas-exemplo-*.sql`, sem teste de restauração.
 
 **Pendente em Vendas:** as Server Actions de venda não têm teste próprio.
 
-As migrações `20261229010000_costs_and_sales` e `20261229020000_set_printed_total` estão aplicadas em `pokeworld_test` e `pokeworld`. Os exemplos saíram das telas e ficam em `tests/support/example`. O sistema é entregue sem vendas e com custo padrão nas cartas (022).
+Os exemplos saíram das telas e ficam em `tests/support/example`. O sistema é entregue sem vendas e com custo padrão nas cartas (022).
 
 **Próximo passo:** backup com restauração testada. Há só cópias avulsas em `backups/`, a última de antes das vendas de exemplo, sem teste de restauração. **Não há backup de rotina ainda**: até lá, não registrar vendas que não possam ser perdidas.
 
@@ -57,7 +49,7 @@ O usuário listou o painel antes de vendas e cartas. A aparência dele sai cedo,
 
 ## Depois do MVP
 
-Conferência das regras na venda, estoque, administração de usuários e negócios, publicação na internet.
+Conferência das regras na venda, administração de usuários e negócios, publicação na internet.
 
 ## Bloqueios e riscos
 
