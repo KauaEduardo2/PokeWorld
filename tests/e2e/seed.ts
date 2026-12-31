@@ -26,6 +26,7 @@ for (const shop of shops) {
     data: { id: `shop-${shop}`, name: testAdmin.businessName, slug: shop, members: { create: { id: `member-${shop}`, userId: admin.id, role: "owner" } } },
   });
   if (shop !== "vazia") await seedBusiness(business.id);
+  if (shop !== "vazia" && shop !== "estoque") await seedStock(business.id);
   writeFileSync(sessionFile(shop), JSON.stringify(await signInAt(business.id)));
 }
 await db.$disconnect();
@@ -68,5 +69,14 @@ async function seedBusiness(businessId: string) {
         };
       });
     }),
+  });
+}
+
+/** De nenhuma a sete cópias: cobre pilha, falta e reserva para as encomendas. */
+async function seedStock(businessId: string) {
+  const cards = exampleCards.flatMap(({ id }, index) => (index % 8 > 0 && id !== retired ? [{ businessId, cardId: id, quantity: index % 8 }] : []));
+  await db.cardStock.createMany({ data: cards });
+  await db.stockMovement.createMany({
+    data: cards.map(({ quantity, ...card }) => ({ ...card, delta: quantity, balanceAfter: quantity, reason: "manual", operationKey: randomUUID() })),
   });
 }

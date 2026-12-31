@@ -35,6 +35,8 @@ for (const [path, name, heading] of [
   ["/vendas/nova", "Venda-nova", "Nova venda"],
   ["/vendas/86", "Venda", "Mega Gardevoir ex"],
   ["/vendas/86/editar", "Venda-editar", "Editar venda"],
+  ["/estoque", "Estoque", "Estoque"],
+  ["/estoque?modo=adicionar", "Estoque-adicionar", "Estoque"],
   ["/cartas", "Cartas", "Cartas"],
   ["/wishlist", "Wishlist", "Wishlist"],
   ["/deck-builder", "Deck-builder", "Deck Builder"],
@@ -467,6 +469,11 @@ test.describe(() => {
     await go(page, "Vendas");
     await page.getByRole("link", { name: /venda 86$/ }).click();
     await deliver.click();
+    await expect(page.getByLabel("Tirar as cartas do estoque")).toBeChecked();
+    await expect(page.getByRole("dialog").getByText(/^Faltam? \d+ cartas? no estoque\. Sai só o que houver\.$/)).toBeVisible();
+    await page.waitForTimeout(400);
+    expect(await violations(page)).toEqual([]);
+    await page.screenshot({ path: "test-results/Entrega-estoque.png" });
     await page.getByRole("button", { name: "Confirmar entrega" }).click();
     await expect(page.getByRole("listitem").filter({ hasText: "Entregue" })).toHaveAttribute("aria-current", "step");
     await expect(page.getByRole("link", { name: "Editar" })).toHaveCount(0);
@@ -483,10 +490,23 @@ test.describe(() => {
     await page.reload();
     await expect(profit).toHaveText(before!);
 
+    await page.route("**/vendas/86", async (route) => {
+      if (route.request().method() === "POST") await new Promise((done) => setTimeout(done, 700));
+      await route.continue();
+    });
     await page.getByRole("button", { name: "Cancelar venda" }).click();
+    // Sem a pergunta à vista, ainda não dá para confirmar.
+    await expect(page.getByRole("dialog").getByRole("button", { name: "Cancelar venda" })).toHaveAttribute("aria-disabled", "true");
+    // As cartas só voltam ao estoque quando a pessoa diz que voltaram.
+    const returned = page.getByRole("dialog").getByLabel(/^As cartas voltaram: devolver \d+ ao estoque$/);
+    await expect(returned).not.toBeChecked();
+    await returned.check();
     await page.getByRole("dialog").getByRole("button", { name: "Cancelar venda" }).click();
     await expect(page.getByText("Cancelada", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Cancelar venda" })).toHaveCount(0);
+    await go(page, "Estoque");
+    await page.getByRole("button", { name: "Entradas e saídas" }).click();
+    await expect(page.getByRole("dialog").getByRole("link", { name: "Devolução da venda 86" }).first()).toBeVisible();
   });
 });
 
@@ -572,11 +592,133 @@ test("endereço de venda que não existe", async ({ page }) => {
 });
 
 test("menu: todos os itens cabem no celular", async ({ page }) => {
-  for (const width of [360, 375]) {
+  for (const width of [320, 360, 375]) {
     await page.setViewportSize({ width, height: 740 });
-    const last = await page.getByRole("navigation").getByRole("link", { name: "Deck Builder" }).boundingBox();
-    expect(last!.x + last!.width, `menu em ${width}`).toBeLessThanOrEqual(width);
+    const links = await page.getByRole("navigation").getByRole("link").all();
+    expect(links).toHaveLength(6);
+    for (const link of links) {
+      const box = (await link.boundingBox())!;
+      expect(box.x + box.width, `menu em ${width}`).toBeLessThanOrEqual(width);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(await link.evaluate((el) => el.scrollWidth <= el.clientWidth), `texto do menu em ${width}`).toBe(true);
+    }
   }
+});
+
+test.describe(() => {
+  test.use({ shop: "estoque" });
+
+  test("estoque: da caixa vazia às cartas somadas, contadas e no histórico", async ({ page }) => {
+    await go(page, "Estoque");
+    await expect(page.getByRole("heading", { name: "Sua caixa está vazia" })).toBeVisible();
+    await checkScreen(page, "Estoque-vazio");
+    await page.getByRole("button", { name: "Adicionar cartas" }).last().click();
+
+    const quick = page.getByLabel(/^Sigla e número da carta/);
+    await expect(quick).toBeFocused();
+    await quick.fill("4 TWM 128");
+    await quick.press("Enter");
+    await expect(page.getByRole("status").filter({ hasText: "Entraram 4 Dreepy TWM 128. Agora você tem 4." })).toBeVisible();
+    await expect(quick).toBeFocused();
+    await expect(quick).toHaveValue("");
+    await quick.fill("XYZ 9");
+    await quick.press("Enter");
+    await expect(page.getByRole("alert").filter({ hasText: "Não achei esta carta" })).toBeVisible();
+    await expect(quick).toHaveValue("XYZ 9");
+    // Sem a impressão exata, a pessoa escolhe a imagem.
+    await quick.fill("2 Ultra Ball");
+    await quick.press("Enter");
+    await page.getByRole("list", { name: "Versões desta carta" }).getByRole("button").first().click();
+    await expect(page.getByRole("status").filter({ hasText: "Entraram 2 Ultra Bola" })).toBeVisible();
+
+    // A gravação vale, mas a resposta se perde: repetir não soma de novo.
+    await page.route("**/estoque*", async (route) => {
+      if (route.request().method() !== "POST") return route.continue();
+      await route.fetch();
+      await route.abort();
+    });
+    await quick.fill("5 TWM 129");
+    await quick.press("Enter");
+    await expect(quick).toHaveValue("5 TWM 129");
+    await page.unroute("**/estoque*");
+    await quick.press("Enter");
+    await expect(page.getByRole("status").filter({ hasText: "Agora você tem 5." })).toBeVisible();
+
+    await page.getByRole("button", { name: "Colar uma lista" }).click();
+    const paste = page.getByRole("dialog");
+    await paste.getByLabel("Cartas para somar").fill("Pokémon: 3\n3 Dragapult ex TWM 130\n1 Nada Disso XXX 1");
+    await expect(paste.getByRole("button", { name: "Somar ao estoque" })).toBeDisabled();
+    await paste.getByLabel("Cartas para somar").fill("Pokémon: 3\n3 Dragapult ex TWM 130");
+    await paste.getByRole("button", { name: "Somar ao estoque" }).click();
+    await expect(paste).toBeHidden();
+
+    await page.getByRole("button", { name: "Meu estoque" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "4 cartas diferentes" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sua caixa está vazia" })).toHaveCount(0);
+
+    // Cliques seguidos somam todos; zerar não tira a carta do lugar.
+    const count = page.getByLabel("Quantidade de Dreepy TWM 128");
+    const plus = page.getByRole("button", { name: "Somar uma cópia de Dreepy TWM 128" });
+    for (let click = 0; click < 5; click += 1) await plus.click();
+    await expect(count).toHaveValue("9");
+    await page.waitForTimeout(900); // os cliques gravam juntos, antes da contagem
+    await count.fill("");
+    await count.press("Enter");
+    await expect(page.getByRole("alert").filter({ hasText: "Digite um número" })).toBeVisible();
+    await count.press("Escape");
+    await expect(count).toHaveValue("9");
+    await count.fill("0");
+    await count.press("Enter");
+    await expect(page.getByRole("button", { name: "Ver Dreepy TWM 128, 0 cópias" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Tirar uma cópia de Dreepy TWM 128" })).toHaveAttribute("aria-disabled", "true");
+    await plus.click();
+    await page.waitForTimeout(900);
+    await page.reload();
+    await expect(count).toHaveValue("1");
+
+    await page.getByRole("button", { name: "Ver Dreepy TWM 128, 1 cópia" }).click();
+    const card = page.getByRole("dialog");
+    await expect(card.getByText("Contagem, ficaram 0")).toBeVisible();
+    await expect(card.getByText("+5", { exact: true })).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(await violations(page)).toEqual([]);
+    await page.screenshot({ path: "test-results/Estoque-carta.png" });
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("button", { name: "Entradas e saídas" }).click();
+    await expect(page.getByRole("dialog").getByRole("heading", { name: "Hoje" })).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(await violations(page)).toEqual([]);
+    await page.screenshot({ path: "test-results/Estoque-historico.png" });
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("combobox", { name: "Mostrar" }).selectOption("faltam");
+    await expect(page.getByText(/^Faltam? \d+ de \d+$/).first()).toBeVisible();
+  });
+});
+
+test("estoque: gravação recusada volta ao número certo e avisa na própria carta", async ({ page }) => {
+  await go(page, "Estoque");
+  const field = page.getByLabel(/^Quantidade de /).first();
+  const before = await field.inputValue();
+  await page.route("**/estoque", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
+  await page.getByRole("button", { name: /^Somar uma cópia de / }).first().click();
+  await expect(field).toHaveValue(String(Number(before) + 1));
+  await expect(page.locator("li").filter({ has: field }).getByRole("alert")).toBeVisible();
+  await expect(field).toHaveValue(before);
+});
+
+test("estoque: o dropdown de expansão mostra cinco opções e depois rola", async ({ page }) => {
+  await go(page, "Estoque");
+  const set = page.getByLabel("Expansão");
+  await set.click();
+  const boxes = await set.locator("option").evaluateAll((options) => {
+    const picker = options[0]!.getBoundingClientRect().top;
+    return options.map((option) => option.getBoundingClientRect().bottom - picker);
+  });
+  expect(boxes.length).toBeGreaterThan(6);
+  await page.screenshot({ path: "test-results/Estoque-expansao.png" });
+  expect(boxes.filter((bottom) => bottom <= 201)).toHaveLength(5);
 });
 
 test("wishlist: gera a imagem só quando pedida, inteira na tela, e volta à lista", async ({ page }) => {

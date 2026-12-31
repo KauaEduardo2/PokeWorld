@@ -7,6 +7,7 @@ import { buildListIndex, groupLines, readDeckList, resolveLines, toDeckList, typ
 import { recordAudit } from "@/modules/identity/server/audit";
 import type { BusinessContext } from "@/modules/identity/server/context";
 import { writeInBusiness } from "@/modules/identity/server/write";
+import { returnFromSale, takeForSale } from "@/modules/stock/server/stock";
 import { businessDay, dayToDate, toDay } from "@/shared/date";
 import { db } from "@/shared/db";
 import { BusinessError } from "@/shared/errors";
@@ -218,8 +219,11 @@ async function currentSale(tx: Tx, { businessId }: BusinessContext, { id, versio
 
 const actionNames = { assembling: "começou a montar", done: "concluiu", delivered: "entregou", cancelled: "cancelou" } as const;
 
-/** Muda o andamento. Na entrega, congela nome e custo de cada carta. */
-export async function changeStatus(context: BusinessContext, key: SaleKey, to: Exclude<SaleStatus, "quote">): Promise<SaleDetail> {
+/**
+ * Muda o andamento. Na entrega, congela nome e custo de cada carta.
+ * `moveStock`: a entrega tira as cartas do estoque, e o cancelamento devolve as que ela tirou.
+ */
+export async function changeStatus(context: BusinessContext, key: SaleKey, to: Exclude<SaleStatus, "quote">, { moveStock = false } = {}): Promise<SaleDetail> {
   const { businessId } = context;
   const marks = await currentMarks();
   return writeInBusiness(context, async (tx) => {
@@ -229,6 +233,8 @@ export async function changeStatus(context: BusinessContext, key: SaleKey, to: E
       where: { businessId_number: { businessId, number: sale.id } },
       data: { status: changed.status, deliveredOn: changed.deliveredOn && dayToDate(changed.deliveredOn), version: { increment: 1 } },
     });
+    if (moveStock && to === "delivered") await takeForSale(tx, context, sale.id, changed.soldCards ?? []);
+    if (moveStock && to === "cancelled") await returnFromSale(tx, context, sale.id);
     return finish(tx, context, sale.id, actionNames[to], sale);
   });
 }

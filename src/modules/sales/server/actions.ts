@@ -13,6 +13,6 @@ export async function editSaleAction(key: SaleKey, content: SaleContentInput) {
   return runAction(async (context) => editSale(context, saleKeySchema.parse(key), saleContentSchema.parse(content)));
 }
 
-export async function changeStatusAction(key: SaleKey, to: z.input<typeof nextStatusSchema>) {
-  return runAction(async (context) => changeStatus(context, saleKeySchema.parse(key), nextStatusSchema.parse(to)));
+export async function changeStatusAction(key: SaleKey, to: z.input<typeof nextStatusSchema>, moveStock = false) {
+  return runAction(async (context) => changeStatus(context, saleKeySchema.parse(key), nextStatusSchema.parse(to), { moveStock: z.boolean().parse(moveStock) }));
 }

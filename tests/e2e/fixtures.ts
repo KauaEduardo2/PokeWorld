@@ -10,7 +10,7 @@ export const testAdmin = {
 };
 
 /** Um negócio por teste que grava: rodam ao mesmo tempo sem mudar os dados uns dos outros. "leitura" serve aos que só olham. */
-export const shops = ["leitura", "cartas", "nova-venda", "entrega", "duas-abas", "lixeira", "vazia"] as const;
+export const shops = ["leitura", "cartas", "nova-venda", "entrega", "duas-abas", "lixeira", "estoque", "vazia"] as const;
 export type Shop = (typeof shops)[number];
 export const sessionFile = (shop: Shop) => `test-results/sessions/${shop}.json`;
 

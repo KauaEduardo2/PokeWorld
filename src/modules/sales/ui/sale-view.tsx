@@ -17,6 +17,7 @@ import { toneOf, toneStyle } from "@/shared/ui/tone";
 import { canEdit, deliveryBlockers, progress, statusLabels, type Sale, type SaleDetail } from "../domain/sale";
 import { changeStatusAction } from "../server/actions";
 import { CancelSaleDialog } from "./cancel-sale-dialog";
+import { TakeFromStock } from "./sale-stock";
 import { StatusBadge } from "./status-badge";
 
 const titleId = "sale-title";
@@ -156,6 +157,7 @@ function Actions({ sale, summary }: { sale: SaleDetail; summary: ReturnType<Retu
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [dialog, setDialog] = useState<"deliver" | "cancel" | null>(null);
+  const [moveStock, setMoveStock] = useState(true);
   if (sale.status === "cancelled") return null;
   const step = next[sale.status];
   const standard = summary?.standardCost.length ?? 0;
@@ -170,7 +172,7 @@ function Actions({ sale, summary }: { sale: SaleDetail; summary: ReturnType<Retu
     if (saving) return;
     setSaving(true);
     setFailure(null);
-    const result = await send(changeStatusAction({ id: sale.id, version: sale.version }, to));
+    const result = await send(changeStatusAction({ id: sale.id, version: sale.version }, to, to === "delivered" && moveStock));
     setSaving(false);
     setDialog(null);
     if (!result.ok) {
@@ -228,6 +230,7 @@ function Actions({ sale, summary }: { sale: SaleDetail; summary: ReturnType<Retu
           <h2 className="text-2xl font-semibold tracking-tight">Entregar e receber {formatCents(sale.priceCents)}?</h2>
           <p className="mt-2 text-ink-soft">O Pix entra no faturamento de hoje. As cartas e os custos ficam guardados, e a venda não poderá mais ser editada.</p>
           {standard > 0 && <p className="panel-warning mt-4">{standardCostText(standard)} Depois da entrega, esse valor não muda mais nesta venda.</p>}
+          <TakeFromStock cards={sale.list.cards} checked={moveStock} onChange={setMoveStock} />
           <div className="mt-7 flex flex-wrap gap-2">
             <button type="button" className="btn-primary" aria-disabled={saving} onClick={() => change("delivered")}>
               {saving ? "Salvando" : "Confirmar entrega"}
