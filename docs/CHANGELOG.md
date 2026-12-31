@@ -6,6 +6,7 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Corrigido
 
+- 2026-12-31: com Esc repetido, o navegador fechava uma janela que ainda estava salvando, e um erro passava sem ser visto. Vale para todas as janelas.
 - 2026-12-30: os dropdowns abriam para cima mesmo com lugar abaixo.
 - 2026-12-30: impressão antiga, como a `Pokégear 3.0` de `SVI`, ficava pendente na venda e era aceita no Deck Builder; agora todas as listas leem igual (029).
 - 2026-12-30: repetir a gravação de uma venda, quando a resposta se perdeu depois de uma rotação, deixa de acusar mudança em outra aba.
@@ -13,6 +14,7 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Alterado
 
+- 2026-12-31: o Pokémon do canto do menu deixa de mudar com o deck mais vendido e passa a ser o parceiro escolhido (035).
 - 2026-12-31: a janela da carta no Estoque foi redesenhada: carta no centro, quantas há e quantas dá para vender dos lados, decks, orçamentos e histórico embaixo.
 - 2026-12-31: os nomes do sistema e do negócio no menu dão lugar à logo do PokéWorld, desenhada para o projeto; em janela baixa, o filhote do menu some para "Sair" caber.
 - 2026-12-31: a lista de compras não pede de novo a carta que já foi separada para um deck, mesmo que o estoque não a conte (032).
@@ -21,6 +23,7 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Adicionado
 
+- 2026-12-31: Pokémon parceiro: escolhido em uma lista de oito, evolui com 10 e com 30 decks entregues, com uma animação que aparece uma vez só, e comemora junto as insígnias novas (035).
 - 2026-12-31: insígnias: oito marcos do trabalho com decks, com estojo próprio, resumo no Painel e uma comemoração quando uma delas é ganha (034).
 - 2026-12-31: no Estoque, cada carta diz quantas cópias dá para vender sem desfalcar um deck encomendado, com filtro "Pode vender" e aviso ao tirar uma cópia que um deck usa (033).
 - 2026-12-31: tela de montagem: na venda em montagem, "Separar cartas" abre o checklist do deck, feito para o celular, com o que já foi separado, o que há no estoque, o que falta comprar e a troca por outra versão que a pessoa já tem (032).

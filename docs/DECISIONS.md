@@ -4,6 +4,20 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 035. Parceiro: um Pokémon por negócio, que evolui com as entregas
+
+2026-12-31 · Aceita pelo usuário, depois de ver o protótipo.
+
+- **Contexto:** o usuário quis completar as insígnias (034) com um Pokémon que evolui conforme os decks são entregues.
+- **Decisão:** oito linhas evolutivas fixas em `mascot/domain/mascot.ts`, conferidas na PokéAPI. A segunda forma chega com 10 entregas e a terceira com 30. O Riolu, que só tem duas formas, termina em Mega Lucario, a pedido do usuário; as demais não usam Mega. Ralts termina em Gardevoir.
+- **O que se guarda:** `mascots` tem o Pokémon, o maior estágio alcançado e o maior comemorado. Os estágios são do negócio: trocar não perde progresso nem repete comemoração, e cancelar uma entrega só aumenta o que falta.
+- **Primeira escolha:** começa na forma que as entregas já dão, sem comemorar o que veio antes.
+- **Quando evolui:** como as insígnias, depois da gravação e fora da transação, mas em conferência separada: continua com o estojo completo, e a falha de uma não atrapalha a outra.
+- **Uma janela só:** primeiro as insígnias, depois a evolução; fechar a primeira leva à segunda. Vários estágios de uma vez viram uma evolução, até o mais alto. O menu só mostra a forma nova quando a janela fecha.
+- **Lugar:** canto de baixo do menu, no lugar do filhote que mudava com o deck mais vendido. No celular e em janela baixa, uma faixa no Painel. As cores da página continuam seguindo o deck. No Deck Builder, o time do deck ocupa o canto.
+- **Alternativas:** um brilho dourado no Lucario com 30 entregas, feito e trocado pelo Mega; um personagem do usuário ao lado do Pokémon, desenhado e descartado por ele; apelido, deixado fora; consultar a linha evolutiva na PokéAPI durante o uso, descartada pela dependência externa.
+- **Limites:** se a página fechar entre a resposta do servidor e a janela, a animação se perde, mas a forma nova fica. Trocar de aba por mais de 10 s com a evolução aberta atualiza o menu antes de ela fechar. Tirar uma linha da lista deixa sem parceiro quem a escolheu.
+
 ## 034. Insígnias: permanentes, decididas depois da gravação
 
 2026-12-31 · Aceita pelo usuário, depois de ver o protótipo.

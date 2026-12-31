@@ -26,6 +26,7 @@ erDiagram
   card_stock ||--o{ stock_movements : muda
   sales |o--o{ stock_movements : baixa
   businesses ||--o{ badge_awards : conquista
+  businesses ||--o| mascots : escolhe
 ```
 
 ## Identidade (Better Auth)
@@ -90,6 +91,10 @@ Todas têm `business_id` obrigatório.
 ### Insígnias
 
 **badge_awards:** uma linha por insígnia ganha no negócio, com `earned_at` e `celebrated_at`, vazia até a comemoração aparecer. A chave (negócio, insígnia) impede ganhar duas vezes. Só recebe inclusões e já guarda a data, então não há cópia em `audit_log`. O progresso não é gravado (034).
+
+### Parceiro
+
+**mascots:** no máximo uma linha por negócio. `pokemon` é a chave da linha evolutiva no código; `stage`, o maior estágio alcançado, e `celebrated_stage`, o maior já comemorado. O banco só aceita de 1 a 3, com o comemorado até o alcançado. Os estágios nunca descem. Troca de Pokémon não vai para `audit_log`: não afeta o negócio (035).
 
 **expenses:** `spent_on`, `category`, `description`, `amount_cents`.
 

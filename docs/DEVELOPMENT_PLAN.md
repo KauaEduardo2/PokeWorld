@@ -2,9 +2,11 @@
 
 ## Onde paramos
 
+2026-12-31: **Pokémon parceiro (035)** pronto, vindo da branch `feature/mascote` e reunido na `develop`; o usuário já viu a animação, falta usar com entregas reais. A tabela `mascots` está nos dois bancos, criada depois de um backup restaurado e conferido (`backups/pokeworld-antes-do-parceiro-20261231.sql`). O protótipo está em `docs/design/previas/mascote.html`, só no disco.
+
 2026-12-31: **insígnias (034)** prontas, vindas da branch `feature/insignias` e reunidas na `develop`; falta o usuário conferir. A tabela `badge_awards` está nos dois bancos, criada depois de um backup restaurado e conferido (`backups/pokeworld-antes-das-insignias-20261231.sql`). Ideia futura dele: um perfil na parte de baixo do menu, que poderia receber o estojo.
 
-**Na limpeza do banco antes do uso real:** apagar também as insígnias ganhas com os dados de teste (tabela `badge_awards`), junto com vendas, compras e estoque. Se as vendas ficarem, as insígnias voltam sozinhas.
+**Na limpeza do banco antes do uso real:** apagar também as insígnias ganhas com os dados de teste (tabela `badge_awards`), junto com vendas, compras e estoque. Se as vendas ficarem, as insígnias voltam sozinhas. O estágio do parceiro também precisa voltar ao começo: apagar a linha de `mascots`, depois das vendas; ele escolhe de novo e começa na primeira forma.
 
 2026-12-31: **cartas livres no Estoque (033)** prontas, vindas da branch `feature/cartas-livres` e reunidas na `develop`; falta o usuário conferir com as encomendas dele. Sem migração. Se ele gostar da nova janela da carta, dá para levá-la a Cartas e Comprar.
 
@@ -14,7 +16,7 @@
 
 Antes: **lista de compras e registro de compra (031)** prontos, vindos da branch `feature/lista-de-compras` e reunidos na `develop`, criada a partir da `main` a pedido do usuário. A `main` tem o que veio antes, até o Estoque (030). Trabalho novo parte da `develop`.
 
-**Migrações:** todas estão aplicadas em `pokeworld` e `pokeworld_test`. As de compras, de montagem e de insígnias foram aplicadas depois de um backup restaurado e conferido tabela a tabela. Servidor de desenvolvimento aberto antes de uma migração precisa ser reiniciado.
+**Migrações:** todas estão aplicadas em `pokeworld` e `pokeworld_test`. As de compras, de montagem, de insígnias e do parceiro foram aplicadas depois de um backup restaurado e conferido tabela a tabela. Servidor de desenvolvimento aberto antes de uma migração precisa ser reiniciado.
 
 **Falta conferir:** a colagem da imagem da wishlist em um grupo real do WhatsApp e, na tela de Vendas, o selo "Trocada".
 
