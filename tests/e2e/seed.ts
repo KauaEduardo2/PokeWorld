@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { saveCatalog } from "@/modules/catalog/server/sync";
+import { badges } from "@/modules/badges/domain/badge";
 import { auth } from "@/modules/identity/server/auth";
 import { createFirstAdministrator } from "@/modules/identity/server/first-administrator";
 import { businessDay, dayToDate } from "@/shared/date";
@@ -20,6 +21,7 @@ await db.card.update({ where: { id: retired }, data: { active: false } });
 
 const admin = await db.user.findFirstOrThrow({ include: { members: true } });
 await seedBusiness(admin.members[0]!.organizationId);
+await seedAwards(admin.members[0]!.organizationId);
 mkdirSync("test-results/sessions", { recursive: true });
 for (const shop of shops) {
   const business = await db.organization.create({
@@ -30,6 +32,8 @@ for (const shop of shops) {
   // Outra versão da Dragapult ex, para trocar na montagem.
   if (shop === "montagem") await db.cardStock.create({ data: { businessId: business.id, cardId: "sv06-200", quantity: 2 } });
   if (shop === "cartas-livres" || shop === "janela-da-carta") await seedPicks(business.id);
+  if (shop.startsWith("insignias")) await pickWholeDeck(business.id);
+  else if (shop !== "vazia") await seedAwards(business.id);
   writeFileSync(sessionFile(shop), JSON.stringify(await signInAt(business.id)));
 }
 await db.$disconnect();
@@ -83,6 +87,19 @@ async function seedPicks(businessId: string) {
   }
   const picked = { "me01-076": 1, "me01-072": 1, "me01-075": 3 };
   await db.salePick.createMany({ data: Object.entries(picked).map(([cardId, quantity]) => ({ businessId, saleNumber: 84, cardId, quantity })) });
+}
+
+/** As vendas de exemplo já dariam insígnias: comemoradas aqui, a janela não aparece no meio dos outros testes. */
+async function seedAwards(businessId: string) {
+  const earnedAt = new Date("2026-06-15T15:00:00Z");
+  const missing = ["collection", "buyer"];
+  await db.badgeAward.createMany({ data: badges.filter(({ id }) => !missing.includes(id)).map(({ id }) => ({ businessId, badge: id, earnedAt, celebratedAt: earnedAt })) });
+}
+
+/** A venda 84, em montagem, com tudo separado: falta só concluir. */
+async function pickWholeDeck(businessId: string) {
+  const lines = await db.saleCard.findMany({ where: { businessId, saleNumber: 84 }, select: { cardId: true, quantity: true } });
+  await db.salePick.createMany({ data: lines.map(({ cardId, quantity }) => ({ businessId, saleNumber: 84, cardId: cardId!, quantity })) });
 }
 
 /** De nenhuma a sete cópias: cobre pilha, falta e reserva para as encomendas. */
