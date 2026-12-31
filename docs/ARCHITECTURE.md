@@ -49,7 +49,8 @@ src/
     sales/  expenses/  dashboard/
     stock/             cartas que o negócio tem e o histórico delas
     purchases/         lista de compras, registro e volta de uma compra
-    badges/            insígnias: regras, conquista, estojo e comemoração
+    badges/            insígnias: regras, conquista, estojo e a comemoração, que inclui a evolução do parceiro
+    mascot/            Pokémon parceiro: linhas evolutivas, estágios, escolha e evolução
     wishlist/          imagem PNG de uma lista curta, sem gravar nada
     deck-builder/      montagem de um deck, sem gravar nada
     workspace/         cartas, custos e vendas carregados, compartilhados pelas telas
@@ -61,7 +62,7 @@ src/
 prisma/  tests/
 ```
 
-- Dependência em um só sentido: Painel → Compras → Vendas → Estoque → Decks → Catálogo. Compras também usa a imagem da Wishlist. As telas do Estoque são a exceção: mostram o que os decks seguram, com a conta de `sales/domain/demand.ts` e duas peças de `sales/ui`. `stock/domain` e `stock/server` nunca importam de Vendas; recebem a conta pronta. Insígnias lê Vendas, Estoque e Compras; só as `actions.ts` deles a chamam, por `runRewardedAction`, depois da gravação. Os módulos importam arquivos uns dos outros direto, e o sentido depende de revisão. O lint só impede que `app/` e `ui/` acessem o banco.
+- Dependência em um só sentido: Painel → Compras → Vendas → Estoque → Decks → Catálogo. Compras também usa a imagem da Wishlist. As telas do Estoque são a exceção: mostram o que os decks seguram, com a conta de `sales/domain/demand.ts` e duas peças de `sales/ui`. `stock/domain` e `stock/server` nunca importam de Vendas; recebem a conta pronta. Insígnias lê Vendas, Estoque e Compras; só as `actions.ts` deles a chamam, por `runRewardedAction`, depois da gravação. Insígnias chama o Parceiro, que nunca importa dela: ele conta as entregas direto no banco e, na tela, usa as vendas do `workspace`. Os módulos importam arquivos uns dos outros direto, e o sentido depende de revisão. O lint só impede que `app/` e `ui/` acessem o banco.
 - Toda alteração passa por: sessão → negócio e permissão → validação → caso de uso → transação.
 - Dinheiro é inteiro em centavos. O servidor recalcula tudo.
 - As telas gravam por *server actions* (`server/actions.ts` de cada módulo), sempre dentro de `runAction`: sessão, validação com Zod e resposta `{ ok, value | error }`. Só recusa prevista (`BusinessError`) chega à tela; o resto vai para o log.

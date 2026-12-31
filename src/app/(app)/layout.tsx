@@ -1,8 +1,10 @@
 import { Celebration } from "@/modules/badges/ui/celebration";
 import { loadCatalog } from "@/modules/catalog/server/catalog";
-import { ClimateProvider, Companion } from "@/modules/dashboard/ui/climate";
+import { ClimateProvider } from "@/modules/dashboard/ui/climate";
 import { requireBusinessContext } from "@/modules/identity/server/context";
 import { SignOutButton } from "@/modules/identity/ui/sign-out-button";
+import { readMascot } from "@/modules/mascot/server/mascot";
+import { MenuPartner } from "@/modules/mascot/ui/partner";
 import { listSales } from "@/modules/sales/server/sales";
 import { WorkspaceProvider } from "@/modules/workspace/store";
 import { businessDay } from "@/shared/date";
@@ -12,7 +14,7 @@ import { menuCornerId } from "@/shared/ui/menu-corner";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const business = await requireBusinessContext();
-  const [catalog, sales] = await Promise.all([loadCatalog(business), listSales(business)]);
+  const [catalog, sales, mascot] = await Promise.all([loadCatalog(business), listSales(business), readMascot(business)]);
 
   return (
     <WorkspaceProvider data={{ ...catalog, sales, today: businessDay() }}>
@@ -25,11 +27,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
             <MainNav />
             <div className="md:mt-auto">
-              {/* Uma página pode pôr aqui o próprio enfeite, no lugar do filhote. */}
+              {/* Uma página pode pôr aqui o próprio enfeite, no lugar do parceiro. */}
               <div id={menuCornerId} className="peer hidden md:tall:block" />
-              <div className="tall:peer-[:not(:empty)]:hidden">
-                <Companion />
-              </div>
+              <MenuPartner mascot={mascot} />
               <SignOutButton />
             </div>
           </header>
@@ -38,7 +38,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             {children}
           </main>
         </div>
-        <Celebration />
+        <Celebration mascot={mascot} />
       </ClimateProvider>
     </WorkspaceProvider>
   );

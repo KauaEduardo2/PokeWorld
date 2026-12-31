@@ -8,6 +8,7 @@ export async function resetTestDatabase() {
   if (!row?.name.endsWith("_test")) throw new Error(`Recusado: "${row?.name}" não é banco de testes.`);
 
   await db.$transaction([
+    db.mascot.deleteMany(),
     db.badgeAward.deleteMany(),
     db.stockMovement.deleteMany(),
     db.purchaseCard.deleteMany(),

@@ -15,7 +15,7 @@ import { Trail } from "./trail";
 
 const MONTHS = 6;
 
-export function DashboardView({ badges }: { badges: React.ReactNode }) {
+export function DashboardView({ partner, badges }: { partner: React.ReactNode; badges: React.ReactNode }) {
   const { sales, today } = useWorkspace();
   const months = lastMonths(today, MONTHS).map((month) => ({ month, ...periodTotals(sales, ...monthRange(month)) }));
   const [previous, current] = months.slice(-2);
@@ -41,6 +41,7 @@ export function DashboardView({ badges }: { badges: React.ReactNode }) {
           ]}
         />
       </div>
+      {partner}
       {badges}
       <div className="grid gap-12 border-t border-line px-3 py-8 md:px-8 xl:grid-cols-[1.5fr_1fr]">
         <section>

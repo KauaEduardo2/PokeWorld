@@ -36,6 +36,10 @@ export function Dialog({ label, onClose, size = "medium", children }: DialogProp
         event.preventDefault();
         onClose();
       }}
+      // Com Esc repetido, o navegador fecha sem perguntar. Se quem usa a janela não a tirou, ela volta: pode estar salvando.
+      onClose={() => {
+        if (ref.current && !ref.current.open) ref.current.showModal();
+      }}
       // Só o fundo tem o próprio <dialog> como alvo: o conteúdo ocupa toda a área interna.
       // O clique precisa começar e terminar nele: selecionar um texto e soltar fora não fecha a janela.
       onPointerDown={(event) => {
