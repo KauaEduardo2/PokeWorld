@@ -4,6 +4,19 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 036. Testar mão: conta exata, em janela, sem gravar
+
+2026-12-31 · Aceita pelo usuário, depois de ver o protótipo
+
+- **Contexto:** ver no Deck Builder se o deck abre bem e qual a chance de a mão inicial vir sem Pokémon Básico.
+- **Decisão:** as regras ficam em `decks/domain/opening-hand.ts`, com o sorteio recebido de fora, para servirem também a uma futura página de treino. A chance é a conta exata, C(60 − B, 7) ÷ C(60, 7), e não simulação. Os 6 prêmios saem sempre, virados. Mão sem Básico espera o toque da pessoa.
+- **Janela, e não página:** é uma conferida rápida no meio da montagem. No celular, ocupa a tela inteira.
+- **Fóssil não conta:** o livro de regras oficial diz que, na mão, ele não é Pokémon Básico, e o FAQ oficial japonês diz que não pode ser colocado na preparação.
+- **Cinderace (MEG 28):** é Estágio 2, mas a habilidade permite começar com ele. A mão continua "Sem Pokémon Básico", com o aviso, e a tela mostra uma segunda chance contando com ele. É reconhecido por uma lista fixa de cartas; em 2026-12-31 era o único caso nos textos do catálogo.
+- **Estágio desconhecido:** a chance vira "Incerta", com o nome da carta. Hoje nenhum Pokémon está assim.
+- **Alternativas:** página própria e mão no lugar do catálogo, descartadas por atrapalhar a montagem ou encolher as cartas; chance de abrir com uma carta escolhida, deixada para depois.
+- **Consequência:** outra carta com efeito parecido, ou uma reimpressão do Cinderace, precisa ser incluída à mão em `starterIds`.
+
 ## 035. Parceiro: um Pokémon por negócio, que evolui com as entregas
 
 2026-12-31 · Aceita pelo usuário, depois de ver o protótipo.

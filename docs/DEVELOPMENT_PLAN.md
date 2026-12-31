@@ -2,6 +2,8 @@
 
 ## Onde paramos
 
+2026-12-31: **Testar mão (036)** pronto, vindo da branch `feature/mao-inicial` e reunido na `develop`; falta o usuário conferir com os decks dele. Sem migração. O protótipo está em `docs/design/previas/mao-inicial.html`, só no disco. Ideias para depois: a chance de abrir com uma carta escolhida e a página "Treino", que reaproveitaria as mesmas regras.
+
 2026-12-31: **Pokémon parceiro (035)** pronto, vindo da branch `feature/mascote` e reunido na `develop`; o usuário já viu a animação, falta usar com entregas reais. A tabela `mascots` está nos dois bancos, criada depois de um backup restaurado e conferido (`backups/pokeworld-antes-do-parceiro-20261231.sql`). O protótipo está em `docs/design/previas/mascote.html`, só no disco.
 
 2026-12-31: **insígnias (034)** prontas, vindas da branch `feature/insignias` e reunidas na `develop`; falta o usuário conferir. A tabela `badge_awards` está nos dois bancos, criada depois de um backup restaurado e conferido (`backups/pokeworld-antes-das-insignias-20261231.sql`). Ideia futura dele: um perfil na parte de baixo do menu, que poderia receber o estojo.
