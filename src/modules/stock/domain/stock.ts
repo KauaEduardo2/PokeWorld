@@ -55,6 +55,23 @@ export function neededCopies(lists: readonly (readonly DeckCard[])[]): ReadonlyM
   return needed;
 }
 
+/** O que as encomendas abertas querem de uma carta. A conta vem pronta das vendas. */
+export type CardDemand = {
+  /** Cópias que os decks encomendados seguram, separadas ou não. */
+  reserved: number;
+  /** Das seguradas, as que já estão nos decks. */
+  packed: number;
+  /** Cópias que os orçamentos pedem: sem confirmação, não seguram nada. */
+  quoted: number;
+};
+
+/** Quantas cópias dá para vender sem desfalcar um deck encomendado. `miscounted`: já saíram mais do que o estoque conta. */
+export const availability = (quantity: number, { reserved, packed }: CardDemand) => ({
+  free: Math.max(0, quantity - reserved),
+  missing: Math.max(0, reserved - quantity),
+  miscounted: packed > quantity,
+});
+
 /** O que falta para completar uma lista. `owned` traz só as cartas que há. */
 export const shortfall = (cards: readonly DeckCard[], owned: Readonly<Record<string, number>>) =>
   cards.flatMap(({ cardId, quantity }) => {
@@ -74,16 +91,17 @@ export const sparePrints = (card: Card, cards: readonly Card[], stock: StockInde
     .map((other) => ({ card: other, copies: copiesOf(stock, other.id) - (needed.get(other.id) ?? 0) }))
     .filter(({ copies }) => copies > 0);
 
-export const situations = [["", "Tudo que tenho"], ["faltam", "Faltam para encomendas"], ["quatro", "4 cópias ou mais"], ["uma", "Só 1 cópia"]] as const;
+export const situations = [["", "Tudo que tenho"], ["vender", "Pode vender"], ["faltam", "Faltam para encomendas"], ["quatro", "4 cópias ou mais"], ["uma", "Só 1 cópia"]] as const;
 export const orders = [["", "Mexidas por último"], ["mais", "Mais cópias"], ["nome", "Nome"], ["expansao", "Por expansão"]] as const;
 
 export type StockFilter = BasicFilter & { situation: string; order: string };
 
 /** `all`: o catálogo inteiro, para adicionar; sem ele, só o que há no estoque ou falta para as encomendas. */
-export function filterStock(cards: readonly Card[], stock: StockIndex, needed: ReadonlyMap<string, number>, filter: StockFilter, { all = false } = {}) {
+export function filterStock(cards: readonly Card[], stock: StockIndex, needed: ReadonlyMap<string, number>, demands: ReadonlyMap<string, CardDemand>, filter: StockFilter, { all = false } = {}) {
   const fits = (card: Card) => {
     if (all) return true;
     const quantity = copiesOf(stock, card.id);
+    if (filter.situation === "vender") return quantity > (demands.get(card.id)?.reserved ?? 0);
     if (filter.situation === "faltam") return quantity < (needed.get(card.id) ?? 0);
     if (filter.situation === "quatro") return quantity >= 4;
     if (filter.situation === "uma") return quantity === 1;

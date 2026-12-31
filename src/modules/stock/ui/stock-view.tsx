@@ -3,13 +3,15 @@
 import { useMemo, useState } from "react";
 import { setNames } from "@/modules/catalog/domain/card";
 import { CategoryTabs } from "@/modules/catalog/ui/category-tabs";
+import { cardDemands, noDemand } from "@/modules/sales/domain/demand";
+import type { SalePick } from "@/modules/sales/domain/picking";
 import { useWorkspace } from "@/modules/workspace/store";
 import { ResultCount, SearchField, SelectField } from "@/shared/ui/filters";
 import { EmptyState, pageClass } from "@/shared/ui/page";
 import { ShowMore } from "@/shared/ui/show-more";
 import { toneOf, toneStyle } from "@/shared/ui/tone";
 import { useUrlFilters } from "@/shared/ui/use-url-filters";
-import { boxCards, filterStock, orders, situations, stockTotals } from "../domain/stock";
+import { boxCards, copiesOf, filterStock, orders, situations, stockTotals } from "../domain/stock";
 import { AddCards } from "./add-cards";
 import { HistoryDialog, StockCardDialog } from "./dialogs";
 import { StockCard } from "./stock-card";
@@ -22,9 +24,11 @@ const keys = ["modo", "busca", "expansao", "categoria", "situacao", "ordem"] as 
 const addingOrders = [["", "Por expansão"], ...orders.filter(([key]) => key === "mais" || key === "nome")] as const;
 
 /** As cartas que a pessoa tem em casa. "Adicionar" mostra o catálogo inteiro, com as mesmas quantidades. */
-export function StockView({ data }: { data: StockData }) {
-  const { cards, cardIndex, marks, neededCopies } = useWorkspace();
+export function StockView({ data, picks }: { data: StockData; picks: readonly SalePick[] }) {
+  const { cards, cardIndex, sales, marks, neededCopies } = useWorkspace();
   const stock = useStock(data);
+  const demands = useMemo(() => cardDemands(sales, picks), [sales, picks]);
+  const demandOf = (cardId: string) => demands.get(cardId) ?? noDemand;
   const { values, set, remove, query, resetCount } = useUrlFilters(keys);
   const [openId, setOpenId] = useState<string | null>(null);
   const [history, setHistory] = useState(false);
@@ -44,10 +48,11 @@ export function StockView({ data }: { data: StockData }) {
         cards,
         new Map([...stock.index, ...arranged.stock]),
         neededCopies,
+        demands,
         { search: values.busca, set: values.expansao, category: values.categoria, situation: values.situacao, order: values.ordem },
         { all: adding },
       ),
-    [cards, stock.index, arranged.stock, neededCopies, values.busca, values.expansao, values.categoria, values.situacao, values.ordem, adding],
+    [cards, stock.index, arranged.stock, neededCopies, demands, values.busca, values.expansao, values.categoria, values.situacao, values.ordem, adding],
   );
   const sets = useMemo(() => [["", "Todas"] as const, ...setNames(cards).map((name) => [name, name] as const)], [cards]);
 
@@ -83,15 +88,17 @@ export function StockView({ data }: { data: StockData }) {
       {found.length > 0 ? (
         <ShowMore key={query} items={found} step={48}>
           {(visible) => (
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-8 pr-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+            <ul className="-mb-8 grid grid-cols-2 gap-x-6 pr-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
               {visible.map((card) => (
-                <StockCard key={card.id} card={card} stock={stock} needed={neededCopies.get(card.id) ?? 0} marks={marks} fade={!adding} onOpen={() => setOpenId(card.id)} />
+                <StockCard key={card.id} card={card} stock={stock} demand={demandOf(card.id)} before={copiesOf(arranged.stock, card.id)} marks={marks} fade={!adding} onOpen={() => setOpenId(card.id)} />
               ))}
             </ul>
           )}
         </ShowMore>
       ) : values.situacao === "faltam" && !adding ? (
         <EmptyState title="Não falta nenhuma carta para as encomendas" />
+      ) : values.situacao === "vender" && !adding ? (
+        <EmptyState title="Nenhuma carta para vender com esses filtros" />
       ) : filtered || adding ? (
         <EmptyState title="Nenhuma carta com esses filtros" />
       ) : (
@@ -104,7 +111,7 @@ export function StockView({ data }: { data: StockData }) {
       )}
 
       {history && <HistoryDialog revision={stock.revision} onClose={() => setHistory(false)} />}
-      {open && <StockCardDialog card={open} stock={stock} onClose={() => setOpenId(null)} />}
+      {open && <StockCardDialog card={open} stock={stock} demand={demandOf(open.id)} onClose={() => setOpenId(null)} />}
     </section>
   );
 }

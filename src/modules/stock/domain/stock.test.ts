@@ -10,8 +10,9 @@ const dragapult = "sv06-130";
 const ultraBall = "me01-131";
 const stock: StockIndex = new Map([[dreepy, { quantity: 4, movedAt: 1 }], [dragapult, { quantity: 1, movedAt: 3 }], [ultraBall, { quantity: 0, movedAt: 9 }]]);
 const needed = neededCopies([[{ cardId: dragapult, quantity: 2 }, { cardId: ultraBall, quantity: 1 }], [{ cardId: dragapult, quantity: 1 }]]);
+const demands = new Map([[dreepy, { reserved: 3, packed: 0, quoted: 9 }], [dragapult, { reserved: 1, packed: 1, quoted: 0 }]]);
 const all: StockFilter = { search: "", set: "", category: "", situation: "", order: "" };
-const find = (changes: Partial<StockFilter> = {}, options = {}) => filterStock(exampleCards, stock, needed, { ...all, ...changes }, options).map((card) => card.id);
+const find = (changes: Partial<StockFilter> = {}, options = {}) => filterStock(exampleCards, stock, needed, demands, { ...all, ...changes }, options).map((card) => card.id);
 
 describe("consulta do estoque", () => {
   it("soma cópias e cartas diferentes, sem contar a que acabou", () => {
@@ -30,6 +31,11 @@ describe("consulta do estoque", () => {
   it("soma o que as encomendas pedem e aponta o que falta, inclusive o que não há", () => {
     expect(needed.get(dragapult)).toBe(3);
     expect(find({ situation: "faltam" }).toSorted()).toEqual([ultraBall, dragapult].toSorted());
+  });
+  it("mostra só as que dá para vender: orçamento não segura carta", () => {
+    expect(find({ situation: "vender" })).toEqual([dreepy]);
+    // Carta que nenhuma encomenda pede está toda livre.
+    expect(filterStock(exampleCards, stock, needed, new Map(), { ...all, situation: "vender" }).map((card) => card.id)).toEqual([dragapult, dreepy]);
   });
   it("para adicionar, mostra o catálogo inteiro e ignora a situação", () => {
     expect(find({ situation: "uma" }, { all: true })).toHaveLength(exampleCards.length);
