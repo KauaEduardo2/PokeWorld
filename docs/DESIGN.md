@@ -19,6 +19,7 @@ Isso atende aos dois pedidos ao mesmo tempo: presença do universo sem enfeite e
 
 ## Elementos de assinatura
 
+- **Logo:** `Logo`, em `shared/ui`: letras tortas com contorno grosso, um "o" que é Poké Bola e outro que é bola e mundo, raio no acento e folha. Desenho próprio, não a marca oficial. No celular fica em 48 px de altura, para não mudar o `--chrome`. O nome do negócio saiu do menu, a pedido do usuário; repensar quando houver mais de um negócio.
 - **Cena:** header com paisagem em camadas, Pokémon colorido à frente da carta e um único número grande. Uma por tela.
 - **Escolha do clima:** os decks mais vendidos aparecem na header; clicar em um troca Pokémon, carta e cores da página.
 - **Filhote:** a primeira forma da linha evolutiva acompanha no canto do menu (só no computador).
