@@ -8,6 +8,7 @@ import { buildCoverIndex } from "@/modules/decks/domain/cover";
 import { summarizeDeck, type DeckList } from "@/modules/decks/domain/deck";
 import { buildListIndex } from "@/modules/decks/domain/import-list";
 import { bestSellers, isOpen, saleFigures, type Sale, type SaleDetail } from "@/modules/sales/domain/sale";
+import { neededCopies } from "@/modules/stock/domain/stock";
 import { monthRange } from "@/shared/date";
 import type { ActionResult } from "@/shared/errors";
 
@@ -84,6 +85,7 @@ function useWorkspaceState({ cards: loadedCards, marks, sales: loadedSales, toda
     const openSales = sales.filter(isOpen);
     const knows = (sale: SaleDetail) => sale.list.cards.every((card) => cardIndex.has(card.cardId));
     const linesOf = (sale: Sale) => sale.list?.cards ?? [];
+    const needed = neededCopies(openSales.map(linesOf));
 
     return {
       cards,
@@ -97,7 +99,9 @@ function useWorkspaceState({ cards: loadedCards, marks, sales: loadedSales, toda
       figuresOf: (sale: Pick<Sale, "list" | "soldCostCents" | "priceCents">) => saleFigures(sale, cardIndex, marks),
       bestOfMonth: bestSellers(sales, monthRange(today.slice(0, 7))[0]),
       /** Cartas das encomendas abertas. */
-      neededCards: new Set(openSales.flatMap((sale) => linesOf(sale).map((card) => card.cardId))),
+      neededCards: new Set(needed.keys()),
+      /** Quantas cópias de cada carta as encomendas abertas pedem. */
+      neededCopies: needed,
       /** Encomendas abertas que levam a carta. */
       openSalesWith: (cardId: string) =>
         openSales.flatMap((sale) => {

@@ -26,11 +26,12 @@ model User {
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at")
 
-  sessions    Session[]
-  accounts    Account[]
-  members     Member[]
-  invitations Invitation[]
-  auditLogs   AuditLog[]
+  sessions       Session[]
+  accounts       Account[]
+  members        Member[]
+  invitations    Invitation[]
+  auditLogs      AuditLog[]
+  stockMovements StockMovement[]
 
   @@map("users")
 }
@@ -106,11 +107,13 @@ model Organization {
   metadata  String?  @db.Text
   createdAt DateTime @default(now()) @map("created_at")
 
-  members     Member[]
-  invitations Invitation[]
-  auditLogs   AuditLog[]
-  cardCosts   CardCost[]
-  sales       Sale[]
+  members        Member[]
+  invitations    Invitation[]
+  auditLogs      AuditLog[]
+  cardCosts      CardCost[]
+  sales          Sale[]
+  stock          CardStock[]
+  stockMovements StockMovement[]
 
   @@map("businesses")
 }
@@ -223,10 +226,11 @@ model Card {
   active         Boolean  @default(true)
   updatedAt      DateTime @updatedAt @map("updated_at")
 
-  set       CardSet    @relation(fields: [setId], references: [id], onDelete: Restrict)
+  set       CardSet     @relation(fields: [setId], references: [id], onDelete: Restrict)
   costs     CardCost[]
   saleCards SaleCard[]
   covers    Sale[]
+  stock     CardStock[]
 
   @@unique([setId, number])
   @@map("cards")
@@ -296,9 +300,10 @@ model Sale {
   createdAt    DateTime  @default(now()) @map("created_at")
   updatedAt    DateTime  @updatedAt @map("updated_at")
 
-  business  Organization @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  coverCard Card?        @relation(fields: [coverCardId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  cards     SaleCard[]
+  business       Organization    @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  coverCard      Card?           @relation(fields: [coverCardId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  cards          SaleCard[]
+  stockMovements StockMovement[]
 
   @@id([businessId, number])
   @@unique([businessId, creationKey])
@@ -331,4 +336,53 @@ model SaleCard {
   @@id([businessId, saleNumber, position])
   @@index([cardId])
   @@map("sale_cards")
+}
+
+// ---------------------------------------------------------------------------
+// Estoque de cada negócio. Regras de valor (CHECK) só na migração.
+// ---------------------------------------------------------------------------
+
+/// Quantas cópias de uma impressão o negócio tem agora. Ao acabar, a linha fica com zero: o histórico aponta para ela.
+model CardStock {
+  businessId String   @map("business_id")
+  cardId     String   @map("card_id") @db.VarChar(64)
+  quantity   Int      @db.UnsignedInt
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  business  Organization    @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  card      Card            @relation(fields: [cardId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  movements StockMovement[]
+
+  @@id([businessId, cardId])
+  @@index([cardId])
+  @@map("card_stock")
+}
+
+/// Cada entrada ou saída. Só recebe inclusões; a soma de `delta` é sempre a quantidade atual.
+model StockMovement {
+  id           BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  businessId   String   @map("business_id")
+  cardId       String   @map("card_id") @db.VarChar(64)
+  delta        Int
+  balanceAfter Int      @map("balance_after") @db.UnsignedInt
+  /// "manual", "count", "list", "sale" ou "sale_return".
+  reason       String   @db.VarChar(16)
+  /// Só nas saídas e devoluções de uma venda.
+  saleNumber   Int?     @map("sale_number") @db.UnsignedInt
+  /// Gerada pela tela: o mesmo envio repetido não vale duas vezes.
+  operationKey String   @map("operation_key") @db.Char(36)
+  userId       String?  @map("user_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  business Organization @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  stock    CardStock    @relation(fields: [businessId, cardId], references: [businessId, cardId], onDelete: Restrict, onUpdate: Restrict)
+  sale     Sale?        @relation(fields: [businessId, saleNumber], references: [businessId, number], onDelete: Restrict, onUpdate: Restrict)
+  user     User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([businessId, operationKey, cardId])
+  @@index([businessId, id])
+  @@index([businessId, cardId, id])
+  @@index([businessId, saleNumber])
+  @@index([userId])
+  @@map("stock_movements")
 }

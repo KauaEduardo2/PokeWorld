@@ -42,14 +42,14 @@ const toCard = (row: Prisma.CardGetPayload<{ include: typeof withSet }>, ownCent
 
 /**
  * Cartas em uso, das expansões mais novas para as mais antigas, com o custo deste negócio.
- * Inclui as que saíram de uso mas estão em alguma venda dele: sem elas, a venda antiga não abriria.
+ * Inclui as que saíram de uso mas estão em alguma venda ou no estoque dele: sem elas, a venda antiga não abriria e a carta sumiria do estoque.
  */
 export async function loadCatalog({ businessId }: BusinessContext): Promise<{ cards: Card[]; marks: string[]; loadedAt: number }> {
   const loadedAt = Date.now();
   const [marks, rows, costs] = await Promise.all([
     currentMarks(),
     db.card.findMany({
-      where: { OR: [{ active: true }, { saleCards: { some: { businessId } } }, { covers: { some: { businessId } } }] },
+      where: { OR: [{ active: true }, { saleCards: { some: { businessId } } }, { covers: { some: { businessId } } }, { stock: { some: { businessId, quantity: { gt: 0 } } } }] },
       orderBy: [{ set: { releaseDate: "desc" } }, { setId: "asc" }, { number: "asc" }],
       include: withSet,
     }),
