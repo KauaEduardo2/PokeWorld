@@ -1,9 +1,10 @@
 import { formatDay } from "@/shared/date";
 import { BackLink, pageClass } from "@/shared/ui/page";
 import { Scene } from "@/shared/ui/scene";
+import { GOLD } from "@/shared/ui/tone";
 import { badges, nearestBadge, progressText, type BadgeProgress } from "../domain/badge";
 import type { Award } from "../server/badges";
-import { BadgeArt, GOLD, HOLE } from "./badge-art";
+import { BadgeArt, HOLE } from "./badge-art";
 import { BadgeCase } from "./badge-case";
 
 export function BadgesView({ awards, progress }: { awards: readonly Award[]; progress: BadgeProgress }) {

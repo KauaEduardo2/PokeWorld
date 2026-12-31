@@ -1,5 +1,5 @@
 import { pickingProgress, picksOfSale, type SalePick } from "@/modules/sales/domain/picking";
-import { bestSellers, netProfit, periodTotals, type Sale } from "@/modules/sales/domain/sale";
+import { bestSellers, isDelivered, netProfit, periodTotals, type Sale } from "@/modules/sales/domain/sale";
 import { monthRange } from "@/shared/date";
 import { formatCents } from "@/shared/money";
 
@@ -18,7 +18,7 @@ export type BadgeFacts = {
 type Measure = { now: number; best: number };
 const same = (value: number): Measure => ({ now: value, best: value });
 
-const deliveredOnly = (sales: readonly Sale[]) => sales.filter((sale): sale is Sale & { deliveredOn: string } => sale.status === "delivered" && sale.deliveredOn !== null);
+const deliveredOnly = (sales: readonly Sale[]) => sales.filter((sale): sale is Sale & { deliveredOn: string } => isDelivered(sale) && sale.deliveredOn !== null);
 const countDelivered = ({ sales }: BadgeFacts) => same(deliveredOnly(sales).length);
 
 const isFullyPicked = (sale: Sale, picks: readonly SalePick[]) =>

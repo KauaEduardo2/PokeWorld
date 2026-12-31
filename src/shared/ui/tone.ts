@@ -12,6 +12,9 @@ const byEnergyType: Record<string, Tone> = {
   metal: gold, lightning: gold,
 };
 
+/** Dourado de medalha: bordas das insígnias e faíscas da evolução. */
+export const GOLD = "#f3cf6b";
+
 /** Tom da cena conforme o Pokémon. Sem Pokémon ou com tipo sem tom próprio, névoa. */
 export const toneOf = (card: { energyType: string | null } | null | undefined): Tone => byEnergyType[card?.energyType ?? ""] ?? mist;
 

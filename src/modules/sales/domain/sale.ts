@@ -61,6 +61,7 @@ export const isPlausibleDay = (day: string) => day >= "2000-01-01" && day.length
 
 export const isOpen = (sale: Pick<Sale, "status">) => sale.status !== "delivered" && sale.status !== "cancelled";
 export const canEdit = isOpen;
+export const isDelivered = (sale: Pick<Sale, "status">) => sale.status === "delivered";
 
 function assertMove(sale: Pick<Sale, "status">, to: SaleStatus) {
   if (!transitions[sale.status].includes(to)) throw new BusinessError(`Não dá para ir de ${statusLabels[sale.status]} para ${statusLabels[to]}.`);
@@ -104,7 +105,7 @@ export type PeriodTotals = { revenueCents: number; cardCostCents: number; salesC
 export function periodTotals(sales: readonly Sale[], from: string, to: string): PeriodTotals {
   const totals = { revenueCents: 0, cardCostCents: 0, salesCount: 0 };
   for (const sale of sales) {
-    if (sale.status !== "delivered" || !sale.deliveredOn || sale.soldCostCents === null || sale.deliveredOn < from || sale.deliveredOn > to) continue;
+    if (!isDelivered(sale) || !sale.deliveredOn || sale.soldCostCents === null || sale.deliveredOn < from || sale.deliveredOn > to) continue;
     totals.revenueCents += sale.priceCents;
     totals.cardCostCents += sale.soldCostCents;
     totals.salesCount += 1;
@@ -123,7 +124,7 @@ export type BestSeller = { key: string; name: string; coverCardId: string | null
 /** Entregues desde um dia, agrupadas pelo nome escrito. Nome e capa vêm da venda mais recente do grupo. */
 export function bestSellers(sales: readonly Sale[], from: string): BestSeller[] {
   const groups = new Map<string, BestSeller>();
-  for (const sale of sales.filter(({ status, deliveredOn }) => status === "delivered" && (deliveredOn ?? "") >= from).toSorted(newestFirst)) {
+  for (const sale of sales.filter((sale) => isDelivered(sale) && (sale.deliveredOn ?? "") >= from).toSorted(newestFirst)) {
     const key = normalizeText(sale.deckName);
     const group = groups.get(key) ?? { key, name: sale.deckName, coverCardId: sale.coverCardId, sold: 0 };
     groups.set(key, { ...group, coverCardId: group.coverCardId ?? sale.coverCardId, sold: group.sold + 1 });

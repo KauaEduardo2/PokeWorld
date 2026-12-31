@@ -1,7 +1,7 @@
 import { useId } from "react";
+import { GOLD } from "@/shared/ui/tone";
 import type { BadgeId } from "../domain/badge";
 
-export const GOLD = "#f3cf6b";
 const GOLD_DARK = "#a97a1e";
 export const HOLE = "#0c3b3d";
 const GHOST = "#d5d9e0";
