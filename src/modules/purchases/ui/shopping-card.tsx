@@ -8,9 +8,10 @@ import { CardImage } from "@/modules/catalog/ui/card-image";
 import { CardLayers } from "@/modules/catalog/ui/card-layers";
 import { LigaLink } from "@/modules/catalog/ui/liga-link";
 import type { SparePrint } from "@/modules/stock/domain/stock";
+import { MissingTag } from "@/modules/stock/ui/card-demand";
 import { SpareHint } from "@/modules/stock/ui/spare-hint";
-import { copies, NeedTag } from "@/modules/stock/ui/stock-card";
 import { formatCents } from "@/shared/money";
+import { copies } from "@/shared/text";
 import { Tag } from "@/shared/ui/tag";
 import type { DraftLine } from "../domain/purchase";
 import { estimatedCents, type ShoppingItem } from "../domain/shopping";
@@ -32,7 +33,7 @@ type ShoppingCardProps = {
 
 /** Uma carta que falta: quantas, para quem, quanto deve custar e o que foi pago por ela. */
 export function ShoppingCard({ item, spares, marks, line, onChange, onOpen }: ShoppingCardProps) {
-  const { card, missing, needed, free, uses } = item;
+  const { card, missing, needed, uses } = item;
   const row = useRef<HTMLLIElement>(null);
 
   /** O botão clicado some: o foco segue para o que apareceu no lugar dele. */
@@ -60,7 +61,7 @@ export function ShoppingCard({ item, spares, marks, line, onChange, onOpen }: Sh
       </button>
       <CardCaption card={card} marks={marks} />
       {missing > 0 ? (
-        <NeedTag quantity={free} needed={needed} />
+        <MissingTag missing={missing} needed={needed} />
       ) : (
         <Tag tone="success">Não falta mais</Tag>
       )}

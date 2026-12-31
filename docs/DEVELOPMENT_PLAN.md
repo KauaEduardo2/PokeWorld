@@ -2,6 +2,8 @@
 
 ## Onde paramos
 
+2026-12-31: **cartas livres no Estoque (033)** prontas, vindas da branch `feature/cartas-livres` e reunidas na `develop`; falta o usuário conferir com as encomendas dele. Sem migração. Se ele gostar da nova janela da carta, dá para levá-la a Cartas e Comprar.
+
 2026-12-31: **logo no menu**, escolhida pelo usuário entre três desenhos, vinda da branch `feature/logo-menu` e reunida na `develop`. A tela de entrar segue com o nome em texto. As outras opções estão em `docs/design/previas/logo`, só no disco.
 
 2026-12-31: **tela de montagem (032)** pronta, vinda da branch `feature/tela-de-montagem` e reunida na `develop`; falta o usuário usar com um deck real. O acesso pelo celular ficou fora, a pedido dele: hoje o sistema só abre neste computador, e abrir para a rede exige HTTPS (sem ele, criar vendas e copiar textos falham) e rever o banco, que aceita conexões da rede.

@@ -1,6 +1,7 @@
 const tones = {
   success: "bg-success-soft text-success-ink",
   info: "bg-info-soft text-info-ink",
+  neutral: "bg-neutral-soft text-neutral-ink",
   warning: "bg-warning-soft text-warning-ink",
 } as const;
 

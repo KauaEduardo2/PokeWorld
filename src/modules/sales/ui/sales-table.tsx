@@ -39,7 +39,7 @@ export function SalesTable({ sales, onCancel }: { sales: readonly Sale[]; onCanc
             <tr key={sale.id} className="transition-colors hover:bg-sky/40">
               <td>
                 <div className="flex items-center gap-2.5 md:gap-3.5">
-                  <SaleThumb cover={cover} />
+                  <SaleThumb cover={cover} className="max-sm:hidden" />
                   <div>
                     <Link href={`/vendas/${sale.id}`} className="text-link inline-flex min-h-11 items-center font-semibold">
                       {sale.deckName}

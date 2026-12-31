@@ -12,6 +12,24 @@ export type PickIndex = ReadonlyMap<string, number>;
 export const picksOfSale = (picks: readonly SalePick[], saleId: number): PickIndex =>
   new Map(picks.flatMap((pick) => (pick.saleId === saleId ? [[pick.cardId, pick.quantity] as const] : [])));
 
+/** Quantas cópias de cada carta a lista da venda pede. */
+export const listedCopies = ({ list }: Pick<Sale, "list">): PickIndex => new Map((list?.cards ?? []).map(({ cardId, quantity }) => [cardId, quantity]));
+
+/** Cópias que já estão no deck: em montagem, as separadas; em concluído, a lista inteira, sem somar as marcações que ficaram. */
+export function copiesInDeck(sale: Sale, picks: readonly SalePick[]): PickIndex {
+  if (sale.status === "done") return listedCopies(sale);
+  return sale.status === "assembling" ? picksOfSale(picks, sale.id) : new Map();
+}
+
+/** Junta, por carta, as vendas que a levam. */
+export function usesByCard(sales: readonly Sale[], copiesOfSale: (sale: Sale) => PickIndex): ReadonlyMap<string, CardUse[]> {
+  const uses = new Map<string, CardUse[]>();
+  for (const sale of sales) {
+    for (const [cardId, quantity] of copiesOfSale(sale)) uses.set(cardId, [...(uses.get(cardId) ?? []), { sale, quantity }]);
+  }
+  return uses;
+}
+
 /** Quanto do deck já foi separado. Linha sem carta definida conta como faltando: ninguém consegue separá-la. */
 export function pickingProgress({ cards, pendingLines }: Pick<DeckList, "cards" | "pendingLines">, picks: PickIndex) {
   const needed = new Map(cards.map(({ cardId, quantity }) => [cardId, quantity]));
@@ -51,18 +69,11 @@ export type PickingItem = {
 /** As cartas do deck com a situação de cada uma. Cópia separada para outro deck, ou em deck concluído, não está livre. */
 export function pickingItems(sale: { id: number; cards: readonly DeckCard[] }, picks: readonly SalePick[], sales: readonly Sale[], stock: StockIndex, index: CardIndex): PickingItem[] {
   const own = picksOfSale(picks, sale.id);
-  const others = sales.flatMap((other) => {
-    if (other.id === sale.id) return [];
-    if (other.status === "done") return [{ sale: other, copies: new Map((other.list?.cards ?? []).map(({ cardId, quantity }) => [cardId, quantity])) as PickIndex }];
-    return other.status === "assembling" ? [{ sale: other, copies: picksOfSale(picks, other.id) }] : [];
-  });
+  const others = usesByCard(sales.filter(({ id }) => id !== sale.id), (other) => copiesInDeck(other, picks));
   return sale.cards.map(({ cardId, quantity: needed }) => {
     const card = index.get(cardId);
     if (!card) throw new Error(`Carta ausente do catálogo: ${cardId}`);
-    const held = others.flatMap(({ sale: other, copies }) => {
-      const quantity = copies.get(cardId) ?? 0;
-      return quantity > 0 ? [{ sale: other, quantity }] : [];
-    });
+    const held = others.get(cardId) ?? [];
     const available = Math.max(0, copiesOf(stock, cardId) - countCopies(held));
     const picked = Math.min(needed, own.get(cardId) ?? 0);
     const left = needed - picked;

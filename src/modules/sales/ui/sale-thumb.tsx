@@ -4,10 +4,10 @@ import { artworkUrl } from "@/integrations/pokeapi/images";
 import type { Card } from "@/modules/catalog/domain/card";
 import { PokeBall } from "@/shared/ui/poke-ball";
 
-/** Miniatura da venda na lista: o desenho do Pokémon; sem ele, a carta inteira. Some no celular. */
-export function SaleThumb({ cover }: { cover: Card | undefined }) {
+/** Miniatura da venda na lista: o desenho do Pokémon; sem ele, a carta inteira. */
+export function SaleThumb({ cover, className = "" }: { cover: Card | undefined; className?: string }) {
   return (
-    <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center max-sm:hidden">
+    <span aria-hidden="true" className={`grid size-14 shrink-0 place-items-center ${className}`}>
       {cover?.pokemonId ? (
         <Image src={artworkUrl(cover.pokemonId)} alt="" width={112} height={112} className="size-full object-contain drop-shadow-sm" />
       ) : cover?.image ? (

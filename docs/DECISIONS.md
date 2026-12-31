@@ -4,6 +4,18 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 033. "Pode vender": o deck segura a lista inteira
+
+2026-12-31 · Aceita pelo usuário, depois de ver o protótipo. Ajusta a 030: o Estoque passa a dizer quantas cópias estão comprometidas, ainda sem reservar nada.
+
+- **Contexto:** quando pedem uma carta avulsa, o usuário precisa saber na hora quantas pode vender sem desfalcar um deck encomendado.
+- **Decisão:** pode vender = estoque menos o que os decks seguram. Em montagem, o deck segura o que a lista pede ou, se for mais, o que já foi separado; em concluído, a lista inteira, sem somar as marcações que ficaram. É só leitura: calculado na tela, sem migração.
+- **Diferença para a montagem (032):** lá a pergunta é "o que posso pegar para este deck?", e só o que outro deck já levou deixa de estar livre. Por isso o nome aqui é "Pode vender", e não "livres", palavra que a lista de compras usa com outro sentido.
+- **Orçamento:** não segura cartas. A carta só avisa quando o que sobra não cobre o que eles pedem.
+- **Tirar cópias de um deck:** avisa na própria carta quem fica sem, e não impede.
+- **Alternativa:** contar como livres as cópias ainda não separadas. Descartada: vendê-las desfalcaria o deck.
+- **Limites:** deck concluído com carta faltando mostra "Confira a contagem" mesmo com o estoque certo, porque a conta usa a lista inteira. Linha sem carta definida não entra na conta. O filtro "Faltam para encomendas" continua contando orçamentos.
+
 ## 032. Montagem: cartas separadas por venda, sem mexer no estoque
 
 2026-12-31 · Aceita pelo usuário, depois de ver o protótipo. Ajusta a 019 (concluído pode voltar para em montagem), a 030 (carta separada deixa de ser livre para outro deck) e a 031 (cópia separada não é comprada de novo).

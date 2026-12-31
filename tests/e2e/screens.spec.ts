@@ -1067,6 +1067,100 @@ test("compras: a carta ampliada explica a conta e a imagem usa a lista", async (
   await expect(page.getByRole("heading", { level: 1, name: "Lista de compras" })).toBeVisible();
 });
 
+test.describe(() => {
+  test.use({ shop: "cartas-livres" });
+  const stockCard = (page: Page, name: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 2, name, exact: true }) });
+
+  test("estoque: a carta diz quantas dá para vender, e tirar de um deck avisa sem impedir", async ({ page }) => {
+    await go(page, "Estoque");
+    await expect(stockCard(page, "Makuhita").getByText("Falta 1 de 3", { exact: true })).toBeVisible();
+    await expect(stockCard(page, "Solrock").getByText("Confira a contagem", { exact: true })).toBeVisible();
+    await expect(stockCard(page, "Dreepy").getByText("Todas em decks", { exact: true })).toBeVisible();
+    await expect(stockCard(page, "Dreepy").getByText("Orçamento pede 4", { exact: true })).toBeVisible();
+
+    // Só 1 das 4 foi separada: as outras 3 também são do deck.
+    const riolu = stockCard(page, "Riolu");
+    await expect(riolu.getByText("Pode vender 2", { exact: true })).toBeVisible();
+    const less = riolu.getByRole("button", { name: /^Tirar uma cópia/ });
+    await less.click();
+    await expect(riolu.getByText("Pode vender 1", { exact: true })).toBeVisible();
+    await less.click();
+    await expect(riolu.getByText("Todas em decks", { exact: true })).toBeVisible();
+    const place = await less.boundingBox();
+    await less.click();
+    await expect(riolu.getByText("Falta 1 de 4", { exact: true })).toBeVisible();
+    await expect(riolu.getByText("Falta 1 cópia para Mega Lucario ex de Marina.")).toBeVisible();
+    expect(await less.boundingBox(), "o botão não sai de sob o dedo").toEqual(place);
+    await checkScreen(page, "Estoque-livres");
+    const more = riolu.getByRole("button", { name: /^Somar uma cópia/ });
+    for (let click = 0; click < 3; click++) await more.click();
+    await expect(riolu.getByText("Pode vender 2", { exact: true })).toBeVisible();
+    await expect(riolu.getByText(/^Falta/)).toHaveCount(0);
+
+    // Dreepy está toda em decks: some do filtro. Lunatone, com 4 para um deck que pede 2, fica.
+    await page.getByRole("combobox", { name: "Mostrar" }).selectOption("vender");
+    await expect(stockCard(page, "Lunatone")).toBeVisible();
+    await expect(stockCard(page, "Dreepy")).toHaveCount(0);
+    await expect(stockCard(page, "Solrock")).toHaveCount(0);
+  });
+
+});
+
+test.describe(() => {
+  test.use({ shop: "janela-da-carta" });
+
+  test("estoque: a janela mostra a conta, quem usa a carta e leva à venda", async ({ page }) => {
+    const dialog = page.getByRole("dialog");
+    const result = dialog.getByRole("status").filter({ hasText: "Pode vender" });
+    await page.goto("/estoque?busca=TWM+128");
+    await page.getByRole("button", { name: /^Ver Dreepy/ }).click();
+    await expect(result).toContainText("Todas vão para os decks");
+    await dialog.getByRole("button", { name: /^Somar uma cópia/ }).click();
+    await expect(result).toContainText("4 ficam para os decks");
+    await expect(result.getByText("1", { exact: true })).toBeVisible();
+    await expect(dialog.getByRole("link", { name: /Dragapult ex.*Caio.*Concluído/ })).toBeVisible();
+    await expect(dialog.getByRole("heading", { name: "Orçamentos" })).toBeVisible();
+    await expect(dialog.getByText(/^Entradas e saídas$/)).toBeVisible();
+    for (const [width, height] of [[1440, 900], [390, 844], [320, 740]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(600);
+      expect(await dialog.evaluate((box) => box.scrollWidth - box.clientWidth), `janela em ${width}`).toBe(0);
+      expect(await violations(page), `janela em ${width}`).toEqual([]);
+      await page.screenshot({ path: `test-results/Estoque-carta-${width}.png` });
+    }
+    // Rola sem mostrar a barra, e o botão de fechar continua à mão.
+    expect(await dialog.evaluate((box: HTMLElement) => box.offsetWidth - box.clientWidth)).toBe(0);
+    await dialog.hover();
+    await page.mouse.wheel(0, 2_000);
+    await expect.poll(() => dialog.evaluate((box) => box.scrollTop)).toBeGreaterThan(100);
+    await page.screenshot({ path: "test-results/Estoque-carta-fim-320.png" });
+    await dialog.getByRole("button", { name: "Fechar" }).click();
+    await expect(dialog).toBeHidden();
+
+    // O aviso do orçamento some quando as livres o cobrem, e o botão continua no lugar. Sem rolagem, que esconderia o desvio.
+    await page.setViewportSize({ width: 390, height: 1600 });
+    const more = page.getByRole("button", { name: /^Somar uma cópia/ });
+    for (let click = 0; click < 2; click++) await more.click();
+    await expect(page.getByText("Orçamento pede 4", { exact: true })).toBeVisible();
+    const place = await more.boundingBox();
+    await more.click();
+    await expect(page.getByText("Pode vender 4", { exact: true })).toBeVisible();
+    await expect(page.getByText("Orçamento pede 4", { exact: true })).toHaveCount(0);
+    expect(await more.boundingBox(), "o botão não sai de sob o dedo").toEqual(place);
+
+    // Janela baixa de computador, onde a barra aparecia.
+    await page.setViewportSize({ width: 1366, height: 640 });
+    await page.goto("/estoque?busca=MEG+075");
+    await page.getByRole("button", { name: /^Ver Solrock/ }).click();
+    await expect(dialog.getByText("Os decks já levaram 3, e o estoque conta 2")).toBeVisible();
+    expect(await dialog.evaluate((box: HTMLElement) => [box.scrollHeight > box.clientHeight, box.offsetWidth - box.clientWidth])).toEqual([true, 0]);
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: "test-results/Estoque-carta-1366.png" });
+    await dialog.getByRole("link", { name: /Mega Lucario ex.*3 separadas/ }).click();
+    await expect(page).toHaveURL(/\/vendas\/84$/);
+  });
+});
+
 test("estoque: gravação recusada volta ao número certo e avisa na própria carta", async ({ page }) => {
   await go(page, "Estoque");
   const field = page.getByLabel(/^Quantidade de /).first();

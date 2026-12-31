@@ -29,6 +29,7 @@ for (const shop of shops) {
   if (shop !== "vazia" && shop !== "estoque") await seedStock(business.id);
   // Outra versão da Dragapult ex, para trocar na montagem.
   if (shop === "montagem") await db.cardStock.create({ data: { businessId: business.id, cardId: "sv06-200", quantity: 2 } });
+  if (shop === "cartas-livres" || shop === "janela-da-carta") await seedPicks(business.id);
   writeFileSync(sessionFile(shop), JSON.stringify(await signInAt(business.id)));
 }
 await db.$disconnect();
@@ -72,6 +73,16 @@ async function seedBusiness(businessId: string) {
       });
     }),
   });
+}
+
+/** Na venda 84, em montagem: sobra Riolu, falta Makuhita e há mais Solrock separada do que o estoque conta. Da 85, concluída, Dreepy na conta certa. */
+async function seedPicks(businessId: string) {
+  const owned = { "me01-076": 6, "me01-072": 2, "me01-075": 2, "sv06-128": 4 };
+  for (const [cardId, quantity] of Object.entries(owned)) {
+    await db.cardStock.upsert({ where: { businessId_cardId: { businessId, cardId } }, create: { businessId, cardId, quantity }, update: { quantity } });
+  }
+  const picked = { "me01-076": 1, "me01-072": 1, "me01-075": 3 };
+  await db.salePick.createMany({ data: Object.entries(picked).map(([cardId, quantity]) => ({ businessId, saleNumber: 84, cardId, quantity })) });
 }
 
 /** De nenhuma a sete cópias: cobre pilha, falta e reserva para as encomendas. */
