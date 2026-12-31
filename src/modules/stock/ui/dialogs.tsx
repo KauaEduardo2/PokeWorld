@@ -32,7 +32,7 @@ export function StockCardDialog({ card, stock, demand, onClose }: { card: Card; 
   const quantity = stock.quantityOf(card.id);
   const others = copiesInOtherPrints(card, cards, stock.index);
   return (
-    <Dialog label={card.name} onClose={onClose} wide>
+    <Dialog label={card.name} onClose={onClose} size="wide">
       <div style={toneStyle(toneOf(card))}>
         {/* Sem altura, para ficar sobre a cena; preso no topo, para continuar à mão ao rolar. */}
         <div className="sticky top-3 z-10 flex h-0 justify-end pr-3 md:top-4 md:pr-4">
