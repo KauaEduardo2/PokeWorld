@@ -23,4 +23,6 @@ export function matchesSearch(search: string, ...texts: (string | null)[]) {
     .every((word) => target.includes(word));
 }
 
+export const copies = (count: number) => (count === 1 ? "1 cópia" : `${count.toLocaleString("pt-BR")} cópias`);
+
 export const countCards = (count: number) => (count === 1 ? "1 carta" : `${count.toLocaleString("pt-BR")} cartas`);
