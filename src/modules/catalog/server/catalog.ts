@@ -1,7 +1,7 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import type { BusinessContext } from "@/modules/identity/server/context";
-import { businessDay, dayToDate } from "@/shared/date";
+import { businessDay, dayToDate, toDay } from "@/shared/date";
 import { db } from "@/shared/db";
 import { BusinessError } from "@/shared/errors";
 import { isInRotation, withCost, type Card, type CardCategory } from "../domain/card";
@@ -63,6 +63,12 @@ export async function loadCatalog({ businessId }: BusinessContext): Promise<{ ca
   const simpleOf = findSimpleVersions(prints.map((print) => ({ ...print, active: print.active && isInRotation({ mark: print.regulationMark, basicEnergy: print.isBasicEnergy }, marks) })));
   const versionsOf = (id: string) => ({ commonId: commonOf.get(id) ?? null, simpleId: simpleOf.get(id) ?? null });
   return { cards: rows.map((row) => toCard(row, costOf.get(row.id) ?? null, versionsOf(row.id))), marks, loadedAt };
+}
+
+/** Dia em que cada expansão foi lançada, pelo nome dela. */
+export async function loadReleaseDays(): Promise<Record<string, string>> {
+  const sets = await db.cardSet.findMany({ select: { namePt: true, releaseDate: true } });
+  return Object.fromEntries(sets.map((set) => [set.namePt, toDay(set.releaseDate)]));
 }
 
 /** Algumas cartas, dentro de uma gravação: o custo é o do momento em que o negócio foi travado. */

@@ -6,13 +6,14 @@ const sizes = {
   narrow: "w-[min(470px,calc(100vw-24px))]",
   medium: "w-[min(720px,calc(100vw-24px))]",
   wide: "w-[min(880px,calc(100vw-24px))] [scrollbar-width:none]",
+  bare: "w-[min(560px,100vw)] overflow-visible bg-transparent! text-white! shadow-none! backdrop:bg-ink/85!",
   stage: "w-[min(1180px,calc(100vw-24px))] overflow-x-hidden scroll-pb-24 [scrollbar-width:none] max-md:m-0 max-md:h-dvh max-md:max-h-none max-md:w-screen max-md:max-w-none max-md:rounded-none",
 };
 
 type DialogProps = {
   label: string;
   onClose: () => void;
-  /** Só a média tem margem interna. Na estreita, para um aviso curto, e na larga, sem barra de rolagem à vista, o conteúdo vai até a borda. A `stage` mostra várias cartas grandes e, no celular, ocupa a tela; ao rolar até o foco, deixa livre a barra de botões presa embaixo. */
+  /** Só a média tem margem interna. Na estreita, para um aviso curto, e na larga, sem barra de rolagem à vista, o conteúdo vai até a borda. A `bare` não tem papel: o conteúdo flutua sobre a tela escurecida. A `stage` mostra várias cartas grandes e, no celular, ocupa a tela; ao rolar até o foco, deixa livre a barra de botões presa embaixo. */
   size?: keyof typeof sizes;
   children: React.ReactNode;
 };
