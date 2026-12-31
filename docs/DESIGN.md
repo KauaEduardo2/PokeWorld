@@ -1,6 +1,6 @@
 # Direção visual
 
-**Status:** direção moderna e minimalista aceita em 2026-12-28. A header e os detalhes da terceira prévia são *proposta*. Prévia: `docs/design/previas/previa-3.html` (só no disco, fora do Git, por conter imagens de terceiros).
+**Status:** direção moderna e minimalista aceita em 2026-12-28. A header e os detalhes da terceira prévia foram aceitos em seguida. Prévia: `docs/design/previas/previa-3.html` (só no disco, fora do Git, por conter imagens de terceiros).
 
 ## Conceito: o Pokémon do deck dá o clima
 
@@ -25,6 +25,7 @@ Isso atende aos dois pedidos ao mesmo tempo: presença do universo sem enfeite e
 - **Trilha:** silhuetas dos Pokémon do período caminham na paisagem do rodapé.
 - **Poké Bola:** marca o item atual do menu e aparece em traço claro no fundo.
 - **Carta com brilho:** a carta em destaque inclina e reflete ao passar o cursor, como uma carta holográfica.
+- **Símbolos de energia:** os oficiais, recortados das cartas (`EnergySymbol`), sempre com o nome acessível no controle.
 - **Pilha de cópias:** quatro cópias aparecem como quatro cartas sobrepostas.
 - **Etapas em cartas:** o andamento da encomenda é mostrado com pequenas cartas.
 
@@ -41,8 +42,9 @@ Isso atende aos dois pedidos ao mesmo tempo: presença do universo sem enfeite e
 | Ouro | `#F8EDC8`, `#EAD48E`, `#DCBE62`, `#6E5200` | idem |
 | Aviso | `#8A4B00` sobre `#FFF4E2` | pendências |
 | Ganho | `#17704A` | lucro positivo |
+| Situações | pares `-soft` e `-ink` em `globals.css` | neutro: orçamento; aviso: em montagem; info: concluído; sucesso: entregue; perigo: cancelada |
 
-O tom muda por deck, dentro de um conjunto curto de tons prontos. Nos quatro tons, o texto colorido tem contraste mínimo de 5:1 sobre céu e morros. Cor nunca é o único sinal de estado.
+O tom vem do tipo de energia do Pokémon, dentro de um conjunto curto de tons prontos; sem Pokémon, névoa. Nos quatro tons, o texto colorido tem contraste mínimo de 5:1 sobre céu e morros. Cor nunca é o único sinal de estado.
 
 ## Tipografia
 
@@ -56,15 +58,37 @@ O tom muda por deck, dentro de um conjunto curto de tons prontos. Nos quatro ton
 
 ## Estados
 
-- **Vazio:** silhueta e uma ação. Ex.: "Nenhum deck ainda. Cole uma lista para começar."
+- **Vazio:** silhueta e uma ação. Ex.: "Nenhuma venda com esses filtros."
 - **Pendência:** explica o motivo e mostra as opções com imagem.
 - **Erro:** o que falhou e como seguir, sem perder o que foi digitado.
 - **Carregando:** a mesma estrutura da tela final.
 - **Carta sem imagem:** arte própria com nome e número.
 
+## Padrões de tela
+
+- **Listas:** busca e filtros no topo, guardados no endereço; quantidade encontrada anunciada; "Limpar filtros" só quando há filtro; "Mostrar mais" em vez de páginas. Números no topo resumem a lista filtrada.
+- **Formulários:** `FormField` liga rótulo, ajuda e erro. Erros aparecem ao salvar, e o foco vai ao primeiro. Sair com algo digitado pede confirmação (`UnsavedGuard`); o "voltar" do navegador não é coberto.
+- **Dropdown:** sempre o `Select` de `src/shared/ui/select.tsx` (`SelectField` nos filtros); o lint recusa `<select>` solto. A seta é própria, a 14 px da borda, igual ao recuo do texto. A lista aberta tem o mesmo contorno e raio do campo, com ✓ na opção escolhida. Abre para baixo, encolhendo se preciso; só sobe quando nem duas opções cabem. É o `<select>` nativo estilizado por CSS (`base-select`): navegador sem suporte mostra a lista do sistema.
+- **Dropdown longo:** `short` limita a cinco opções visíveis e rola a partir daí. Usado em Expansão, no Estoque.
+- **Nova venda:** o nome do deck traz o Pokémon, a carta e o tom enquanto a pessoa digita. No celular, a cena fica acima dos campos.
+- **Vendas:** a cena é a rota das encomendas, uma parada por etapa com o Pokémon dos decks que estão nela (até três, conforme a largura da parada). Orçamento mostra só a silhueta; entregue vira Poké Bola. Cada parada tem nome e quantidade, e clicar nela liga ou desliga o filtro de situação. As quantidades seguem a busca e o período, nunca a situação. O tom vem da venda mais recente da lista. Na lista, a miniatura é o desenho do Pokémon; sem ele, a carta inteira. O lixinho cancela com confirmação, e cancelada só aparece na situação Cancelada.
+- **Cartas:** a cena mostra até três Pokémon à frente das próprias cartas, os das cartas mais caras da lista filtrada; sem Pokémon nela, só as cartas. O primeiro define o tom. Só decoração. O aviso de cartas em aberto no custo padrão é um botão que liga e desliga esse filtro.
+- **Carta ampliada, legenda e abas de tipo:** `CardDialog`, `CardCaption` e `CategoryTabs`, em `catalog/ui`, servem a Cartas, Estoque e Deck Builder. O contorno de campos e botões é o token `control`.
+- **Estoque:** a cena é a caixa onde as cartas ficam: as cinco últimas mexidas saem de dentro dela em leque, sem passar da lateral, e a carta nova cai na caixa. O Pokémon da mais recente define o tom. Cada carta mostra a pilha de cópias, o controle de quantidade, que também aceita digitar, e se falta para encomendas. Somar ou tirar não gera aviso flutuante; erro aparece na própria carta. Zerar não a tira do lugar até o filtro mudar. Ao adicionar, a cena encolhe para o campo ficar à vista.
+- **Wishlist:** a cena traz um time de seis Poké Bolas; os primeiros Pokémon diferentes da lista saem delas enquanto a pessoa digita, e o primeiro define o tom da página. Só decoração: não mostra cartas nem substitui a leitura da lista.
+- **Deck Builder:** a página ocupa a tela e não rola; quem rola são o catálogo e o deck, cada um no seu espaço. No computador, catálogo à esquerda e deck à direita. No celular, o deck fica em cima e o catálogo é um painel que sobe sobre ele, com três alturas, por arraste ou botão. Clicar na carta soma uma cópia; o controle na borda soma e tira. O "+" barrado continua focável e diz o motivo. Importar é só colar e abrir; o que não tiver carta certa aparece como pendência no deck. Filtros ficam só na tela, fora do endereço, porque a página inteira é um rascunho.
+- **Detalhes do Deck Builder:** nuvens e energias do tipo do Pokémon principal na cena, carta que voa até a Poké Bola ao entrar, time do deck no canto do menu (no lugar do filhote) e energias saltando ao chegar a 60 cartas. O topo só avisa quantas cartas faltam ou passaram; a pedido do usuário, não lista as outras regras.
+- **Imagem da wishlist:** só é montada ao clicar em "Gerar imagem". Abre em tela própria, inteira e sem rolagem, para baixar ou tirar print; voltar mantém a lista. As colunas são as que deixam as cartas maiores naquela tela, e o PNG sai com a mesma arrumação. Os quadradinhos (`checkerboard`) indicam transparência e ficam só na tela. Quantidade acima de 1 vira um número na parte de baixo da carta. "Enviar no WhatsApp" é a ação principal; depois da cópia, uma linha sob a imagem diz o que fazer.
+- **Dinheiro digitado:** formato `12,50`. Texto ambíguo, como `10.50`, é recusado com explicação.
+- **Custo na lista:** salva ao sair do campo ou com Enter; Esc desfaz; apagar volta ao custo padrão, indicado abaixo do campo.
+- **Botão de ligar e desligar:** `btn-secondary` com `aria-pressed`; ligado, fica em tinta. Não repetir as cores na tela.
+- **Página que ocupa a tela sem rolar:** altura `100dvh` menos `--chrome`, medida definida junto do cabeçalho, em `(app)/layout.tsx`. Mudou a altura do cabeçalho, muda lá.
+- **Janelas:** `Dialog` nativo, para ampliar uma carta ou confirmar algo que não dá para desfazer.
+- **Situação da venda:** etiqueta sempre com texto; a cor só reforça.
+
 ## Imagens
 
-Cartas vêm da TCGdex. As artes e silhuetas dos Pokémon vêm da PokéAPI, cujo aviso declara direitos da The Pokémon Company. Adequado para uso local; revisar antes de abrir a terceiros. As artes ficam atrás de uma camada própria, para que possam ser trocadas por ilustrações originais.
+Cartas vêm da TCGdex e, quando falta a imagem, da Limitless. As artes e silhuetas dos Pokémon vêm da PokéAPI, cujo aviso declara direitos da The Pokémon Company. Adequado para uso local; revisar antes de abrir a terceiros. As artes ficam atrás de uma camada própria, para que possam ser trocadas por ilustrações originais.
 
 ## Referências
 

@@ -1,0 +1,82 @@
+import { randomUUID } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { saveCatalog } from "@/modules/catalog/server/sync";
+import { auth } from "@/modules/identity/server/auth";
+import { createFirstAdministrator } from "@/modules/identity/server/first-administrator";
+import { businessDay, dayToDate } from "@/shared/date";
+import { db } from "@/shared/db";
+import { testCatalog } from "../support/catalog";
+import { resetTestDatabase } from "../support/database";
+import { buildExampleSales, exampleCards } from "../support/example/data";
+import { sessionFile, shops, testAdmin } from "./fixtures";
+
+await resetTestDatabase();
+await createFirstAdministrator(testAdmin);
+// Saiu da rotação, mas está em vendas antigas: elas precisam continuar abrindo.
+const retired = "sv04-139";
+const catalog = testCatalog([retired]);
+await saveCatalog(catalog);
+await db.card.update({ where: { id: retired }, data: { active: false } });
+
+const admin = await db.user.findFirstOrThrow({ include: { members: true } });
+await seedBusiness(admin.members[0]!.organizationId);
+mkdirSync("test-results/sessions", { recursive: true });
+for (const shop of shops) {
+  const business = await db.organization.create({
+    data: { id: `shop-${shop}`, name: testAdmin.businessName, slug: shop, members: { create: { id: `member-${shop}`, userId: admin.id, role: "owner" } } },
+  });
+  if (shop !== "vazia") await seedBusiness(business.id);
+  if (shop !== "vazia" && shop !== "estoque") await seedStock(business.id);
+  writeFileSync(sessionFile(shop), JSON.stringify(await signInAt(business.id)));
+}
+await db.$disconnect();
+
+/** Sessão já aberta no negócio, no formato do Playwright. Chamada direta: não conta no limite de tentativas. */
+async function signInAt(businessId: string) {
+  const response = await auth.api.signInEmail({ body: { email: testAdmin.email, password: testAdmin.password }, asResponse: true });
+  const { token } = (await response.json()) as { token: string };
+  await db.session.update({ where: { token }, data: { activeOrganizationId: businessId } });
+  const cookies = response.headers.getSetCookie().map((header) => {
+    const [pair = ""] = header.split(";");
+    const separator = pair.indexOf("=");
+    return { name: pair.slice(0, separator), value: pair.slice(separator + 1), domain: "localhost", path: "/", expires: -1, httpOnly: true, secure: false, sameSite: "Lax" };
+  });
+  return { cookies, origins: [] };
+}
+
+/** Seis meses de vendas e os custos, gravados direto: refazer cada venda pelas telas levaria minutos. */
+async function seedBusiness(businessId: string) {
+  const ids = new Set(catalog.cards.map((card) => card.id));
+  const sales = buildExampleSales(businessDay());
+  await db.cardCost.createMany({
+    data: exampleCards.flatMap(({ id, costCents, standardCost }) => (ids.has(id) && !standardCost ? [{ businessId, cardId: id, unitCostCents: costCents }] : [])),
+  });
+  await db.sale.createMany({
+    data: sales.map((sale) => ({
+      businessId, number: sale.id, creationKey: randomUUID(), customerName: sale.customer, deckName: sale.deckName, coverCardId: sale.coverCardId,
+      status: sale.status, quotedOn: dayToDate(sale.quotedOn), dueOn: sale.dueOn && dayToDate(sale.dueOn), deliveredOn: sale.deliveredOn && dayToDate(sale.deliveredOn),
+      priceCents: sale.priceCents, notes: sale.notes || null, listText: sale.list.text,
+    })),
+  });
+  await db.saleCard.createMany({
+    data: sales.flatMap((sale) => {
+      const lines = sale.list.text.split("\n");
+      return sale.list.cards.map(({ cardId, quantity }, index) => {
+        const sold = sale.soldCards?.[index];
+        return {
+          businessId, saleNumber: sale.id, position: index + 1, originalLine: lines[index]!, quantity, cardId,
+          cardName: sold?.name, setCode: sold?.setCode, cardNumber: sold?.number, unitCostCents: sold?.unitCostCents,
+        };
+      });
+    }),
+  });
+}
+
+/** De nenhuma a sete cópias: cobre pilha, falta e reserva para as encomendas. */
+async function seedStock(businessId: string) {
+  const cards = exampleCards.flatMap(({ id }, index) => (index % 8 > 0 && id !== retired ? [{ businessId, cardId: id, quantity: index % 8 }] : []));
+  await db.cardStock.createMany({ data: cards });
+  await db.stockMovement.createMany({
+    data: cards.map(({ quantity, ...card }) => ({ ...card, delta: quantity, balanceAfter: quantity, reason: "manual", operationKey: randomUUID() })),
+  });
+}

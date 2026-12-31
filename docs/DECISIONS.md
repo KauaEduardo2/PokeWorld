@@ -4,9 +4,129 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 030. Estoque por impressão, com histórico e baixa na entrega
+
+2026-12-30 · Aceita pelo usuário, depois de ver o protótipo
+
+- **Contexto:** o usuário quer saber quais cartas tem em casa, vendo as imagens, e o que entrou e saiu.
+- **Decisão:** `card_stock` guarda a quantidade atual e `stock_movements`, cada mudança. A chave é a impressão: normal, reverse, holo, português e inglês contam juntas; full art tem número próprio e conta à parte. Entram as cartas do catálogo: H, I e J, incluindo energias especiais, mais as energias básicas.
+- **Venda:** a entrega tira as cartas do estoque, com uma caixa já marcada que dá para desmarcar. Faltar carta avisa, mas não impede: sai o que houver. Ao cancelar uma venda entregue, a devolução só acontece se a pessoa marcar, e devolve exatamente o que a entrega tirou.
+- **Cartas digitadas ou coladas:** ao contrário da lista de um deck (029), sem a impressão exata a pessoa escolhe. Aqui importa a carta que está na mão.
+- **Alternativas:** calcular a quantidade somando o histórico a cada leitura, sem a primeira tabela: descartada, pois a trava de "nunca negativo" ficaria só na aplicação. Reservar cartas para encomendas: descartada; a tela só mostra o que falta.
+- **Consequência:** duas tabelas novas, nenhuma alterada. O estoque não muda custo nem lucro. O histórico já guarda autor e hora, então não há cópia em `audit_log`.
+
+## 029. Impressão antiga entra sozinha quando só há uma carta possível
+
+2026-12-30 · Aceita, a pedido do usuário. Estende a todas as listas a regra que a 025 aplicava só no Deck Builder; ajusta a 013.
+
+- **Contexto:** `4 Pokégear 3.0 SVI 186` entrava no Deck Builder e ficava pendente na venda, embora a leitura seja a mesma.
+- **Decisão:** a regra passou para o leitor de listas. Sem a impressão pedida, se todas as opções em vigor são a mesma carta (`gameplay_key`), entra a versão simples, marcada como "Trocada" e com as outras impressões disponíveis. Homônimas e nome que não bate com o número continuam com a pessoa.
+- **Alternativa:** manter a venda pedindo escolha. Descartada pelo usuário.
+- **Consequência:** menos cliques. O custo usado é o da versão simples; custo próprio em outra impressão só vale se ela for escolhida. Vendas gravadas não mudam enquanto o texto e as escolhas não mudarem.
+
+## 028. Wishlist no WhatsApp com envio assistido
+
+2026-12-30 · Aceita, escolhida pelo usuário entre três opções
+
+- **Contexto:** o usuário manda a imagem da wishlist, com a palavra "Want", nos grupos das lojas, e queria um clique que enviasse a todos.
+- **Decisão:** o botão copia a imagem e abre o WhatsApp Web. A pessoa cola, escreve a legenda, escolhe os grupos e envia.
+- **Alternativas:** API oficial da Meta, que exige conta comercial oficial, limita grupos a 8 participantes e, segundo relatos, não entra em grupos existentes; biblioteca não oficial (Baileys), que faria o envio direto, mas contraria as regras do WhatsApp e pode levar ao bloqueio do número.
+- **Consequência:** sem dependência, credencial nem dado gravado. A pessoa repete a colagem em cada grupo.
+
+## 027. Pokémon ex tem custo padrão de R$ 5,00
+
+2026-12-30 · Aceita, a pedido do usuário
+
+- **Contexto:** as cartas ex custam bem mais que R$ 0,50, e o padrão inflava o lucro. Ajusta a 022.
+- **Decisão:** sem custo próprio, Pokémon ex (nome em inglês terminado em " ex") vale R$ 5,00. Calculado ao ler, em `withCost`, como os outros padrões.
+- **Alternativa:** gravar R$ 5,00 nas cartas no banco. Descartada: passariam por custo conferido, sairiam do aviso e as ex novas ficariam de fora.
+- **Consequência:** sem migração. Eram 614 cartas, nenhuma com custo próprio. Vendas não entregues passam a usar o valor novo; as entregues não mudam.
+
+## 026. Cancelada sai da lista, e o lixinho cancela
+
+2026-12-30 · Aceita, escolhida pelo usuário entre duas opções
+
+- **Contexto:** vendas canceladas continuavam na lista, e o usuário quis um botão para tirá-las.
+- **Decisão:** o lixinho da lista faz o cancelamento que já existia, com confirmação. Cancelada fica fora da lista e das últimas vendas do painel, e aparece escolhendo a situação Cancelada, que ignora o período: senão, uma encomenda aberta de mês anterior sumiria de "Este mês" ao ser cancelada.
+- **Alternativa:** ocultar com volta, em uma coluna nova no banco. Descartada pelo usuário.
+- **Consequência:** sem migração. Continua sem volta, e cancelar uma venda entregue a tira do faturamento.
+
+## 025. Deck Builder sem gravar decks, com uma versão de cada carta
+
+2026-12-30 · Aceita pelo usuário, depois de ver o protótipo
+
+- **Contexto:** montar ou ajustar um deck de 60 cartas dentro das regras e levar a lista para a wishlist, a venda ou o Pokémon TCG Live. O usuário não quis salvar decks nem ver full art, reverse ou foil.
+- **Decisão:** o deck em montagem fica na aba do navegador (`sessionStorage`), some ao fechá-la ou sair, e o resultado é a lista copiada. O catálogo mostra uma só versão de cada carta (`findSimpleVersions`): a comum mais nova, evitando a Celebração de 30 Anos, que traz um selo na arte. A lista importada é convertida para essas versões, e a tela diz quantas cartas trocou. Ela vai direto ao deck, sem conferência, a pedido do usuário: impressão antiga entra na versão simples quando todas as opções são a mesma carta; nome errado, homônimo ou carta desconhecida fica como pendência no deck. Três colunas novas em `cards` (`stage`, `trainer_type`, `is_ace_spec`) sustentam as regras e os filtros.
+- **Alternativas:** guardar rascunhos no banco, descartada pelo usuário; usar uma biblioteca de lista virtual, dispensada porque a grade tem tamanho fixo e a conta cabe em um arquivo; tirar as regras só do nome da carta, descartada por errar em silêncio.
+- **Consequência:** a impressão exportada pode ser outra que não a importada, com o mesmo efeito no jogo. As 74 cartas que só existem em versão especial aparecem assim mesmo. Fechar a aba perde o deck. A pedido do usuário, a tela só avisa do total de 60: um deck sem Pokémon Básico não recebe aviso.
+- **Defeitos da fonte, achados na revisão:** a TCGdex marca como Básico 22 impressões de "ex" que são evolução; a sincronização usa o estágio das outras cartas do mesmo Pokémon (`catalog/domain/stage.ts`), com exceção de Mega Floette ex, que é Básico mesmo. E `gameplay_key` passa a incluir o tipo do Pokémon, porque dois Bronzor só diferem nele. Medido em 677 grupos: fraqueza e texto dos ataques não entram, pois a fonte os escreve diferente em impressões iguais.
+
+## 024. Versão comum identificada pelo que a carta faz
+
+2026-12-30 · Aceita: o usuário pediu a troca de full arts na wishlist, inclusive promocionais, e respondeu ao plano com a coluna nova
+
+- **Contexto:** a wishlist troca full arts pela impressão comum. Só pelo nome, dois Pikachu ex virariam outra carta.
+- **Decisão:** a sincronização grava em `cards.gameplay_key` um resumo de nome, HP, ataques e habilidades. Impressão especial é a que passa do total da expansão ou não tem total. A comum é a da mesma expansão ou, sem ela, a mais nova.
+- **Alternativa:** comparar só o nome, sem coluna. Descartada por errar em silêncio.
+- **Consequência:** das 883 full arts, 881 trocam; Sprigatito ex ASC 251 e Pikachu ex ASC 276 ficam como estão, com aviso. Das outras 225 especiais, 146 trocam. A imagem é montada no navegador, sem dependência nova, e nada é gravado.
+
+## 023. Repositório público no GitHub
+
+2026-12-30 · Aceita, a pedido do usuário
+
+- **Contexto:** o repositório era só local. Foi recomendado que o remoto fosse privado.
+- **Decisão:** público, em `github.com/KauaEduardo2/PokeWorld`.
+- **Riscos informados e aceitos:** código, regras do negócio, e-mail dos commits, a anotação sobre o MariaDB desta máquina e o uso da marca Pokémon ficam visíveis a qualquer pessoa.
+- **Consequência:** nada de segredo ou dado real no Git. Proteger o `root` do MariaDB e reavaliar a propriedade intelectual ficam mais urgentes.
+
+## 022. Custo padrão até alguém ajustar
+
+2026-12-29 · Aceita, a pedido do usuário
+
+- **Contexto:** ninguém preenche 3.421 custos antes de vender. Fontes externas só têm preços em euro e dólar (005).
+- **Decisão:** sem custo próprio, a carta vale R$ 0,50; energia básica, R$ 0,01, pois costuma ser dada. O padrão é calculado ao ler, em `withCost`, e não gravado: carta nova já nasce com ele. Custo digitado sempre prevalece; apagar volta ao padrão.
+- **Alternativa:** gravar o valor em todas as cartas. Descartada porque não distinguiria o que foi conferido nem cobriria cartas novas.
+- **Consequência:** carta cara esquecida no padrão infla o lucro, e a entrega congela esse valor. Por isso a venda e a confirmação de entrega dizem quantas cartas estão no padrão. Os dois valores valem para todos os negócios; viram configuração se surgir outro.
+
+## 021. Custos e vendas gravados, uma gravação por vez em cada negócio
+
+2026-12-29 · Aceita: o usuário aprovou as tabelas e a criação nos dois bancos
+
+- **Contexto:** custos e vendas sumiam ao recarregar. Numeração, edição em duas abas e entrega precisam resistir a repetição e simultaneidade.
+- **Decisão:** toda gravação trava a linha do negócio antes de ler. Venda tem versão, que barra a aba antiga, e chave de criação, que barra duplicata. Lista intocada mantém as cartas definidas, mesmo após uma rotação.
+- **Alternativa:** travar só a venda e os custos de cada carta. Descartada: mais combinações de trava para um ganho que um negócio pequeno não percebe.
+- **Consequência:** duas pessoas do mesmo negócio gravam em fila, por instantes. As telas buscam mudanças ao voltar para a janela, não em tempo real; o formulário aberto não se atualiza sozinho.
+
+## 020. Catálogo no banco, com fonte reserva de imagens
+
+2026-12-29 · Aceita: o usuário pediu as cartas reais e autorizou outras fontes
+
+- **Contexto:** a TCGdex tem todas as cartas H, I e J, mas nenhuma imagem de energia básica e poucas de promocionais.
+- **Decisão:** copiar o catálogo da TCGdex para o banco por comando. Imagem que falta vem da Limitless, em português quando existe.
+- **Alternativas:** Scrydex, só em inglês; pokemontcg.io, sem as energias atuais. A Limitless tinha as 40 em português.
+- **Consequência:** a Limitless não oferece API nem garantia; se a imagem sumir, a próxima sincronização a retira e volta a arte própria. O catálogo só se atualiza quando o comando roda.
+
+## 019. Venda com lista própria, sem decks salvos
+
+2026-12-29 · Aceita, a pedido do usuário
+
+- **Contexto:** cerca de 98% das listas mudam de uma venda para outra, e todo pagamento é por Pix.
+- **Decisão:** a venda tem nome de deck livre e a própria lista. Situações: orçamento, em montagem, concluído e entregue, com cancelamento em qualquer uma. Pix e custos valem na entrega; até lá, tudo é editável. Saem decks, forma de pagamento, taxas, envio e devolução. Substitui a 015 e o momento do congelamento da 010.
+- **Alternativa:** manter decks como modelos opcionais. Descartada pelo custo de telas pouco usadas.
+- **Consequência:** frete pago pelo negócio não reduz o lucro mostrado. Os mais vendidos são agrupados pelo nome escrito. A arte vem do nome ou, sem Pokémon nele, da lista.
+
+## 018. Versões corrigidas forçadas em duas dependências
+
+2026-12-28 · Aceita (baixo risco)
+
+- **Contexto:** o Prisma 7.10.1 fixa `effect` e `mysql2` em versões com falha conhecida de severidade alta.
+- **Decisão:** forçar as corrigidas com `overrides` no `package.json`.
+- **Alternativa:** Prisma 8, ainda não aceito pelo Better Auth.
+- **Consequência:** `npm audit` sem alertas. Remover os `overrides` quando o Prisma atualizar.
+
 ## 017. Header como cena, com clima trocável
 
-2026-12-28 · **Proposta**
+2026-12-28 · Aceita
 
 - **Contexto:** o usuário aprovou o estilo minimalista, mas pediu header mais bonita e mais Pokémon ao redor da página.
 - **Decisão:** Pokémon colorido saindo da carta em uma paisagem; detalhes no menu, no fundo e no rodapé. Artes pela PokéAPI.
@@ -24,7 +144,7 @@ Formato: contexto, decisão, alternativas e consequências.
 
 ## 015. Pagamento integral na confirmação
 
-2026-12-28 · Aceita, informada pelo usuário
+2026-12-28 · Substituída pela 019
 
 - **Contexto:** o usuário recebe na hora e vai começar sem histórico.
 - **Decisão:** confirmar a venda registra o pagamento. Sem parcelas, contas a receber ou importação de vendas antigas.
@@ -69,7 +189,7 @@ Formato: contexto, decisão, alternativas e consequências.
 
 ## 010. Venda congela as cartas ao ser confirmada
 
-2026-12-28 · **Proposta**, preservação do custo aceita
+2026-12-28 · Aceita; desde a 019, congela na entrega
 
 - **Contexto:** a venda é sob encomenda; não há decks prontos como caso principal.
 - **Decisão:** copiar cartas e custos para a venda na confirmação. Pagamento é separado do andamento.
@@ -78,7 +198,7 @@ Formato: contexto, decisão, alternativas e consequências.
 
 ## 009. Vários negócios com dados separados por coluna
 
-2026-12-28 · Vários negócios: aceita, a pedido do usuário. Forma técnica: **proposta**
+2026-12-28 · Aceita e implementada
 
 - **Contexto:** outras pessoas poderão usar a plataforma no futuro.
 - **Decisão:** `business_id` obrigatório, chaves compostas, acesso só com contexto e testes de isolamento. A RLS prevista antes deixou de existir com a 016.

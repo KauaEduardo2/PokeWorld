@@ -1,0 +1,11 @@
+/* O Pokémon sai da carta quando entra no topo. */
+.pokemon {
+  transform-origin: center bottom;
+  animation: emerge 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes emerge {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.6);
+  }
+}

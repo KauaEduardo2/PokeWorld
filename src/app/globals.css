@@ -1,0 +1,243 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --color-paper: #fcfcfd;
+  --color-ink: #16181d;
+  --color-ink-soft: #5b616e;
+  --color-line: #e6e8ec;
+  /* Contorno de campo e botão. */
+  --color-control: #8b919d;
+  --color-danger: #a3262c;
+  --color-gain: #1f6b45;
+  /* Pares de fundo e texto para etiquetas e avisos. */
+  --color-neutral-soft: #eceef2;
+  --color-neutral-ink: #3f4654;
+  --color-warning-soft: #fff3dc;
+  --color-warning-ink: #5c3d00;
+  --color-info-soft: #dfe9f8;
+  --color-info-ink: #234f91;
+  --color-success-soft: #dff1e4;
+  --color-success-ink: #1c5a32;
+  --color-danger-soft: #f9e1e2;
+  --color-danger-ink: #8c1d23;
+}
+
+/* Tom da cena, trocado conforme o Pokémon do deck. "inline" faz cada trecho da página usar o tom mais próximo. */
+@theme inline {
+  --color-sky: var(--tone-sky);
+  --color-hill: var(--tone-hill);
+  --color-ground: var(--tone-ground);
+  --color-tone: var(--tone-ink);
+}
+
+:root {
+  --tone-sky: #ddedeb;
+  --tone-hill: #bedad6;
+  --tone-ground: #9cc6c1;
+  --tone-ink: #17595a;
+}
+
+/* Número que acabou de mudar. */
+@keyframes bump {
+  40% {
+    transform: scale(1.5);
+  }
+}
+
+/* Janela alta o bastante para enfeites no menu. */
+@custom-variant tall (@media (min-height: 641px));
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--tone-ink);
+    outline-offset: 2px;
+  }
+}
+
+@utility btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 22px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease-out,
+    background-color 0.15s ease-out;
+  &:hover {
+    background: #2b2f38;
+  }
+  &:active {
+    transform: scale(0.96);
+  }
+  &:disabled {
+    background: var(--color-ink-soft);
+    cursor: progress;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Com aria-pressed, é um botão de ligar e desligar. */
+@utility btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 20px;
+  border-radius: 999px;
+  border: 1.5px solid var(--color-control);
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease-out,
+    border-color 0.15s ease-out;
+  &:hover {
+    border-color: var(--color-ink);
+  }
+  &[aria-pressed="true"] {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: #fff;
+  }
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+@utility text-link {
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #aeb4bf;
+  cursor: pointer;
+  transition: text-decoration-color 0.15s ease-out;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+@utility field {
+  min-height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--color-control);
+  background: #fff;
+  padding-inline: 14px;
+  &[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+}
+
+/* Dropdown. Onde o navegador não aceita estilizar a lista aberta, ela continua sendo a do sistema. */
+@utility select {
+  appearance: none;
+  height: 44px;
+  padding-right: 34px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+@supports (appearance: base-select) {
+  .select,
+  .select::picker(select) {
+    appearance: base-select;
+  }
+  .select {
+    display: flex;
+    align-items: center;
+  }
+  .select::picker-icon {
+    display: none;
+  }
+  .select::picker(select) {
+    margin-block: 6px;
+    /* O navegador abriria para o lado com mais espaço. Aqui abre para baixo, encolhendo, e só sobe quando nem duas opções cabem. */
+    position-try-order: normal;
+    min-height: 96px;
+    max-height: min(352px, 60dvh, 100%); /* corta uma linha ao meio: mostra que há mais */
+    padding: 5px;
+    border: 1px solid var(--color-control);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--color-ink);
+    box-shadow: 0 12px 32px -8px rgb(22 24 29 / 0.22);
+    scrollbar-width: thin;
+  }
+  /* Cinco opções de 40 px, mais o recuo e a borda. */
+  .select[data-short="true"]::picker(select) {
+    max-height: min(212px, 100%);
+  }
+  .select[data-short="true"] option {
+    white-space: nowrap;
+  }
+  .select option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 40px;
+    padding: 6px 10px 6px 9px;
+    border-radius: 9px;
+    white-space: normal;
+    cursor: pointer;
+  }
+  .select option:hover {
+    background: color-mix(in srgb, var(--tone-sky) 55%, #fff);
+  }
+  .select option:focus-visible {
+    background: var(--tone-sky);
+    outline: 2px solid var(--tone-ink);
+    outline-offset: -2px;
+  }
+  .select option:checked {
+    font-weight: 600;
+  }
+  .select option::checkmark {
+    order: 1;
+    color: var(--tone-ink);
+  }
+}
+
+@utility panel-danger {
+  border-radius: 20px;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-ink);
+  padding: 16px 20px;
+}
+
+@utility panel-warning {
+  border-radius: 20px;
+  background: var(--color-warning-soft);
+  color: var(--color-warning-ink);
+  padding: 16px 20px;
+}
+
+/* Quadradinhos que indicam fundo transparente. */
+@utility checkerboard {
+  background: repeating-conic-gradient(#e3e5ea 0% 25%, #fff 0% 50%) 0 0 / 20px 20px;
+}

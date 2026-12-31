@@ -1,0 +1,21 @@
+.traveller {
+  transform-origin: center bottom;
+  animation: arrive 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/* Passar o cursor ou focar a parada faz quem está nela dar um pulo.
+   O pulo é do conjunto: trocar a animação do próprio Pokémon refaria a entrada dele. */
+.stop:hover .art,
+.stop:focus-visible .art {
+  animation: hop 0.45s ease-out;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-24px) scale(0.6);
+  }
+}
+@keyframes hop {
+  45% {
+    transform: translateY(-10px);
+  }
+}
