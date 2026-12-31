@@ -117,6 +117,7 @@ model Organization {
   stockMovements StockMovement[]
   purchases      Purchase[]
   badges         BadgeAward[]
+  mascot         Mascot?
 
   @@map("businesses")
 }
@@ -477,4 +478,19 @@ model BadgeAward {
 
   @@id([businessId, badge])
   @@map("badge_awards")
+}
+
+/// O Pokémon parceiro do negócio. O progresso vem das entregas: trocar de Pokémon não mexe nos estágios.
+model Mascot {
+  businessId      String @id @map("business_id")
+  /// Chave da linha evolutiva em `mascot/domain/mascot.ts`, como "gible".
+  pokemon         String @db.VarChar(32)
+  /// Maior estágio alcançado, de 1 a 3. Não volta.
+  stage           Int    @db.UnsignedTinyInt
+  /// Maior estágio já comemorado em alguma tela. Quem o sobe é quem comemora.
+  celebratedStage Int    @map("celebrated_stage") @db.UnsignedTinyInt
+
+  business Organization @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@map("mascots")
 }
