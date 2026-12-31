@@ -21,6 +21,7 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Adicionado
 
+- 2026-12-31: insígnias: oito marcos do trabalho com decks, com estojo próprio, resumo no Painel e uma comemoração quando uma delas é ganha (034).
 - 2026-12-31: no Estoque, cada carta diz quantas cópias dá para vender sem desfalcar um deck encomendado, com filtro "Pode vender" e aviso ao tirar uma cópia que um deck usa (033).
 - 2026-12-31: tela de montagem: na venda em montagem, "Separar cartas" abre o checklist do deck, feito para o celular, com o que já foi separado, o que há no estoque, o que falta comprar e a troca por outra versão que a pessoa já tem (032).
 - 2026-12-31: venda concluída pode voltar para a montagem, e concluir com cartas por separar mostra antes o que falta.

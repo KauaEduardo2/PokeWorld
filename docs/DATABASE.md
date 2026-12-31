@@ -1,6 +1,6 @@
 # Banco de dados
 
-**Status:** MySQL aceito em 2026-12-28; identidade, `audit_log`, catálogo, custos, vendas, estoque e compras implementados; `expenses` ainda é *proposta*. MariaDB 10.4 do XAMPP com Prisma.
+**Status:** MySQL aceito em 2026-12-28; identidade, `audit_log`, catálogo, custos, vendas, estoque, compras e insígnias implementados; `expenses` ainda é *proposta*. MariaDB 10.4 do XAMPP com Prisma.
 
 ## Ideia central
 
@@ -25,6 +25,7 @@ erDiagram
   cards ||--o{ card_stock : estocada
   card_stock ||--o{ stock_movements : muda
   sales |o--o{ stock_movements : baixa
+  businesses ||--o{ badge_awards : conquista
 ```
 
 ## Identidade (Better Auth)
@@ -85,6 +86,10 @@ Todas têm `business_id` obrigatório.
 - Registrar soma ao estoque, troca `card_costs` e grava o histórico em uma transação. `creation_key` repetida devolve o que foi gravado; com outro conteúdo, ou já desfeita, é recusada com o número da compra.
 - Desfazer só vale para a mais recente ainda válida. Volta o custo anterior apenas onde o custo atual ainda é o que a compra gravou.
 - Venda entregue não consulta `card_costs`, então nenhuma das duas a altera.
+
+### Insígnias
+
+**badge_awards:** uma linha por insígnia ganha no negócio, com `earned_at` e `celebrated_at`, vazia até a comemoração aparecer. A chave (negócio, insígnia) impede ganhar duas vezes. Só recebe inclusões e já guarda a data, então não há cópia em `audit_log`. O progresso não é gravado (034).
 
 **expenses:** `spent_on`, `category`, `description`, `amount_cents`.
 

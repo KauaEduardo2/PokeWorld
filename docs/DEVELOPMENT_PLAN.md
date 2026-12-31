@@ -2,6 +2,10 @@
 
 ## Onde paramos
 
+2026-12-31: **insígnias (034)** prontas, vindas da branch `feature/insignias` e reunidas na `develop`; falta o usuário conferir. A tabela `badge_awards` está nos dois bancos, criada depois de um backup restaurado e conferido (`backups/pokeworld-antes-das-insignias-20261231.sql`). Ideia futura dele: um perfil na parte de baixo do menu, que poderia receber o estojo.
+
+**Na limpeza do banco antes do uso real:** apagar também as insígnias ganhas com os dados de teste (tabela `badge_awards`), junto com vendas, compras e estoque. Se as vendas ficarem, as insígnias voltam sozinhas.
+
 2026-12-31: **cartas livres no Estoque (033)** prontas, vindas da branch `feature/cartas-livres` e reunidas na `develop`; falta o usuário conferir com as encomendas dele. Sem migração. Se ele gostar da nova janela da carta, dá para levá-la a Cartas e Comprar.
 
 2026-12-31: **logo no menu**, escolhida pelo usuário entre três desenhos, vinda da branch `feature/logo-menu` e reunida na `develop`. A tela de entrar segue com o nome em texto. As outras opções estão em `docs/design/previas/logo`, só no disco.
@@ -10,7 +14,7 @@
 
 Antes: **lista de compras e registro de compra (031)** prontos, vindos da branch `feature/lista-de-compras` e reunidos na `develop`, criada a partir da `main` a pedido do usuário. A `main` tem o que veio antes, até o Estoque (030). Trabalho novo parte da `develop`.
 
-**Migrações:** todas estão aplicadas em `pokeworld` e `pokeworld_test`. As de compras e de montagem foram aplicadas depois de um backup restaurado e conferido tabela a tabela. Servidor de desenvolvimento aberto antes de uma migração precisa ser reiniciado.
+**Migrações:** todas estão aplicadas em `pokeworld` e `pokeworld_test`. As de compras, de montagem e de insígnias foram aplicadas depois de um backup restaurado e conferido tabela a tabela. Servidor de desenvolvimento aberto antes de uma migração precisa ser reiniciado.
 
 **Falta conferir:** a colagem da imagem da wishlist em um grupo real do WhatsApp e, na tela de Vendas, o selo "Trocada".
 
@@ -26,7 +30,7 @@ Os exemplos saíram das telas e ficam em `tests/support/example`. O sistema é e
 
 **Limite aceito na lista de compras (2026-12-31):** se um deck foi concluído sem as cartas dele no estoque, as próximas compradas contam primeiro para ele, e a lista continua pedindo a carta. O usuário decidiu não mudar a regra: as vendas atuais são de teste, e ele vai limpar o banco antes do uso real. Se acontecer depois, dar entrada das cartas do deck resolve.
 
-**Conhecido:** ao abrir para o celular, `useRefreshIfStale` compara o relógio do servidor com o do aparelho; com diferença acima de 5 s, recarrega demais ou de menos. A lista de compras sugere também versões fora da rotação, que a lista da venda não aceita. a lista de compras passa da largura em telas de 320 px. o teste de navegador de busca em Cartas falhou uma vez e passou nas 5 repetições; suspeita (não confirmada) de o campo ser recriado logo após "Limpar filtros". O teste do lixinho em Vendas falhou três vezes na suíte completa, a última em 2026-12-31 (a lista não recebeu o foco depois de cancelar), e passa nas repetições; causa não investigada, suspeita no `requestAnimationFrame` de `sales-view.tsx`. "Limpar filtros" perde o foco do teclado em Vendas e Cartas; o botão Voltar do navegador não avisa sobre formulário preenchido. No Deck Builder, arrastar o painel com mouse se perde se o primeiro movimento já sai do cabeçalho (inferido do teste; no toque não deve ocorrer).
+**Conhecido:** abrir "Editar" logo após mudar a situação da venda, antes de a mudança gravar, abre o formulário com a versão anterior; ao salvar, o sistema recusa e diz que a venda mudou em outra aba. Nada se perde, mas é preciso recarregar. ao abrir para o celular, `useRefreshIfStale` compara o relógio do servidor com o do aparelho; com diferença acima de 5 s, recarrega demais ou de menos. A lista de compras sugere também versões fora da rotação, que a lista da venda não aceita. a lista de compras passa da largura em telas de 320 px. o teste de navegador de busca em Cartas falhou uma vez e passou nas 5 repetições; suspeita (não confirmada) de o campo ser recriado logo após "Limpar filtros". O teste do lixinho em Vendas falhou três vezes na suíte completa, a última em 2026-12-31 (a lista não recebeu o foco depois de cancelar), e passa nas repetições; causa não investigada, suspeita no `requestAnimationFrame` de `sales-view.tsx`. "Limpar filtros" perde o foco do teclado em Vendas e Cartas; o botão Voltar do navegador não avisa sobre formulário preenchido. No Deck Builder, arrastar o painel com mouse se perde se o primeiro movimento já sai do cabeçalho (inferido do teste; no toque não deve ocorrer).
 
 ## Etapas do MVP
 
