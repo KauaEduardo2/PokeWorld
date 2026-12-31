@@ -2,16 +2,22 @@
 
 import { useLayoutEffect, useRef } from "react";
 
+const sizes = {
+  narrow: "w-[min(470px,calc(100vw-24px))]",
+  medium: "w-[min(720px,calc(100vw-24px))]",
+  wide: "w-[min(880px,calc(100vw-24px))] [scrollbar-width:none]",
+};
+
 type DialogProps = {
   label: string;
   onClose: () => void;
-  /** Mais larga, sem margem interna nem barra de rolagem à vista: o conteúdo vai até a borda. */
-  wide?: boolean;
+  /** Só a média tem margem interna. Na estreita, para um aviso curto, e na larga, sem barra de rolagem à vista, o conteúdo vai até a borda. */
+  size?: keyof typeof sizes;
   children: React.ReactNode;
 };
 
 /** Janela nativa: prende o foco, fecha com Esc e devolve o foco a quem abriu. */
-export function Dialog({ label, onClose, wide = false, children }: DialogProps) {
+export function Dialog({ label, onClose, size = "medium", children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const pressedOutside = useRef(false);
 
@@ -38,9 +44,9 @@ export function Dialog({ label, onClose, wide = false, children }: DialogProps) 
       onClick={(event) => {
         if (pressedOutside.current && event.target === event.currentTarget) onClose();
       }}
-      className={`m-auto rounded-[28px] bg-paper p-0 text-ink shadow-2xl backdrop:bg-ink/50 ${wide ? "w-[min(880px,calc(100vw-24px))] [scrollbar-width:none]" : "w-[min(720px,calc(100vw-24px))]"}`}
+      className={`m-auto rounded-[28px] bg-paper p-0 text-ink shadow-2xl backdrop:bg-ink/50 ${sizes[size]}`}
     >
-      <div className={wide ? "" : "p-6 md:p-8"}>{children}</div>
+      <div className={size === "medium" ? "p-6 md:p-8" : ""}>{children}</div>
     </dialog>
   );
 }

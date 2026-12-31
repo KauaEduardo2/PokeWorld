@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, use, useEffect, useMemo, useRef, useState } from "react";
+import { announceBadges } from "@/modules/badges/ui/announce";
 import { withCost, type Card, type OwnCost } from "@/modules/catalog/domain/card";
 import { setCardCostAction } from "@/modules/catalog/server/actions";
 import { buildCoverIndex } from "@/modules/decks/domain/cover";
@@ -25,7 +26,9 @@ export type WorkspaceData = {
 /** Sem resposta do servidor, a tela continua como estava e a pessoa pode repetir. */
 export async function send<Value>(action: Promise<ActionResult<Value>>): Promise<ActionResult<Value>> {
   try {
-    return await action;
+    const result = await action;
+    if (result.ok && result.earned) announceBadges();
+    return result;
   } catch (error) {
     console.error(error);
     return { ok: false, error: "Sem resposta do servidor. Confira se o sistema está rodando e tente de novo." };

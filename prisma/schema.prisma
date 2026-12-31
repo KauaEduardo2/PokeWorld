@@ -116,6 +116,7 @@ model Organization {
   stock          CardStock[]
   stockMovements StockMovement[]
   purchases      Purchase[]
+  badges         BadgeAward[]
 
   @@map("businesses")
 }
@@ -457,4 +458,23 @@ model PurchaseCard {
   @@id([businessId, purchaseNumber, cardId])
   @@index([cardId])
   @@map("purchase_cards")
+}
+
+// ---------------------------------------------------------------------------
+// Insígnias.
+// ---------------------------------------------------------------------------
+
+/// Insígnia ganha pelo negócio. Só recebe inclusões; o progresso das outras é calculado dos dados, nunca guardado.
+model BadgeAward {
+  businessId   String    @map("business_id")
+  /// Chave da insígnia em `badges/domain/badge.ts`, como "journey".
+  badge        String    @db.VarChar(32)
+  earnedAt     DateTime  @default(now()) @map("earned_at")
+  /// Vazia até a comemoração aparecer em alguma tela. Quem preenche é quem comemora.
+  celebratedAt DateTime? @map("celebrated_at")
+
+  business Organization @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([businessId, badge])
+  @@map("badge_awards")
 }

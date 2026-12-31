@@ -4,6 +4,20 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 034. Insígnias: permanentes, decididas depois da gravação
+
+2026-12-31 · Aceita pelo usuário, depois de ver o protótipo.
+
+- **Contexto:** o usuário quer uma gamificação simples, com insígnias ganhas por marcos reais do trabalho.
+- **Decisão:** oito insígnias, com regras em `badges/domain/badge.ts`. O progresso é calculado dos dados; `badge_awards` guarda só o que foi ganho e o que já foi comemorado. Insígnia ganha não é tirada.
+- **Quando confere:** depois que a venda, a compra ou o estoque já foi gravado, fora da transação. Toda mudança de situação confere, até o cancelamento, que pode completar a Pontual ou devolver cartas ao estoque. Falha na conferência vai para o log e nunca desfaz a ação; a insígnia sai na próxima conferência (ação que conta ou abertura do sistema), se a condição ainda valer.
+- **Uma comemoração só:** a tela pede ao servidor, que entrega as novas e as marca como vistas com o negócio travado. A janela só aparece com a tela livre, conferida antes de perguntar e de novo antes de mostrar. Se a página fechar entre as duas, a animação se perde, mas a insígnia fica no estojo.
+- **Regras:** R$ 500,00 exatos já dão a Lucro. Em Pontual, venda sem prazo não conta nem quebra a sequência. Lucro e Pontual valem pelo melhor mês e pela maior sequência; a tela mostra os atuais.
+- **Lugar:** página própria, aberta pelo Painel. O usuário pensa em um perfil na parte de baixo do menu; quando existir, o estojo pode ir para lá.
+- **Alternativas:** gravar dentro da transação, em que uma falha impediria a entrega; guardar contadores, que divergiriam das vendas. Descartadas.
+- **Limites:** número digitado errado no estoque, ou compra desfeita depois, também dá insígnia para sempre. "Charizard" e "Charizard ex" contam como decks diferentes. A Oficina depende das cartas separadas, que somem na entrega: se a conferência falhar e o deck for entregue antes de outra, ela não sai por aquele deck. Tirar da lista de um deck concluído a carta que faltava completa a Oficina. Enquanto falta alguma insígnia, cada conferência lê todas as vendas; antes de publicar na internet, limitar chamadas repetidas.
+- **Migração:** a primeira, `20261231020000_badge_awards`, foi aplicada sem o comando por erro na geração do arquivo. A tabela nasce na seguinte; a vazia fica, porque migração aplicada não é editada.
+
 ## 033. "Pode vender": o deck segura a lista inteira
 
 2026-12-31 · Aceita pelo usuário, depois de ver o protótipo. Ajusta a 030: o Estoque passa a dizer quantas cópias estão comprometidas, ainda sem reservar nada.

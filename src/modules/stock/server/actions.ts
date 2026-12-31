@@ -1,6 +1,7 @@
 "use server";
 
 import type { z } from "zod";
+import { runRewardedAction } from "@/modules/badges/server/rewarded";
 import { runAction } from "@/modules/identity/server/write";
 import { recordNumberSchema } from "@/shared/ids";
 import { cardIdsSchema, movementsQuerySchema, stockChangeSchema, type StockChange } from "../domain/stock-input";
@@ -8,7 +9,7 @@ import { changeStock, listMovements, stockOf, takenBySale } from "./stock";
 
 /** Devolve as quantidades gravadas e a hora da gravação, no relógio do servidor. */
 export async function changeStockAction(change: StockChange) {
-  return runAction(async (context) => ({ balances: await changeStock(context, stockChangeSchema.parse(change)), savedAt: Date.now() }));
+  return runRewardedAction(async (context) => ({ balances: await changeStock(context, stockChangeSchema.parse(change)), savedAt: Date.now() }));
 }
 
 export async function listMovementsAction(query: z.input<typeof movementsQuerySchema>) {

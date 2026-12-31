@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { runRewardedAction } from "@/modules/badges/server/rewarded";
 import { runAction } from "@/modules/identity/server/write";
 import {
   nextStatusSchema, pickChangeSchema, printSwapSchema, saleContentSchema, saleKeySchema, statusOptionsSchema,
@@ -13,12 +14,13 @@ export async function createSaleAction(creationKey: string, content: SaleContent
   return runAction(async (context) => createSale(context, z.uuid().parse(creationKey), saleContentSchema.parse(content)));
 }
 
+/** Tirar da lista de um deck concluído a carta que faltava completa a Oficina. */
 export async function editSaleAction(key: SaleKey, content: SaleContentInput) {
-  return runAction(async (context) => editSale(context, saleKeySchema.parse(key), saleContentSchema.parse(content)));
+  return runRewardedAction(async (context) => editSale(context, saleKeySchema.parse(key), saleContentSchema.parse(content)));
 }
 
 export async function changeStatusAction(key: SaleKey, to: z.input<typeof nextStatusSchema>, options: StatusOptions = {}) {
-  return runAction(async (context) => changeStatus(context, saleKeySchema.parse(key), nextStatusSchema.parse(to), statusOptionsSchema.parse(options)));
+  return runRewardedAction(async (context) => changeStatus(context, saleKeySchema.parse(key), nextStatusSchema.parse(to), statusOptionsSchema.parse(options)));
 }
 
 /** Devolve quantas cópias ficaram separadas e a hora da gravação, no relógio do servidor. */
