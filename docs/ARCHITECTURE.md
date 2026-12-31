@@ -60,7 +60,7 @@ src/
 prisma/  tests/
 ```
 
-- Dependência em um só sentido: Painel → Compras → Vendas → Estoque → Decks → Catálogo. Compras também usa a imagem da Wishlist. Os módulos importam arquivos uns dos outros direto, e o sentido depende de revisão. O lint só impede que `app/` e `ui/` acessem o banco.
+- Dependência em um só sentido: Painel → Compras → Vendas → Estoque → Decks → Catálogo. Compras também usa a imagem da Wishlist. As telas do Estoque são a exceção: mostram o que os decks seguram, com a conta de `sales/domain/demand.ts` e duas peças de `sales/ui`. `stock/domain` e `stock/server` nunca importam de Vendas; recebem a conta pronta. Os módulos importam arquivos uns dos outros direto, e o sentido depende de revisão. O lint só impede que `app/` e `ui/` acessem o banco.
 - Toda alteração passa por: sessão → negócio e permissão → validação → caso de uso → transação.
 - Dinheiro é inteiro em centavos. O servidor recalcula tudo.
 - As telas gravam por *server actions* (`server/actions.ts` de cada módulo), sempre dentro de `runAction`: sessão, validação com Zod e resposta `{ ok, value | error }`. Só recusa prevista (`BusinessError`) chega à tela; o resto vai para o log.

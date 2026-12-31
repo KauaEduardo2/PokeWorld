@@ -21,7 +21,7 @@ Quase toda lista é diferente da anterior, então não existem decks salvos: cad
 | Cartas | busca em português e inglês, só cartas da rotação atual, custo manual por carta, link para o preço na Liga Pokémon |
 | Vendas | nome livre do deck, lista importada na venda, orçamento, montagem, entrega, lucro, cartas congeladas |
 | Painel | resultado do período, evolução, encomendas em andamento, últimas vendas, mais vendidos |
-| Estoque | cartas que a pessoa tem, com imagem, quantidade e histórico; o que falta para as encomendas; baixa na entrega (030) |
+| Estoque | cartas que a pessoa tem, com imagem, quantidade e histórico; o que falta para as encomendas; quantas dá para vender sem desfalcar um deck (033); baixa na entrega (030) |
 | Montagem | na venda em montagem: o que já foi separado, o que há no estoque e o que falta comprar, carta por carta, com aviso antes de concluir faltando; salvo no servidor (032) |
 | Compras | aba do Estoque: o que falta para as encomendas em montagem, com custo estimado, cópia em texto e imagem; registro do que foi comprado, que entra no estoque e define o custo, com volta (031) |
 | Despesas | cadastro simples; necessário para o lucro líquido |
