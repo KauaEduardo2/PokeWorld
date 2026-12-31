@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { testAdmin } from "./fixtures";
 
 export async function signIn(page: Page, password = testAdmin.password) {
@@ -12,8 +12,9 @@ export async function signIn(page: Page, password = testAdmin.password) {
 export const violations = async (page: Page) =>
   (await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`);
 
-export const overflow = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+/** Quanto o conteúdo passa da largura, em pixels. */
+export const overflowOf = (box: Locator) => box.evaluate((element) => element.scrollWidth - element.clientWidth);
+export const overflow = (page: Page) => overflowOf(page.locator("html"));
 
 /** Confere imagens, largura e acessibilidade da tela atual em computador e celular, e guarda as fotos. */
 export async function checkScreen(page: Page, name: string) {

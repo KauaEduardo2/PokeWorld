@@ -34,6 +34,23 @@ for (const shop of shops) {
   if (shop === "cartas-livres" || shop === "janela-da-carta") await seedPicks(business.id);
   if (shop.startsWith("insignias")) await pickWholeDeck(business.id);
   else if (shop !== "vazia") await seedAwards(business.id);
+  // Nas demais, o canto do menu mostra o convite.
+  if (shop === "leitura") await db.mascot.create({ data: { businessId: business.id, pokemon: "dreepy", stage: 3, celebratedStage: 3 } });
+  if (shop === "parceiro") await keepDelivered(business.id, 7);
+  if (shop === "parceiro-evolui") {
+    await keepDelivered(business.id, 9);
+    await db.mascot.create({ data: { businessId: business.id, pokemon: "gible", stage: 1, celebratedStage: 1 } });
+  }
+  // Evolução já alcançada, à espera de uma tela.
+  if (shop === "parceiro-imagem") {
+    await keepDelivered(business.id, 10);
+    await db.mascot.create({ data: { businessId: business.id, pokemon: "gible", stage: 2, celebratedStage: 1 } });
+  }
+  if (shop === "parceiro-insignia") {
+    await keepDelivered(business.id, 30);
+    await db.mascot.create({ data: { businessId: business.id, pokemon: "riolu", stage: 1, celebratedStage: 1 } });
+    await db.badgeAward.update({ where: { businessId_badge: { businessId: business.id, badge: "journey" } }, data: { celebratedAt: null } });
+  }
   writeFileSync(sessionFile(shop), JSON.stringify(await signInAt(business.id)));
 }
 await db.$disconnect();
@@ -94,6 +111,13 @@ async function seedAwards(businessId: string) {
   const earnedAt = new Date("2026-06-15T15:00:00Z");
   const missing = ["collection", "buyer"];
   await db.badgeAward.createMany({ data: badges.filter(({ id }) => !missing.includes(id)).map(({ id }) => ({ businessId, badge: id, earnedAt, celebratedAt: earnedAt })) });
+}
+
+/** Deixa só as primeiras entregas; as outras ficam canceladas. */
+async function keepDelivered(businessId: string, count: number) {
+  const sales = await db.sale.findMany({ where: { businessId, status: "delivered" }, orderBy: { number: "asc" }, select: { number: true } });
+  if (sales.length < count) throw new Error(`O exemplo só tem ${sales.length} entregas.`);
+  await db.sale.updateMany({ where: { businessId, number: { in: sales.slice(count).map(({ number }) => number) } }, data: { status: "cancelled" } });
 }
 
 /** A venda 84, em montagem, com tudo separado: falta só concluir. */
