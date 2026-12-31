@@ -6,7 +6,7 @@ import type { DeckCard } from "@/modules/decks/domain/deck";
 import { shortfall } from "@/modules/stock/domain/stock";
 import { stockOfAction, takenBySaleAction } from "@/modules/stock/server/actions";
 import { send, useWorkspace } from "@/modules/workspace/store";
-import { countCards } from "@/shared/text";
+import { missingCards } from "@/shared/text";
 
 type StockOptionProps = { checked: boolean; onChange: (checked: boolean) => void; children: React.ReactNode };
 
@@ -48,7 +48,7 @@ export function TakeFromStock({ cards, checked, onChange }: TakeFromStockProps) 
       {error && <p role="alert" className="text-sm text-danger">Não consegui conferir o estoque. {error}</p>}
       {checked && missing.length > 0 && (
         <div className="panel-warning mt-2">
-          <p>{missingCopies === 1 ? "Falta" : "Faltam"} {countCards(missingCopies)} no estoque. Sai só o que houver.</p>
+          <p>{missingCards(missingCopies)} no estoque. Sai só o que houver.</p>
           <details>
             <summary className="min-h-11 cursor-pointer content-center font-semibold">Ver o que falta</summary>
             <ul>
