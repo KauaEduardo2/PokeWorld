@@ -16,7 +16,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <WorkspaceProvider data={{ ...catalog, sales, today: businessDay() }}>
       <ClimateProvider>
         {/* `--chrome`: o que o cabeçalho e as margens tiram da altura, para as páginas que ocupam a tela sem rolar. */}
-        <div className="[--chrome:8rem] md:[--chrome:1.5rem] md:grid md:min-h-dvh md:grid-cols-[208px_minmax(0,1fr)]">
+        <div className="[--chrome:10.75rem] md:[--chrome:1.5rem] md:grid md:min-h-dvh md:grid-cols-[208px_minmax(0,1fr)]">
           <header className="flex flex-wrap items-center gap-x-3 px-3 pt-3 md:sticky md:top-0 md:h-dvh md:flex-col md:flex-nowrap md:items-stretch md:px-4 md:py-7">
             <div className="mr-auto min-w-0 px-3 md:mr-0 md:mb-6">
               <p className="text-lg font-semibold tracking-tight">PokéWorld</p>
