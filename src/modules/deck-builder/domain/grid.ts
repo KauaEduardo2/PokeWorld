@@ -30,7 +30,12 @@ export function layoutSections(counts: readonly number[], grid: Grid, heading: n
 }
 
 /** Itens da seção perto da janela, com `spare` de folga acima e abaixo. `last` não entra. */
-export function visibleItems({ rowsTop, count }: Section, { columns, rowHeight }: Grid, view: { top: number; bottom: number }, spare: number) {
+export function visibleItems(
+  { rowsTop, count }: Section,
+  { columns, rowHeight }: Grid,
+  view: { top: number; bottom: number },
+  spare: number,
+) {
   const at = (row: number) => Math.min(count, Math.max(0, row * columns));
   const first = at(Math.floor((view.top - spare - rowsTop) / rowHeight));
   return { first, last: Math.max(first, at(Math.ceil((view.bottom + spare - rowsTop) / rowHeight))) };

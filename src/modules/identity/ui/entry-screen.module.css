@@ -1,0 +1,101 @@
+/* Em pé: o campo ocupa o que sobra acima do papel, que sobe um pouco sobre ele. */
+.screen {
+  --overlap: 34px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 100dvh;
+}
+.scene {
+  position: relative;
+  min-height: 150px;
+  margin-bottom: calc(-1 * var(--overlap));
+}
+.backdrop {
+  display: none;
+}
+.paper {
+  z-index: 1;
+  padding: 22px 24px max(20px, 3dvh);
+  border-radius: 50% 50% 0 0 / 30px 30px 0 0;
+  background: var(--color-paper);
+}
+.content {
+  max-width: 384px;
+  margin-inline: auto;
+}
+.logo {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  width: clamp(84px, 29vw, 190px);
+}
+
+/* Deitada: o campo à esquerda e o papel à direita, com a borda em curva. */
+@media (min-width: 640px) and (min-aspect-ratio: 1/1) {
+  .screen {
+    --paper: max(330px, 38%);
+    grid-template: none / 1fr var(--paper);
+  }
+  .scene {
+    position: absolute;
+    inset: 0 31% 0 0;
+    margin: 0;
+  }
+  /* Corta só a curva: conteúdo largo demais precisa continuar aparecendo como defeito. */
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .curve {
+    position: absolute;
+    top: -35%;
+    left: calc(100% - var(--paper) - 5vw);
+    width: 120vw;
+    height: 170%;
+    border-radius: 60vw 0 0 60vw / 50%;
+    background: var(--color-paper);
+  }
+  .paper {
+    grid-column: 2;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    padding: 20px 36px 20px 4px;
+    border-radius: 0;
+    background: none;
+  }
+  .content {
+    width: 100%;
+    max-width: 340px;
+  }
+  .logo {
+    position: static;
+    width: clamp(150px, 34vh, 270px);
+    margin: 0 0 12px -10px;
+  }
+}
+/* Baixa: o formulário vai de uma ponta à outra, e uma curva funda deixaria texto sobre o morro. */
+@media (min-width: 640px) and (min-aspect-ratio: 1/1) and (max-height: 720px) {
+  .curve {
+    border-radius: 24vw 0 0 24vw / 50%;
+  }
+}
+
+/* Teclado do celular aberto: o grupo cede o lugar, para os campos e o botão continuarem à vista. */
+.screen[data-keyboard] {
+  min-height: calc(100dvh - var(--keyboard));
+  .scene {
+    min-height: 60px;
+  }
+  .paper {
+    padding-bottom: 10px;
+  }
+  .logo {
+    width: 76px;
+  }
+}

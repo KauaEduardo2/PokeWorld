@@ -22,3 +22,12 @@ export function matchesSearch(search: string, ...texts: (string | null)[]) {
     .split(" ")
     .every((word) => target.includes(word));
 }
+
+export const copies = (count: number) => (count === 1 ? "1 cópia" : `${count.toLocaleString("pt-BR")} cópias`);
+
+export const countCards = (count: number) => (count === 1 ? "1 carta" : `${count.toLocaleString("pt-BR")} cartas`);
+
+export const countKinds = (count: number) =>
+  count === 1 ? "1 diferente" : `${count.toLocaleString("pt-BR")} diferentes`;
+
+export const missingCards = (count: number) => `${count === 1 ? "Falta" : "Faltam"} ${countCards(count)}`;

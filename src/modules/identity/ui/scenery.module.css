@@ -1,0 +1,96 @@
+.scenery {
+  --sky-top: #a9d9f5;
+  --sky-low: #f2faf3;
+  --far: #bcdfe0;
+  --middle: #8fcdbb;
+  --near: #5fb294;
+  --ground: #3c9676;
+  --grass: #277a5f;
+  --stars: 0;
+  --clouds: 1;
+  --team-light: none;
+  overflow: hidden;
+  container-type: size;
+  user-select: none;
+  background: linear-gradient(var(--sky-top), var(--sky-low) 72%);
+}
+.scenery[data-time="afternoon"] {
+  --sky-top: #f2957f;
+  --sky-low: #ffe2a6;
+  --far: #ecb29b;
+  --middle: #c98791;
+  --near: #8b6687;
+  --ground: #5e5278;
+  --grass: #45405f;
+}
+/* À noite, o grupo também escurece. */
+.scenery[data-time="night"] {
+  --sky-top: #14214a;
+  --sky-low: #50709f;
+  --far: #46628f;
+  --middle: #324e7b;
+  --near: #233f63;
+  --ground: #1a324f;
+  --grass: #11243c;
+  --stars: 0.8;
+  --clouds: 0.2;
+  --team-light: brightness(0.78) saturate(0.9);
+}
+.scenery[data-still] * {
+  animation-play-state: paused;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stars {
+  opacity: var(--stars);
+  transition: opacity 0.8s;
+}
+.clouds {
+  opacity: var(--clouds);
+  transition: opacity 0.8s;
+}
+.sun {
+  position: absolute;
+  top: 7%;
+  right: 6%;
+  width: 44cqh;
+  color: #d8ecf3;
+}
+/* Passa das bordas, para a profundidade não mostrar o fim do morro. */
+.hill {
+  position: absolute;
+  bottom: -3cqh;
+  left: -4%;
+  width: 108%;
+  path {
+    transition: fill 0.8s;
+  }
+}
+.tuft {
+  position: absolute;
+  bottom: -3px;
+  width: 51px;
+  fill: var(--grass);
+  transform-origin: 50% 100%;
+  animation: sway ease-in-out infinite;
+  transition: fill 0.8s;
+}
+@keyframes sway {
+  50% {
+    transform: rotate(var(--lean));
+  }
+}
+
+@media (min-width: 640px) and (min-aspect-ratio: 1/1) {
+  .sun {
+    right: auto;
+    left: 7%;
+  }
+  .tuft {
+    width: 87px;
+  }
+}

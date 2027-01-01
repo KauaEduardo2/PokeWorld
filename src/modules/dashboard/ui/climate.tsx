@@ -1,10 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { createContext, use, useState } from "react";
-import { artworkUrl } from "@/integrations/pokeapi/images";
 import type { Card } from "@/modules/catalog/domain/card";
-import { companions } from "../domain/companions";
 import { useWorkspace } from "@/modules/workspace/store";
 import type { BestSeller } from "@/modules/sales/domain/sale";
 import { toneOf, toneStyle } from "@/shared/ui/tone";
@@ -28,20 +25,5 @@ export function ClimateProvider({ children }: { children: React.ReactNode }) {
     <ClimateContext value={{ deck, cover, choose }}>
       <div style={toneStyle(toneOf(cover))}>{children}</div>
     </ClimateContext>
-  );
-}
-
-/** Primeira forma da linha evolutiva, no canto do menu. */
-export function Companion() {
-  const pokemonId = useClimate().cover?.pokemonId;
-  if (!pokemonId) return null;
-  return (
-    <Image
-      src={artworkUrl(companions[pokemonId] ?? pokemonId)}
-      alt=""
-      width={104}
-      height={104}
-      className="hidden transition-transform duration-300 hover:-translate-y-2 hover:-rotate-3 md:block"
-    />
   );
 }

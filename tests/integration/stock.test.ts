@@ -14,11 +14,15 @@ const dragapult = "sv06-130";
 const dreepy = "sv06-128";
 const change = (context: BusinessContext, cardId: string, delta: number, key = randomUUID()) =>
   changeStock(context, { key, reason: "manual", moves: [{ cardId, delta }] });
-const quantities = async (context: BusinessContext) => Object.fromEntries((await listStock(context)).map(({ cardId, quantity }) => [cardId, quantity]));
+const quantities = async (context: BusinessContext) =>
+  Object.fromEntries((await listStock(context)).map(({ cardId, quantity }) => [cardId, quantity]));
 
 /** O histórico precisa explicar cada quantidade, sem sobra nem falta. */
 async function expectHistoryToMatch() {
-  const [stock, sums] = await Promise.all([db.cardStock.findMany(), db.stockMovement.groupBy({ by: ["businessId", "cardId"], _sum: { delta: true } })]);
+  const [stock, sums] = await Promise.all([
+    db.cardStock.findMany(),
+    db.stockMovement.groupBy({ by: ["businessId", "cardId"], _sum: { delta: true } }),
+  ]);
   const sumOf = new Map(sums.map((row) => [`${row.businessId} ${row.cardId}`, row._sum.delta]));
   for (const row of stock) expect(sumOf.get(`${row.businessId} ${row.cardId}`)).toBe(row.quantity);
 }
@@ -36,7 +40,10 @@ describe("somar e tirar", () => {
     await change(shop, dreepy, -1);
     expect(await quantities(shop)).toEqual({ [dreepy]: 3 });
     const { items } = await listMovements(shop);
-    expect(items).toMatchObject([{ delta: -1, balanceAfter: 3, reason: "manual", name: "Dreepy", setCode: "TWM" }, { delta: 4, balanceAfter: 4 }]);
+    expect(items).toMatchObject([
+      { delta: -1, balanceAfter: 3, reason: "manual", name: "Dreepy", setCode: "TWM" },
+      { delta: 4, balanceAfter: 4 },
+    ]);
     await expectHistoryToMatch();
   });
   it("carta que acaba sai da lista e guarda o histórico", async () => {
@@ -46,7 +53,14 @@ describe("somar e tirar", () => {
     expect((await listMovements(shop, { cardId: dreepy })).items).toHaveLength(2);
   });
   it("várias cartas entram juntas", async () => {
-    await changeStock(shop, { key: randomUUID(), reason: "list", moves: [{ cardId: dreepy, delta: 4 }, { cardId: dragapult, delta: 2 }] });
+    await changeStock(shop, {
+      key: randomUUID(),
+      reason: "list",
+      moves: [
+        { cardId: dreepy, delta: 4 },
+        { cardId: dragapult, delta: 2 },
+      ],
+    });
     expect(await quantities(shop)).toEqual({ [dreepy]: 4, [dragapult]: 2 });
     await expectHistoryToMatch();
   });
@@ -63,13 +77,23 @@ describe("somar e tirar", () => {
   });
   it("não tira mais do que há, nem passa do limite, e não deixa nada pela metade", async () => {
     await change(shop, dreepy, 1);
-    await expect(changeStock(shop, { key: randomUUID(), reason: "manual", moves: [{ cardId: dragapult, delta: 1 }, { cardId: dreepy, delta: -2 }] })).rejects.toThrow(/só há 1/);
+    await expect(
+      changeStock(shop, {
+        key: randomUUID(),
+        reason: "manual",
+        moves: [
+          { cardId: dragapult, delta: 1 },
+          { cardId: dreepy, delta: -2 },
+        ],
+      }),
+    ).rejects.toThrow(/só há 1/);
     await expect(change(shop, dreepy, MAX_STOCK)).rejects.toThrow(/limite/);
     expect(await quantities(shop)).toEqual({ [dreepy]: 1 });
   });
   it("contagem digitada é recusada se a quantidade mudou em outra aba", async () => {
     await change(shop, dreepy, 5);
-    const count = (delta: number, expected: number) => changeStock(shop, { key: randomUUID(), reason: "count", moves: [{ cardId: dreepy, delta }], expected });
+    const count = (delta: number, expected: number) =>
+      changeStock(shop, { key: randomUUID(), reason: "count", moves: [{ cardId: dreepy, delta }], expected });
     expect(await count(2, 7)).toEqual([{ cardId: dreepy, quantity: 7 }]);
     await expect(count(-1, 4)).rejects.toThrow(/outra aba/);
     expect(await quantities(shop)).toEqual({ [dreepy]: 7 });
@@ -95,7 +119,8 @@ describe("consulta", () => {
   it("carta que saiu de uso continua no catálogo de quem a tem", async () => {
     await change(shop, dreepy, 1);
     await db.card.update({ where: { id: dreepy }, data: { active: false } });
-    const has = async (context: BusinessContext) => (await loadCatalog(context)).cards.some((card) => card.id === dreepy);
+    const has = async (context: BusinessContext) =>
+      (await loadCatalog(context)).cards.some((card) => card.id === dreepy);
     expect([await has(shop), await has(await createContext("Loja B"))]).toEqual([true, false]);
   });
 });
@@ -105,7 +130,11 @@ describe("isolamento e permissão", () => {
     const other = await createContext("Loja B");
     const key = randomUUID();
     await change(shop, dreepy, 4, key);
-    expect([await listStock(other), (await listMovements(other)).items, await stockOf(other, [dreepy])]).toEqual([[], [], {}]);
+    expect([await listStock(other), (await listMovements(other)).items, await stockOf(other, [dreepy])]).toEqual([
+      [],
+      [],
+      {},
+    ]);
     await expect(change(other, dreepy, -1)).rejects.toThrow(/só há 0/);
     // A mesma chave em outro negócio é outra operação.
     await change(other, dreepy, 1, key);
@@ -118,19 +147,29 @@ describe("isolamento e permissão", () => {
     await change(shop, dreepy, 1);
     const base = { businessId: shop.businessId, cardId: dreepy, operationKey: randomUUID() };
     await expect(db.cardStock.updateMany({ data: { quantity: MAX_STOCK + 1 } })).rejects.toThrow();
-    await expect(db.stockMovement.create({ data: { ...base, delta: 0, balanceAfter: 1, reason: "manual" } })).rejects.toThrow();
-    await expect(db.stockMovement.create({ data: { ...base, delta: 5, balanceAfter: 1, reason: "manual" } })).rejects.toThrow();
-    await expect(db.stockMovement.create({ data: { ...base, delta: -1, balanceAfter: 0, reason: "sale" } })).rejects.toThrow();
+    await expect(
+      db.stockMovement.create({ data: { ...base, delta: 0, balanceAfter: 1, reason: "manual" } }),
+    ).rejects.toThrow();
+    await expect(
+      db.stockMovement.create({ data: { ...base, delta: 5, balanceAfter: 1, reason: "manual" } }),
+    ).rejects.toThrow();
+    await expect(
+      db.stockMovement.create({ data: { ...base, delta: -1, balanceAfter: 0, reason: "sale" } }),
+    ).rejects.toThrow();
   });
 });
 
 describe("venda", () => {
   async function readyToDeliver() {
     const quote = await createSale(shop, randomUUID(), {
-      deckName: "Dragapult ex", customer: null, dueOn: null, priceCents: 10000, notes: "",
+      deckName: "Dragapult ex",
+      customer: null,
+      dueOn: null,
+      priceCents: 10000,
+      notes: "",
       list: { text: "2 Dragapult ex TWM 130\n3 Dreepy TWM 128\n1 Dreepy TWM 128", choices: {} },
     });
-    return changeStatus(shop, await changeStatus(shop, quote, "assembling"), "done");
+    return changeStatus(shop, await changeStatus(shop, quote, "assembling"), "done", { missing: 6 });
   }
 
   it("a entrega baixa as cartas, até onde houver", async () => {
@@ -153,7 +192,9 @@ describe("venda", () => {
   it("dois cliques na entrega baixam uma vez só", async () => {
     await change(shop, dragapult, 5);
     const done = await readyToDeliver();
-    const results = await Promise.allSettled([1, 2].map(() => changeStatus(shop, done, "delivered", { moveStock: true })));
+    const results = await Promise.allSettled(
+      [1, 2].map(() => changeStatus(shop, done, "delivered", { moveStock: true })),
+    );
     expect(results.map((result) => result.status).toSorted()).toEqual(["fulfilled", "rejected"]);
     expect(await quantities(shop)).toEqual({ [dragapult]: 3 });
   });
@@ -161,7 +202,9 @@ describe("venda", () => {
     await change(shop, dragapult, 5);
     await change(shop, dreepy, 1);
     const first = await changeStatus(shop, await readyToDeliver(), "delivered", { moveStock: true });
-    expect([await takenBySale(shop, first.id), await takenBySale(await createContext("Loja B"), first.id)]).toEqual([3, 0]);
+    expect([await takenBySale(shop, first.id), await takenBySale(await createContext("Loja B"), first.id)]).toEqual([
+      3, 0,
+    ]);
     await changeStatus(shop, first, "cancelled", { moveStock: true });
     expect(await quantities(shop)).toEqual({ [dragapult]: 5, [dreepy]: 1 });
     const second = await changeStatus(shop, await readyToDeliver(), "delivered", { moveStock: true });

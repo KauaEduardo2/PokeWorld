@@ -44,7 +44,10 @@ export function QuantityStep({ card, quantity, block, onAdd, onRemove, large = f
             <span aria-hidden="true">−</span>
           </button>
           {/* A chave refaz o salto do número a cada mudança. */}
-          <span key={quantity} className={`animate-[bump_0.28s] text-center font-bold tabular-nums ${large ? "min-w-9 text-xl" : "min-w-4.5"}`}>
+          <span
+            key={quantity}
+            className={`animate-[bump_0.28s] text-center font-bold tabular-nums ${large ? "min-w-9 text-xl" : "min-w-4.5"}`}
+          >
             <span className="sr-only">No deck: </span>
             {quantity}
           </span>

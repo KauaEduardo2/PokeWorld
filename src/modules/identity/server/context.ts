@@ -20,10 +20,7 @@ export type BusinessContext = {
   readonly [verified]: true;
 };
 
-type ContextResult =
-  | { status: "signed-out" }
-  | { status: "no-business" }
-  | { status: "ok"; business: BusinessContext };
+type ContextResult = { status: "signed-out" } | { status: "no-business" } | { status: "ok"; business: BusinessContext };
 
 export async function resolveBusinessContext(requestHeaders: Headers): Promise<ContextResult> {
   const current = await auth.api.getSession({ headers: requestHeaders });

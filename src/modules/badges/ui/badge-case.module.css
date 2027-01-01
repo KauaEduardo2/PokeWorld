@@ -1,0 +1,42 @@
+/* Estojo aberto: casco no vermelho da logo e feltro verde-azulado. */
+.shell {
+  position: relative;
+  padding: 12px;
+  border-radius: 34px;
+  background: #d9373f;
+  box-shadow:
+    inset 0 3px 0 rgb(255 255 255 / 0.32),
+    inset 0 -5px 0 #a3262c,
+    0 18px 30px -16px rgb(22 24 29 / 0.5);
+}
+.felt {
+  border-radius: 22px;
+  background: #17595a;
+  color: #fff;
+  box-shadow: inset 0 5px 14px rgb(4 28 30 / 0.6);
+}
+.latch {
+  position: absolute;
+  bottom: -13px;
+  left: 50%;
+  width: 38px;
+  height: 38px;
+  margin-left: -19px;
+  border: 5px solid var(--color-ink);
+  border-radius: 50%;
+  background: #fff;
+}
+.small {
+  padding: 9px;
+  border-radius: 24px;
+}
+.small .felt {
+  border-radius: 15px;
+}
+.small .latch {
+  bottom: -11px;
+  width: 32px;
+  height: 32px;
+  margin-left: -16px;
+  border-width: 4px;
+}

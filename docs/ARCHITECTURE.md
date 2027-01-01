@@ -43,14 +43,17 @@ Dados vêm do servidor, filtros ficam na URL e formulários usam estado local. T
 src/
   app/                 rotas e telas; sem regra de negócio
   modules/
-    identity/          sessão, negócio atual, permissões
+    identity/          sessão, negócio atual, permissões e as telas de quem ainda não entrou
     catalog/           cartas, expansões, rotação, sincronização
     decks/             leitura da lista, custo e arte do deck
     sales/  expenses/  dashboard/
     stock/             cartas que o negócio tem e o histórico delas
+    purchases/         lista de compras, registro e volta de uma compra
+    badges/            insígnias: regras, conquista, estojo e a comemoração, que inclui a evolução do parceiro
+    mascot/            Pokémon parceiro: linhas evolutivas, estágios, escolha e evolução
     wishlist/          imagem PNG de uma lista curta, sem gravar nada
     deck-builder/      montagem de um deck, sem gravar nada
-    workspace/         cartas, custos e vendas carregados, compartilhados pelas telas
+    workspace/         estado do negócio no navegador: cartas, custos, vendas e estoque
       domain/          regras puras, sem banco nem React
       server/          casos de uso e consultas
       ui/              componentes do módulo
@@ -59,11 +62,12 @@ src/
 prisma/  tests/
 ```
 
-- Dependência em um só sentido: Painel → Vendas → Estoque → Decks → Catálogo. Os módulos importam arquivos uns dos outros direto, e o sentido depende de revisão. O lint só impede que `app/` e `ui/` acessem o banco.
+- Cada camada só usa as de baixo: `domain` < `server` < `actions.ts` < `workspace` < `ui`. Na mesma camada, dois módulos não dependem um do outro, nem por uma volta. A tela só alcança o servidor pelas ações. `src/architecture.test.ts` confere tudo isso (040); o lint impede que `app/` e `ui/` acessem o banco.
+- Nas regras, o sentido é Compras → Vendas → Estoque → Decks → Catálogo. Nas telas, o Estoque usa duas peças de Vendas, para mostrar os decks que seguram cada carta; `stock/domain` e `stock/server` nunca importam de Vendas. Insígnias lê Vendas, Estoque e Compras; só as `actions.ts` deles a chamam, por `runRewardedAction`, depois da gravação. Insígnias chama o Parceiro, que nunca importa dela. Os módulos importam arquivos uns dos outros direto.
 - Toda alteração passa por: sessão → negócio e permissão → validação → caso de uso → transação.
 - Dinheiro é inteiro em centavos. O servidor recalcula tudo.
 - As telas gravam por *server actions* (`server/actions.ts` de cada módulo), sempre dentro de `runAction`: sessão, validação com Zod e resposta `{ ok, value | error }`. Só recusa prevista (`BusinessError`) chega à tela; o resto vai para o log.
-- O layout carrega cartas, custos e vendas de uma vez; o estoque é carregado só na página dele, que junta cliques seguidos em uma gravação. Depois de gravar, a tela usa a venda devolvida pelo servidor. Outra aba busca a mudança ao voltar a ser usada, menos no formulário, e a versão da venda impede que ela sobrescreva algo.
+- O layout carrega cartas, custos, encomendas abertas e vendas dos últimos 6 meses; Vendas busca as antigas quando o filtro pede (039). O estoque é carregado só nas páginas dele. A de quantidades junta cliques seguidos em uma gravação; a de montagem também, com as cartas separadas lidas em cada página que as usa, fora do layout; a de compras calcula no navegador o que falta e grava só a compra; a do fichário só lê. Depois de gravar, a tela usa a venda devolvida pelo servidor. Outra aba busca a mudança ao voltar a ser usada, menos no formulário, e a versão da venda impede que ela sobrescreva algo.
 
 ## Vários negócios
 
@@ -119,7 +123,7 @@ O código `pt-br` da TCGdex traz só 11 expansões, do jogo digital Pocket. **As
 - Carta que sai da rotação é marcada como inativa, nunca apagada: vendas antigas dependem dela.
 - Resposta da API é validada. Falha no meio, ou resposta com menos da metade das cartas, mantém o catálogo anterior.
 - **Imagens:** conferidas uma a uma na primeira vez, porque a TCGdex anuncia algumas que não existem. Ordem: português da TCGdex, português da Limitless, inglês da TCGdex, inglês da Limitless. A Limitless cobre as energias básicas e quase todas as promocionais. Só 10 cartas ficam sem imagem: 7 promocionais e as 3 Mew de letra da 30C.
-- O catálogo inteiro vai para o navegador no primeiro carregamento: 3.421 cartas, 1,1 MB antes da compressão. Medido em 2026-12-29: ler uma lista leva menos de 1 ms e buscar, 9 ms. Rever se for para a internet.
+- O catálogo inteiro vai para o navegador no primeiro carregamento: 3.421 cartas, 675 KB, ou 87 KB comprimidas (medido em 2027-01-01). Medido em 2026-12-29: ler uma lista leva menos de 1 ms e buscar, 9 ms. Rever se for para a internet.
 
 ### Wishlist
 
@@ -133,6 +137,7 @@ O navegador lê as imagens grandes direto da TCGdex e da Limitless, que permitem
 - **ACE SPEC:** a TCGdex só marca a raridade, e as promocionais não a trazem; por isso a sincronização estende a marca a todas as impressões de mesmo nome.
 - **Lista virtual:** são cerca de 2.200 cartas. A altura é a de todas, mas só entram na página as que estão perto da janela, e a que tem o foco do teclado. A conta fica em `domain/grid.ts`.
 - **Rascunho:** lido do `sessionStorage` já no navegador e validado, porque qualquer um pode alterá-lo. Sair do sistema o apaga.
+- **Mão inicial:** `decks/domain/opening-hand.ts` embaralha, dá as cartas e calcula, sem depender da tela. Os textos da janela (título, chance e avisos) saem de `deck-builder/domain/hand-texts.ts`, testados à parte. Cada mão tem um número, e a animação (`animate-hand.ts`) é cancelada quando ele muda (036).
 - **Símbolos de energia:** recorte circular de cartas oficiais (`integrations/energy-symbols.ts`), pelo mesmo caminho das outras imagens.
 
 ### Artes dos Pokémon
@@ -145,7 +150,7 @@ A TCGdex fornece cartas, não a arte do Pokémon sozinho. Ela informa o número 
 
 ### Preço na Liga Pokémon
 
-O modal da carta tem um link para a página dela na Liga, onde o preço é consultado. O sistema só monta o endereço, em `integrations/liga-pokemon`: o site bloqueia acesso automático e não é consultado.
+O modal da carta e a lista de compras têm um link (`LigaLink`) para a página dela na Liga, onde o preço é consultado. O sistema só monta o endereço, em `integrations/liga-pokemon`: o site bloqueia acesso automático e não é consultado.
 
 - Formato: nome em inglês, número e total impresso, mais sigla e número. Promocionais usam `∞` no lugar do total.
 - O total impresso vem da sincronização (`card_sets.printed_total`).
@@ -200,7 +205,7 @@ Conferido em 2026-12-29 com 12 listas públicas de torneio: das 296 linhas, 294 
 
 ## Uso local e publicação
 
-Backup automático com restauração testada é obrigatório antes de lançar dados reais, inclusive localmente. Para publicar depois: hospedagem com Node e MySQL 8 ou MariaDB em versão com suporte, HTTPS, revisão de segurança do isolamento e revisão de propriedade intelectual.
+O banco é copiado uma vez por dia ao abrir o sistema, e cada cópia é restaurada e comparada antes de ser guardada (041). Ela fica no mesmo disco enquanto `BACKUP_DIR` não apontar para outro lugar. Para publicar depois: hospedagem com Node e MySQL 8 ou MariaDB em versão com suporte, HTTPS, revisão de segurança do isolamento e revisão de propriedade intelectual.
 
 ## Fontes
 

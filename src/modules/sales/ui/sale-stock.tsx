@@ -6,17 +6,21 @@ import type { DeckCard } from "@/modules/decks/domain/deck";
 import { shortfall } from "@/modules/stock/domain/stock";
 import { stockOfAction, takenBySaleAction } from "@/modules/stock/server/actions";
 import { send, useWorkspace } from "@/modules/workspace/store";
+import { missingCards } from "@/shared/text";
 
 type StockOptionProps = { checked: boolean; onChange: (checked: boolean) => void; children: React.ReactNode };
 
 const StockOption = ({ checked, onChange, children }: StockOptionProps) => (
   <label className="mt-4 flex min-h-11 cursor-pointer items-center gap-3 font-medium">
-    <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="size-5 shrink-0 accent-ink" />
+    <input
+      type="checkbox"
+      checked={checked}
+      onChange={(event) => onChange(event.target.checked)}
+      className="size-5 shrink-0 accent-ink"
+    />
     {children}
   </label>
 );
-
-const countCards = (count: number) => (count === 1 ? "1 carta" : `${count} cartas`);
 
 type TakeFromStockProps = { cards: readonly DeckCard[]; checked: boolean; onChange: (checked: boolean) => void };
 
@@ -46,16 +50,24 @@ export function TakeFromStock({ cards, checked, onChange }: TakeFromStockProps) 
       <StockOption checked={checked} onChange={onChange}>
         Tirar as cartas do estoque
       </StockOption>
-      {error && <p role="alert" className="text-sm text-danger">Não consegui conferir o estoque. {error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          Não consegui conferir o estoque. {error}
+        </p>
+      )}
       {checked && missing.length > 0 && (
         <div className="panel-warning mt-2">
-          <p>{missingCopies === 1 ? "Falta" : "Faltam"} {countCards(missingCopies)} no estoque. Sai só o que houver.</p>
+          <p>{missingCards(missingCopies)} no estoque. Sai só o que houver.</p>
           <details>
             <summary className="min-h-11 cursor-pointer content-center font-semibold">Ver o que falta</summary>
             <ul>
               {missing.map((line) => {
                 const card = cardIndex.get(line.cardId);
-                return <li key={line.cardId}>{line.missing} {card ? printName(card) : line.cardId}</li>;
+                return (
+                  <li key={line.cardId}>
+                    {line.missing} {card ? printName(card) : line.cardId}
+                  </li>
+                );
               })}
             </ul>
           </details>
@@ -86,11 +98,17 @@ export function useTakenBySale(saleId: number, delivered: boolean) {
   return { taken: taken ?? 0, error, loading: taken === null && error === null };
 }
 
-type ReturnToStockProps = Omit<StockOptionProps, "children"> & Pick<ReturnType<typeof useTakenBySale>, "taken" | "error">;
+type ReturnToStockProps = Omit<StockOptionProps, "children"> &
+  Pick<ReturnType<typeof useTakenBySale>, "taken" | "error">;
 
 /** Ao cancelar uma venda entregue: as cartas só voltam ao estoque se a pessoa disser que voltaram. */
 export function ReturnToStock({ taken, error, checked, onChange }: ReturnToStockProps) {
-  if (error) return <p role="alert" className="mt-4 text-sm text-danger">Não consegui conferir o estoque. Se cancelar agora, nenhuma carta volta para ele. {error}</p>;
+  if (error)
+    return (
+      <p role="alert" className="mt-4 text-sm text-danger">
+        Não consegui conferir o estoque. Se cancelar agora, nenhuma carta volta para ele. {error}
+      </p>
+    );
   if (taken === 0) return null;
   return (
     <StockOption checked={checked} onChange={onChange}>

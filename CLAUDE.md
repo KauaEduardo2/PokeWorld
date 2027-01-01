@@ -15,8 +15,10 @@ Plataforma web para gerir um negócio de montagem e venda de decks de Pokémon T
 | `npm run db:deploy` e `npm run db:deploy:test` | aplicam migrações |
 | `npm run admin:create` | primeiro administrador; o usuário digita a senha no terminal |
 | `npm run cards:sync` | baixa ou atualiza o catálogo de cartas (cerca de 2 min) |
-| `npm run dev` | sistema em http://localhost:3000 |
-| `npm run lint`, `npm run typecheck`, `npm run build` | verificações |
+| `npm run dev` | sistema em http://localhost:3000; antes, faz a cópia do dia do banco |
+| `npm run backup` e `npm run backup:restore -- <arquivo>` | copia e confere o banco; restaura uma cópia |
+| `npm run format` | formata com o Prettier |
+| `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run build` | verificações |
 | `npm test` | unidade e integração (banco `pokeworld_test`) |
 | `npm run test:e2e` | navegador; exige `build` antes e não pode rodar junto com `npm test` |
 
@@ -71,6 +73,21 @@ Ajuste a profundidade ao tamanho da tarefa: uma correção trivial não exige pl
 - Trate erros de forma explícita; não os engula.
 - Consulte a documentação oficial da versão instalada em vez de confiar na memória.
 
+## Padrão de portfólio
+
+O código é público e será lido por quem avalia o autor. Uma tarefa só está pronta quando cumpre tudo isto:
+
+- **Camadas:** `domain` < `server` < `actions.ts` < `workspace` < `ui`, sem volta entre módulos. `src/architecture.test.ts` confere. Se ele falhar, mude o lugar do código, nunca o teste.
+- **Tamanho:** arquivo com mais de 300 linhas ou com dois assuntos é dividido antes de crescer. Função faz uma coisa e cabe na tela.
+- **Leitura:** uma instrução por linha, nomes completos, sem condicional dentro de condicional. Comentário explica o motivo, não o que a linha faz. Não sobra código morto, `any`, `@ts-ignore` nem `eslint-disable`.
+- **Dados que crescem:** nada que aumenta com o uso é carregado inteiro. Toda lista tem período, limite ou paginação, e o layout só traz o que toda página usa.
+- **Número parcial nunca parece completo:** carregando, com erro e vazio são estados próprios, com saída para a pessoa.
+- **Foco e tempo:** não espere a tela com `setTimeout` ou `requestAnimationFrame`. Para levar o foco depois de uma mudança, use `useFocusAfter`.
+- **Teste instável é defeito:** ache a causa. Repetir até passar ou aumentar o tempo não é correção.
+- **Medida antes e depois:** melhoria de desempenho vem com os dois números no relatório.
+- **Verificação no GitHub verde:** rode localmente o que ela roda antes de propor o commit. README, números de testes e prints acompanham o que mudou.
+- **Nota honesta:** no relatório, diga o que ainda impediria nota 10 na parte alterada.
+
 ## Segurança
 
 - Validação e autorização acontecem no servidor. O cliente nunca é fonte de verdade para permissões, saldos, inventário ou resultados.
@@ -106,6 +123,8 @@ Ajuste a profundidade ao tamanho da tarefa: uma correção trivial não exige pl
 
 - Regra de negócio: teste unitário. Persistência e integrações: teste de integração. Endpoints: teste de API, incluindo entrada inválida e acesso negado.
 - Todo bug corrigido ganha um teste de regressão que falha sem a correção.
+- Testes de navegador ficam em `tests/e2e/telas`, um arquivo por assunto. Teste que grava usa um negócio só dele, em `fixtures.ts`.
+- Espere por uma condição visível, não por um tempo. Site de terceiros só entra no teste quando é ele que está sendo testado.
 - Não apague, ignore ou enfraqueça um teste para fazê-lo passar.
 - Trate warnings novos como defeitos ou justifique-os.
 

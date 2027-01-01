@@ -1,0 +1,66 @@
+name: Verificações
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  codigo:
+    name: Formatação, lint, tipos e unidade
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - run: npm audit --omit=dev --audit-level=high
+
+  banco:
+    name: Build e integração com MariaDB
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mariadb:
+        # A mesma versão do XAMPP usado no desenvolvimento.
+        image: mariadb:10.4
+        env:
+          MARIADB_ROOT_PASSWORD: so-existe-durante-a-verificacao
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pso-existe-durante-a-verificacao"
+          --health-interval=5s --health-timeout=3s --health-retries=20
+    env:
+      MYSQL_CLI: mysql
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Instalar o cliente do MariaDB
+        run: sudo apt-get update && sudo apt-get install -y mariadb-client
+      - run: npm ci
+      - name: Criar bancos, usuários e arquivos .env
+        run: npm run db:setup
+        env:
+          MYSQL_PWD: so-existe-durante-a-verificacao
+          # O servidor roda em um contêiner: as conexões não chegam como "localhost".
+          MYSQL_USER_HOST: "%"
+      - run: npm run db:deploy:test
+      - run: npm run test:integration
+      - run: npm run build

@@ -1,0 +1,54 @@
+/* Sem animação, a carta já está de frente (regra em globals.css). */
+.card {
+  perspective: 900px;
+}
+.flip {
+  position: relative;
+  display: block;
+  transform-style: preserve-3d;
+}
+.flip > * {
+  backface-visibility: hidden;
+  border-radius: 4.6% / 3.4%;
+  box-shadow: 0 8px 18px -8px #16181d66;
+}
+.flip > .back {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  transform: rotateY(180deg);
+}
+/* Enquanto as cartas chegam, só se vê o verso. */
+.dealing .flip {
+  transform: rotateY(180deg);
+}
+.basic .flip > :first-child {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px var(--gold),
+    0 12px 22px -8px #6e520080;
+}
+.dealing .basic .flip > :first-child {
+  box-shadow: none;
+}
+.drawn .flip {
+  animation: draw 0.52s ease-out both;
+}
+.prize .flip {
+  animation: turn 0.36s calc(var(--place) * 60ms) ease-out both;
+}
+@keyframes draw {
+  from {
+    opacity: 0;
+    transform: translateY(-60px) rotateY(180deg);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-10px) rotateY(180deg);
+  }
+}
+@keyframes turn {
+  from {
+    transform: rotateY(180deg);
+  }
+}

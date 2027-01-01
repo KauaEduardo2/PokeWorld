@@ -6,6 +6,10 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Corrigido
 
+- 2027-01-01: depois de cancelar uma venda ou mudar a situação dela, o foco do teclado podia se perder; agora ele espera a tela mudar.
+- 2027-01-01: "Limpar filtros" perdia o foco e podia apagar o que a pessoa começava a digitar na busca logo em seguida. Vale para Vendas, Cartas, Estoque e Compras.
+- 2026-12-31: em campo estreito, a opção comprida de um dropdown passava por baixo da seta.
+- 2026-12-31: com Esc repetido, o navegador fechava uma janela que ainda estava salvando, e um erro passava sem ser visto. Vale para todas as janelas.
 - 2026-12-30: os dropdowns abriam para cima mesmo com lugar abaixo.
 - 2026-12-30: impressão antiga, como a `Pokégear 3.0` de `SVI`, ficava pendente na venda e era aceita no Deck Builder; agora todas as listas leem igual (029).
 - 2026-12-30: repetir a gravação de uma venda, quando a resposta se perdeu depois de uma rotação, deixa de acusar mudança em outra aba.
@@ -13,11 +17,30 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Alterado
 
+- 2027-01-01: as páginas carregam só as encomendas abertas e os últimos 6 meses de vendas; as antigas vêm quando o filtro pede (039).
+- 2027-01-01: código formatado com o Prettier, camadas conferidas por teste e testes de navegador divididos por assunto (040).
+- 2027-01-01: novo visual da tela de entrar: seis Pokémon chegam a um campo que muda com a hora, viram-se enquanto a senha é digitada e pulam ao toque; a tela "Sem negócio" usa o mesmo campo, parado (038).
+- 2026-12-31: o Pokémon do canto do menu deixa de mudar com o deck mais vendido e passa a ser o parceiro escolhido (035).
+- 2026-12-31: a janela da carta no Estoque foi redesenhada: carta no centro, quantas há e quantas dá para vender dos lados, decks, orçamentos e histórico embaixo.
+- 2026-12-31: os nomes do sistema e do negócio no menu dão lugar à logo do PokéWorld, desenhada para o projeto; em janela baixa, o filhote do menu some para "Sair" caber.
+- 2026-12-31: a lista de compras não pede de novo a carta que já foi separada para um deck, mesmo que o estoque não a conte (032).
 - 2026-12-30: o menu do celular passa a ter duas linhas, com seis itens.
 - 2026-12-30: o custo padrão dos Pokémon ex passa de R$ 0,50 para R$ 5,00, inclusive nas vendas ainda não entregues.
 
 ### Adicionado
 
+- 2027-01-01: cópia diária do banco ao abrir o sistema, conferida por restauração, e comando para restaurar (041).
+- 2027-01-01: verificações automáticas no GitHub, ainda sem a primeira execução (040).
+- 2027-01-01: README do projeto, com imagens das telas em `docs/images`, feitas com os dados fictícios dos testes.
+- 2026-12-31: fichário: as cartas do estoque em páginas de nove bolsos, que viram por botão, teclado ou dedo, organizadas por expansão, tipo ou custo, com a logo da expansão escolhida e a carta ampliada ao tocar (037).
+- 2026-12-31: "Testar mão" no Deck Builder: embaralha o deck de 60 cartas, mostra as 7 da mão inicial e os 6 prêmios, compra as próximas e diz a chance exata de sair sem Pokémon Básico (036).
+- 2026-12-31: Pokémon parceiro: escolhido em uma lista de oito, evolui com 10 e com 30 decks entregues, com uma animação que aparece uma vez só, e comemora junto as insígnias novas (035).
+- 2026-12-31: insígnias: oito marcos do trabalho com decks, com estojo próprio, resumo no Painel e uma comemoração quando uma delas é ganha (034).
+- 2026-12-31: no Estoque, cada carta diz quantas cópias dá para vender sem desfalcar um deck encomendado, com filtro "Pode vender" e aviso ao tirar uma cópia que um deck usa (033).
+- 2026-12-31: tela de montagem: na venda em montagem, "Separar cartas" abre o checklist do deck, feito para o celular, com o que já foi separado, o que há no estoque, o que falta comprar e a troca por outra versão que a pessoa já tem (032).
+- 2026-12-31: venda concluída pode voltar para a montagem, e concluir com cartas por separar mostra antes o que falta.
+- 2026-12-31: aba Comprar, no Estoque: junta o que falta para as encomendas em montagem, com custo estimado, quem pede, aviso de outra versão que a pessoa já tem, link da Liga Pokémon, cópia em texto e imagem (031).
+- 2026-12-31: registro de compra: as cartas entram no estoque e o valor pago vira o custo de cada uma, com histórico e opção de desfazer a mais recente.
 - 2026-12-30: página Estoque: as cartas que a pessoa tem, com imagem e quantidade, entrada rápida por sigla e número, lista colada, histórico de entradas e saídas e o que falta para as encomendas (030).
 - 2026-12-30: a entrega da venda tira as cartas do estoque, e o cancelamento de uma entregue pergunta se elas voltaram.
 - 2026-12-30: corrigido: uma linha com milhares de espaços na lista de cartas ocupava o servidor por quase um segundo.

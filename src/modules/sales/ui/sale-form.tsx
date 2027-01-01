@@ -14,9 +14,10 @@ import { BackLink, PageHeader, pageClass } from "@/shared/ui/page";
 import { Scene } from "@/shared/ui/scene";
 import { toneOf, toneStyle } from "@/shared/ui/tone";
 import { UnsavedGuard } from "@/shared/ui/unsaved-guard";
+import { useFocusAfter } from "@/shared/ui/use-focus-after";
 import { canEdit, isPlausibleDay, type SaleDetail } from "../domain/sale";
 import { createSaleAction, editSaleAction } from "../server/actions";
-import { ReloadPage, SaleNotFound } from "./sale-view";
+import { ReloadPage, SaleNotFound } from "./sale-missing";
 
 /** Cria um orçamento ou altera uma encomenda que ainda não foi entregue. */
 export function SaleForm({ sale: loaded }: { sale?: SaleDetail }) {
@@ -46,6 +47,7 @@ function Form({ sale }: { sale: SaleDetail | undefined }) {
   /** A mesma em todas as tentativas, para o servidor não criar a venda duas vezes. */
   const [creationKey] = useState(() => crypto.randomUUID());
 
+  const focusAfter = useFocusAfter();
   const failureMessage = useRef<HTMLParagraphElement>(null);
   /** A pessoa pode ter saído enquanto salvava: não a puxa de volta. */
   const open = useRef(false);
@@ -75,13 +77,22 @@ function Form({ sale }: { sale: SaleDetail | undefined }) {
     if (errors.deckName || errors.dueOn || priceCents === null) {
       // Espera os erros aparecerem para levar o foco ao primeiro.
       const form = event.currentTarget;
-      requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      focusAfter(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
       return;
     }
     setProgress("saving");
     setFailure(null);
-    const input = { deckName, customer, dueOn: dueOn || null, priceCents, notes, list: { text: list.text, choices: list.choices } };
-    const result = await send(sale ? editSaleAction({ id: sale.id, version: sale.version }, input) : createSaleAction(creationKey, input));
+    const input = {
+      deckName,
+      customer,
+      dueOn: dueOn || null,
+      priceCents,
+      notes,
+      list: { text: list.text, choices: list.choices },
+    };
+    const result = await send(
+      sale ? editSaleAction({ id: sale.id, version: sale.version }, input) : createSaleAction(creationKey, input),
+    );
     if (!result.ok) {
       setProgress("editing");
       setFailure(result.error);
@@ -94,24 +105,82 @@ function Form({ sale }: { sale: SaleDetail | undefined }) {
 
   return (
     <section className={pageClass} style={toneStyle(toneOf(cover))}>
-      <BackLink href={sale ? `/vendas/${sale.id}` : "/vendas"}>{sale ? `Venda ${sale.id}` : "Todas as vendas"}</BackLink>
-      <PageHeader title={sale ? "Editar venda" : "Nova venda"} description={sale ? undefined : "Começa como orçamento. Dá para mudar tudo até a entrega."} />
-      <form onSubmit={handleSubmit} noValidate inert={progress !== "editing"} className="grid gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_380px]">
+      <BackLink href={sale ? `/vendas/${sale.id}` : "/vendas"}>
+        {sale ? `Venda ${sale.id}` : "Todas as vendas"}
+      </BackLink>
+      <PageHeader
+        title={sale ? "Editar venda" : "Nova venda"}
+        description={sale ? undefined : "Começa como orçamento. Dá para mudar tudo até a entrega."}
+      />
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        inert={progress !== "editing"}
+        className="grid gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_380px]"
+      >
         <div className="grid content-start gap-5 sm:grid-cols-2">
-          <FormField label="Nome do deck" hint="O Pokémon do nome ilustra a venda." error={submitted ? errors.deckName : null} className="sm:col-span-2">
-            {(props) => <input {...props} value={deckName} onChange={(event) => setDeckName(event.target.value)} maxLength={100} autoComplete="off" className="field w-full" />}
+          <FormField
+            label="Nome do deck"
+            hint="O Pokémon do nome ilustra a venda."
+            error={submitted ? errors.deckName : null}
+            className="sm:col-span-2"
+          >
+            {(props) => (
+              <input
+                {...props}
+                value={deckName}
+                onChange={(event) => setDeckName(event.target.value)}
+                maxLength={100}
+                autoComplete="off"
+                className="field w-full"
+              />
+            )}
           </FormField>
           <FormField label="Cliente" hint="Opcional. Só o nome já basta.">
-            {(props) => <input {...props} value={customer} onChange={(event) => setCustomer(event.target.value)} maxLength={100} autoComplete="off" className="field w-full" />}
+            {(props) => (
+              <input
+                {...props}
+                value={customer}
+                onChange={(event) => setCustomer(event.target.value)}
+                maxLength={100}
+                autoComplete="off"
+                className="field w-full"
+              />
+            )}
           </FormField>
           <FormField label="Entregar até" hint="Opcional." error={submitted ? errors.dueOn : null}>
-            {(props) => <input {...props} type="date" value={dueOn} onChange={(event) => setDueOn(event.target.value)} className="field w-full" />}
+            {(props) => (
+              <input
+                {...props}
+                type="date"
+                value={dueOn}
+                onChange={(event) => setDueOn(event.target.value)}
+                className="field w-full"
+              />
+            )}
           </FormField>
           <FormField label="Valor da venda, em reais" error={submitted ? errors.price : null}>
-            {(props) => <input {...props} value={price} onChange={(event) => setPrice(event.target.value)} inputMode="decimal" className="field w-full tabular-nums" />}
+            {(props) => (
+              <input
+                {...props}
+                value={price}
+                onChange={(event) => setPrice(event.target.value)}
+                inputMode="decimal"
+                className="field w-full tabular-nums"
+              />
+            )}
           </FormField>
           <FormField label="Observações" className="sm:col-span-2">
-            {(props) => <textarea {...props} value={notes} onChange={(event) => setNotes(event.target.value)} rows={2} maxLength={1000} className="field w-full py-3" />}
+            {(props) => (
+              <textarea
+                {...props}
+                value={notes}
+                onChange={(event) => setNotes(event.target.value)}
+                rows={2}
+                maxLength={1000}
+                className="field w-full py-3"
+              />
+            )}
           </FormField>
           <div className="sm:col-span-2">
             <ListImport list={list} onChange={setList} />

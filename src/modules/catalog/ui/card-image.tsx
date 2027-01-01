@@ -13,8 +13,16 @@ const energyColors: Record<string, string> = {
   "Lightning Energy": "#8a6a00",
 };
 
+type CardImageProps = {
+  card: Card;
+  quality?: "low" | "high";
+  className?: string;
+  /** Para carta que se move: carrega já e entra na tela pronta, sem piscar. */
+  eager?: boolean;
+};
+
 /** Imagem da carta. Sem imagem em nenhuma fonte, mostra uma arte própria com nome e número. */
-export function CardImage({ card, quality = "low", className = "" }: { card: Card; quality?: "low" | "high"; className?: string }) {
+export function CardImage({ card, quality = "low", className = "", eager = false }: CardImageProps) {
   const shape = `aspect-[63/88] w-full rounded-[4.6%/3.4%] ${className}`;
   if (!card.image) {
     return (
@@ -33,5 +41,14 @@ export function CardImage({ card, quality = "low", className = "" }: { card: Car
     );
   }
   const [width, height] = quality === "high" ? [600, 825] : [245, 337];
-  return <Image src={cardImageUrl(card.image, quality)} alt="" width={width} height={height} className={shape} />;
+  return (
+    <Image
+      src={cardImageUrl(card.image, quality)}
+      alt=""
+      width={width}
+      height={height}
+      className={shape}
+      {...(eager && { loading: "eager", decoding: "sync" })}
+    />
+  );
 }

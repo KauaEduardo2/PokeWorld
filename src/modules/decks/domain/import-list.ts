@@ -28,6 +28,10 @@ export const LIVE_CODES: Readonly<Record<string, string>> = { "PR-SV": "SVP", "P
 export const SET_CODE = String.raw`(?=[\dA-Z-]*[A-Z])[A-Z0-9][A-Z0-9-]{1,7}`;
 const LINE = new RegExp(String.raw`^(\d{1,2})x?\s+(.+?)(?:\s+(${SET_CODE})\s+([A-Z]*\d+[a-z]?|[A-Z]))?(?:\s+PH)?$`);
 
+const QUANTITY = /^(\d{1,2})x?\s/;
+/** Quantas cartas uma linha representa, mesmo sem ser entendida. Sem quantidade escrita, uma. */
+export const lineQuantity = (line: string) => Math.max(1, Number(QUANTITY.exec(line)?.[1] ?? 1));
+
 /** Linhas com texto. Espaços seguidos viram um só em `text`: milhares deles travariam as expressões acima. */
 export const textLines = (list: string) =>
   list.split(/\r?\n/).flatMap((original, position) => {
@@ -35,11 +39,17 @@ export const textLines = (list: string) =>
     return raw ? [{ line: position + 1, raw, text: raw.replace(/\s+/g, " ") }] : [];
   });
 
-export const isNamed = (card: Card, name: string) => [card.name, card.nameEn].some((option) => normalizeText(option) === normalizeText(name));
-export const printKey = (code: string, number: string) => `${LIVE_CODES[code] ?? code} ${number.replace(/^0+/, "").toLowerCase()}`;
+export const isNamed = (card: Card, name: string) =>
+  [card.name, card.nameEn].some((option) => normalizeText(option) === normalizeText(name));
+export const printKey = (code: string, number: string) =>
+  `${LIVE_CODES[code] ?? code} ${number.replace(/^0+/, "").toLowerCase()}`;
 
 /** Catálogo organizado para a leitura: a lista é relida a cada tecla, e são milhares de cartas. */
-export type ListIndex = { byName: ReadonlyMap<string, readonly Card[]>; byPrint: ReadonlyMap<string, Card>; energies: ReadonlyMap<string, readonly Card[]> };
+export type ListIndex = {
+  byName: ReadonlyMap<string, readonly Card[]>;
+  byPrint: ReadonlyMap<string, Card>;
+  energies: ReadonlyMap<string, readonly Card[]>;
+};
 
 export function buildListIndex(cards: readonly Card[]): ListIndex {
   const byName = new Map<string, Card[]>();
@@ -65,7 +75,7 @@ export function readDeckList(text: string, index: ListIndex, marks: readonly str
     const total = TOTAL.exec(written);
     if (total) declaredTotal = Number(total[2]);
     if (isIgnoredLine(written)) continue;
-    lines.push({ line, raw, ...readLine(loose && !/^\d{1,2}x?\s/.test(written) ? `1 ${written}` : written, index, marks) });
+    lines.push({ line, raw, ...readLine(loose && !QUANTITY.test(written) ? `1 ${written}` : written, index, marks) });
   }
 
   const size = lines.reduce((sum, line) => sum + line.quantity, 0);
@@ -78,7 +88,14 @@ function readLine(raw: string, index: ListIndex, marks: readonly string[]): Read
   const parts = LINE.exec(raw);
   const quantity = Number(parts?.[1] ?? 0);
   if (!parts || quantity === 0 || quantity > DECK_SIZE) {
-    return { quantity: 0, status: "unread", cardId: null, reason: "Não entendi esta linha.", options: [], nameMatches: false };
+    return {
+      quantity: 0,
+      status: "unread",
+      cardId: null,
+      reason: "Não entendi esta linha.",
+      options: [],
+      nameMatches: false,
+    };
   }
   const [, , name = "", setCode, number] = parts;
 
@@ -99,20 +116,42 @@ function readLine(raw: string, index: ListIndex, marks: readonly string[]): Read
     const [simpleId, ...others] = new Set(candidates.map((card) => card.simpleId));
     const simple = others.length === 0 ? candidates.find((card) => card.id === simpleId) : undefined;
     return simple
-      ? { quantity, status: "accepted", cardId: simple.id, reason: `Sem a impressão pedida, usei ${simple.setCode} ${simple.number}, a mesma carta.`, options: playable, nameMatches: true }
+      ? {
+          quantity,
+          status: "accepted",
+          cardId: simple.id,
+          reason: `Sem a impressão pedida, usei ${simple.setCode} ${simple.number}, a mesma carta.`,
+          options: playable,
+          nameMatches: true,
+        }
       : { quantity, status: "choose", cardId: null, reason, options: playable, nameMatches: true };
   };
 
   if (printed && isNamed(printed, name)) {
-    if (isInRotation(printed, marks)) return { quantity, status: "accepted", cardId: printed.id, reason: null, options: [], nameMatches: true };
+    if (isInRotation(printed, marks))
+      return { quantity, status: "accepted", cardId: printed.id, reason: null, options: [], nameMatches: true };
     return playable.length > 0
       ? offer("Esta impressão saiu da rotação. Escolha uma válida.")
-      : { quantity, status: "not-found", cardId: null, reason: "Saiu da rotação e não tem versão válida.", options: [], nameMatches: true };
+      : {
+          quantity,
+          status: "not-found",
+          cardId: null,
+          reason: "Saiu da rotação e não tem versão válida.",
+          options: [],
+          nameMatches: true,
+        };
   }
   if (printed) {
     const options = isInRotation(printed, marks) ? [...new Set([...playable, printed.id])] : playable;
     const reason = `O nome não bate: ${setCode} ${number} é ${printed.name}.`;
-    return { quantity, status: options.length > 0 ? "choose" : "not-found", cardId: null, reason, options, nameMatches: false };
+    return {
+      quantity,
+      status: options.length > 0 ? "choose" : "not-found",
+      cardId: null,
+      reason,
+      options,
+      nameMatches: false,
+    };
   }
   return playable.length > 0
     ? offer("Não achei esta impressão. Escolha uma da mesma carta.")
@@ -148,7 +187,8 @@ export function groupLines(lines: readonly ListLine[]) {
   return { cards: [...quantities].map(([cardId, quantity]) => ({ cardId, quantity })), pendingLines };
 }
 
-export const buildImport = (lines: readonly ImportedLine[], choices: Readonly<Record<string, string>>) => groupLines(resolveLines(lines, choices));
+export const buildImport = (lines: readonly ImportedLine[], choices: Readonly<Record<string, string>>) =>
+  groupLines(resolveLines(lines, choices));
 
 /** Refaz a lista de uma venda gravada. */
 export const toDeckList = (text: string, lines: readonly ListLine[]): DeckList => ({

@@ -18,11 +18,21 @@ export function SalesTable({ sales, onCancel }: { sales: readonly Sale[]; onCanc
       <thead className="text-left text-sm text-ink-soft [&_th]:pb-2 [&_th]:font-normal">
         <tr>
           <th scope="col">Venda</th>
-          <th scope="col" className={wide}>Data</th>
-          <th scope="col" className="hidden md:table-cell">Situação</th>
-          <th scope="col" className={`text-right ${wide}`}>Custo</th>
-          <th scope="col" className="text-right">Valor</th>
-          <th scope="col" className="text-right">Lucro</th>
+          <th scope="col" className={wide}>
+            Data
+          </th>
+          <th scope="col" className="hidden md:table-cell">
+            Situação
+          </th>
+          <th scope="col" className={`text-right ${wide}`}>
+            Custo
+          </th>
+          <th scope="col" className="text-right">
+            Valor
+          </th>
+          <th scope="col" className="text-right">
+            Lucro
+          </th>
           {onCancel && (
             <th scope="col">
               <span className="sr-only">Ações</span>
@@ -39,9 +49,12 @@ export function SalesTable({ sales, onCancel }: { sales: readonly Sale[]; onCanc
             <tr key={sale.id} className="transition-colors hover:bg-sky/40">
               <td>
                 <div className="flex items-center gap-2.5 md:gap-3.5">
-                  <SaleThumb cover={cover} />
+                  <SaleThumb cover={cover} className="max-sm:hidden" />
                   <div>
-                    <Link href={`/vendas/${sale.id}`} className="text-link inline-flex min-h-11 items-center font-semibold">
+                    <Link
+                      href={`/vendas/${sale.id}`}
+                      className="text-link inline-flex min-h-11 items-center font-semibold"
+                    >
                       {sale.deckName}
                       <span className="sr-only">, venda {sale.id}</span>
                     </Link>
@@ -59,9 +72,13 @@ export function SalesTable({ sales, onCancel }: { sales: readonly Sale[]; onCanc
               <td className="hidden md:table-cell">
                 <StatusBadge status={sale.status} />
               </td>
-              <td className={`text-right text-ink-soft ${wide}`}>{costCents === null ? "Incompleto" : formatCents(costCents)}</td>
+              <td className={`text-right text-ink-soft ${wide}`}>
+                {costCents === null ? "Incompleto" : formatCents(costCents)}
+              </td>
               <td className="text-right">{formatCents(sale.priceCents)}</td>
-              <td className={`text-right ${cancelled || profitCents === null ? "text-ink-soft" : profitCents < 0 ? "text-danger" : "text-gain"}`}>
+              <td
+                className={`text-right ${cancelled || profitCents === null ? "text-ink-soft" : profitCents < 0 ? "text-danger" : "text-gain"}`}
+              >
                 {cancelled ? "Cancelada" : profitCents === null ? "Indefinido" : formatCents(profitCents)}
               </td>
               {onCancel && (
@@ -88,7 +105,16 @@ export function SalesTable({ sales, onCancel }: { sales: readonly Sale[]; onCanc
 }
 
 const TrashIcon = () => (
-  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-5">
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="size-5"
+  >
     <path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5" />
   </svg>
 );

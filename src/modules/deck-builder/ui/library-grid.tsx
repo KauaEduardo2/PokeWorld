@@ -29,8 +29,14 @@ export function LibraryGrid({ cards, scroller, ref, children }: LibraryGridProps
     const content = root.current;
     if (!area || !content) return;
     const measure = () => {
-      const next = { width: content.clientWidth, height: Math.ceil(area.clientHeight / STEP) * STEP, top: Math.floor(area.scrollTop / STEP) * STEP };
-      setView((current) => (current.width === next.width && current.height === next.height && current.top === next.top ? current : next));
+      const next = {
+        width: content.clientWidth,
+        height: Math.ceil(area.clientHeight / STEP) * STEP,
+        top: Math.floor(area.scrollTop / STEP) * STEP,
+      };
+      setView((current) =>
+        current.width === next.width && current.height === next.height && current.top === next.top ? current : next,
+      );
     };
     const observer = new ResizeObserver(measure);
     observer.observe(area);
@@ -44,7 +50,11 @@ export function LibraryGrid({ cards, scroller, ref, children }: LibraryGridProps
 
   const grid = gridOf(Math.max(view.width, 1));
   const groups = categories.map((category) => cards.filter((card) => card.category === category));
-  const { sections, height } = layoutSections(groups.map((group) => group.length), grid, HEADING);
+  const { sections, height } = layoutSections(
+    groups.map((group) => group.length),
+    grid,
+    HEADING,
+  );
 
   useImperativeHandle(ref, () => ({
     scrollTo(category) {
@@ -62,7 +72,12 @@ export function LibraryGrid({ cards, scroller, ref, children }: LibraryGridProps
           if (!section) return null;
           const group = groups[position]!;
           const category = categories[position]!;
-          const { first, last } = visibleItems(section, grid, { top: view.top, bottom: view.top + STEP + view.height }, SPARE);
+          const { first, last } = visibleItems(
+            section,
+            grid,
+            { top: view.top, bottom: view.top + STEP + view.height },
+            SPARE,
+          );
           const shown = Array.from({ length: last - first }, (_, offset) => first + offset);
           const focused = focusedId === null ? -1 : group.findIndex((card) => card.id === focusedId);
           if (focused >= 0 && focused < first) shown.unshift(focused);
@@ -70,7 +85,10 @@ export function LibraryGrid({ cards, scroller, ref, children }: LibraryGridProps
           return (
             <section key={category} aria-label={categoryLabels[category]}>
               <h2 className="absolute text-xl font-semibold tracking-tight" style={{ top: section.top }}>
-                {categoryLabels[category]} <span className="text-base font-normal text-ink-soft tabular-nums">{group.length.toLocaleString("pt-BR")}</span>
+                {categoryLabels[category]}{" "}
+                <span className="text-base font-normal text-ink-soft tabular-nums">
+                  {group.length.toLocaleString("pt-BR")}
+                </span>
               </h2>
               <ul>
                 {shown.map((index) => {
@@ -83,9 +101,17 @@ export function LibraryGrid({ cards, scroller, ref, children }: LibraryGridProps
                       aria-posinset={index + 1}
                       onFocus={() => setFocusedId(card.id)}
                       // Abrir a janela da carta não conta como sair: ao fechar, o foco volta para cá.
-                      onBlur={({ currentTarget, relatedTarget }) => !currentTarget.contains(relatedTarget) && !relatedTarget?.closest("dialog") && setFocusedId(null)}
+                      onBlur={({ currentTarget, relatedTarget }) =>
+                        !currentTarget.contains(relatedTarget) &&
+                        !relatedTarget?.closest("dialog") &&
+                        setFocusedId(null)
+                      }
                       className="absolute"
-                      style={{ top: section.rowsTop + Math.floor(index / grid.columns) * grid.rowHeight, left: column * (grid.cardWidth + grid.gap), width: grid.cardWidth }}
+                      style={{
+                        top: section.rowsTop + Math.floor(index / grid.columns) * grid.rowHeight,
+                        left: column * (grid.cardWidth + grid.gap),
+                        width: grid.cardWidth,
+                      }}
                     >
                       {children(card)}
                     </li>

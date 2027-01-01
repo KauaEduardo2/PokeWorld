@@ -15,6 +15,8 @@ export function describeChange(percent: number | null, previousMonth: string) {
 
 /** "2026-12" vira "dezembro" ou "Dez". */
 export function monthName(month: string, style: "long" | "short" = "long") {
-  const name = new Intl.DateTimeFormat("pt-BR", { month: style, timeZone: "UTC" }).format(new Date(`${month}-01T00:00:00Z`));
+  const name = new Intl.DateTimeFormat("pt-BR", { month: style, timeZone: "UTC" }).format(
+    new Date(`${month}-01T00:00:00Z`),
+  );
   return style === "long" ? name : (name[0]?.toUpperCase() ?? "") + name.slice(1, 3);
 }

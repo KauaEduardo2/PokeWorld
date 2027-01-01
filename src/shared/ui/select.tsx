@@ -1,4 +1,7 @@
-type SelectProps = Omit<React.ComponentProps<"select">, "value" | "onChange" | "children" | "className" | "multiple" | "size"> & {
+type SelectProps = Omit<
+  React.ComponentProps<"select">,
+  "value" | "onChange" | "children" | "className" | "multiple" | "size"
+> & {
   value: string;
   options: readonly (readonly [value: string, label: string])[];
   onChange: (value: string) => void;
@@ -14,7 +17,12 @@ export function Select({ options, onChange, short, ...props }: SelectProps) {
   const longest = options.reduce((longer, [, label]) => (label.length > longer.length ? label : longer), "");
   return (
     <div className="relative">
-      <select {...props} data-short={short} onChange={(event) => onChange(event.target.value)} className="field select w-full">
+      <select
+        {...props}
+        data-short={short}
+        onChange={(event) => onChange(event.target.value)}
+        className="field select w-full"
+      >
         {options.map(([value, label]) => (
           <option key={value} value={value}>
             {label}
@@ -22,7 +30,11 @@ export function Select({ options, onChange, short, ...props }: SelectProps) {
         ))}
       </select>
       {/* Com a lista estilizada, o campo mede só a opção escolhida; isto reserva a largura da maior, para ele não mudar de tamanho. */}
-      <span aria-hidden="true" data-label={longest} className="invisible block h-0 overflow-hidden pr-9 pl-4 whitespace-nowrap before:content-[attr(data-label)]" />
+      <span
+        aria-hidden="true"
+        data-label={longest}
+        className="invisible block h-0 overflow-hidden pr-9 pl-4 whitespace-nowrap before:content-[attr(data-label)]"
+      />
       {/* A seta do navegador fica colada na borda e não aceita espaçamento. */}
       <svg
         aria-hidden="true"

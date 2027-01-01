@@ -8,8 +8,13 @@ export async function resetTestDatabase() {
   if (!row?.name.endsWith("_test")) throw new Error(`Recusado: "${row?.name}" não é banco de testes.`);
 
   await db.$transaction([
+    db.mascot.deleteMany(),
+    db.badgeAward.deleteMany(),
     db.stockMovement.deleteMany(),
+    db.purchaseCard.deleteMany(),
+    db.purchase.deleteMany(),
     db.cardStock.deleteMany(),
+    db.salePick.deleteMany(),
     db.saleCard.deleteMany(),
     db.sale.deleteMany(),
     db.cardCost.deleteMany(),
@@ -45,5 +50,11 @@ export async function createBusinessWithOwner(name: string) {
 /** Contexto sem passar por login; só os testes podem criar um assim. */
 export async function createContext(name: string, role = "owner") {
   const { user, business } = await createBusinessWithOwner(name);
-  return { businessId: business.id, businessName: name, userId: user.id, userName: user.name, role } as unknown as BusinessContext;
+  return {
+    businessId: business.id,
+    businessName: name,
+    userId: user.id,
+    userName: user.name,
+    role,
+  } as unknown as BusinessContext;
 }

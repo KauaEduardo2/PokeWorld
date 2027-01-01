@@ -32,7 +32,9 @@ export function CancelSaleDialog({ sale, onClose, onCancelled, onFailure }: Canc
   async function confirm() {
     if (blocked) return;
     setSaving(true);
-    const result = await send(changeStatusAction({ id: sale.id, version: sale.version }, "cancelled", returned));
+    const result = await send(
+      changeStatusAction({ id: sale.id, version: sale.version }, "cancelled", { moveStock: returned }),
+    );
     onClose();
     if (!result.ok) {
       onFailure(result.error);
@@ -49,7 +51,9 @@ export function CancelSaleDialog({ sale, onClose, onCancelled, onFailure }: Canc
         Venda {sale.id}, {sale.deckName}
       </p>
       <p className="mt-2 text-ink-soft">
-        {sale.status === "delivered" ? "Ela sai do faturamento. Devolva o Pix ao cliente por fora: o sistema não faz isso. " : ""}
+        {sale.status === "delivered"
+          ? "Ela sai do faturamento. Devolva o Pix ao cliente por fora: o sistema não faz isso. "
+          : ""}
         Ela sai da lista de vendas e só aparece na situação Cancelada. Uma venda cancelada não pode ser reaberta.
       </p>
       <ReturnToStock taken={taken} error={error} checked={returned} onChange={setReturned} />

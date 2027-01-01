@@ -3,7 +3,15 @@
 import { useState } from "react";
 
 /** Mostra a lista em partes. Use uma `key` com os filtros para recomeçar quando eles mudarem. */
-export function ShowMore<Item>({ items, step, children }: { items: readonly Item[]; step: number; children: (visible: readonly Item[]) => React.ReactNode }) {
+export function ShowMore<Item>({
+  items,
+  step,
+  children,
+}: {
+  items: readonly Item[];
+  step: number;
+  children: (visible: readonly Item[]) => React.ReactNode;
+}) {
   const [limit, setLimit] = useState(step);
   return (
     <>

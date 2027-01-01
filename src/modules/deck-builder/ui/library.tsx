@@ -1,5 +1,11 @@
 import { useDeferredValue, useMemo, useRef } from "react";
-import { categoryLabels, energyTypeLabels, printName, trainerTypeLabels, type Card } from "@/modules/catalog/domain/card";
+import {
+  categoryLabels,
+  energyTypeLabels,
+  printName,
+  trainerTypeLabels,
+  type Card,
+} from "@/modules/catalog/domain/card";
 import { CardImage } from "@/modules/catalog/ui/card-image";
 import { CategoryTabs } from "@/modules/catalog/ui/category-tabs";
 import { EnergySymbol } from "@/modules/catalog/ui/energy-symbol";
@@ -14,10 +20,18 @@ import { blockTexts, QuantityStep } from "./quantity-step";
 
 const chipClass = "btn-secondary shrink-0 px-4 font-medium";
 
-const stages = [["basic", "Básico"], ["stage1", "Estágio 1"], ["stage2", "Estágio 2"]] as const;
+const stages = [
+  ["basic", "Básico"],
+  ["stage1", "Estágio 1"],
+  ["stage2", "Estágio 2"],
+] as const;
 const kinds = {
   trainer: [...Object.entries(trainerTypeLabels), ["ace-spec", "ACE SPEC"]],
-  energy: [["basic", "Básica"], ["special", "Especial"], ["ace-spec", "ACE SPEC"]],
+  energy: [
+    ["basic", "Básica"],
+    ["special", "Especial"],
+    ["ace-spec", "ACE SPEC"],
+  ],
 } as const;
 
 type LibraryProps = {
@@ -35,7 +49,19 @@ type LibraryProps = {
 };
 
 /** Catálogo: categorias, busca, filtros e as cartas, com rolagem própria. */
-export function Library({ library, sets, filters, onFilter, onSearchFocus, quantityOf, blockOf, onChange, onZoom, gridRef, scroller }: LibraryProps) {
+export function Library({
+  library,
+  sets,
+  filters,
+  onFilter,
+  onSearchFocus,
+  quantityOf,
+  blockOf,
+  onChange,
+  onZoom,
+  gridRef,
+  scroller,
+}: LibraryProps) {
   const search = useRef<HTMLInputElement>(null);
   // A digitação não espera a lista: são milhares de cartas.
   const settled = useDeferredValue(filters);
@@ -50,9 +76,22 @@ export function Library({ library, sets, filters, onFilter, onSearchFocus, quant
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3.5 pb-2 lg:px-2 lg:pb-3">
-        <CategoryTabs label="Categoria do catálogo" value={category} onChange={(key) => onFilter(inCategory(key))} className="max-lg:group-data-[snap=half]:hidden" />
+        <CategoryTabs
+          label="Categoria do catálogo"
+          value={category}
+          onChange={(key) => onFilter(inCategory(key))}
+          className="max-lg:group-data-[snap=half]:hidden"
+        />
         <div className="relative min-w-52 flex-1">
-          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="pointer-events-none absolute top-3.5 left-3.5 size-4 text-ink-soft">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            className="pointer-events-none absolute top-3.5 left-3.5 size-4 text-ink-soft"
+          >
             <circle cx="7" cy="7" r="5" />
             <path d="m11 11 3.5 3.5" />
           </svg>
@@ -95,7 +134,13 @@ export function Library({ library, sets, filters, onFilter, onSearchFocus, quant
         {category === "pokemon" && (
           <div role="group" aria-label="Estágio" className="flex gap-1.5 pl-2">
             {stages.map(([key, label]) => (
-              <button key={key} type="button" aria-pressed={stage === key} onClick={() => onFilter({ stage: stage === key ? "" : key })} className={chipClass}>
+              <button
+                key={key}
+                type="button"
+                aria-pressed={stage === key}
+                onClick={() => onFilter({ stage: stage === key ? "" : key })}
+                className={chipClass}
+              >
                 {label}
               </button>
             ))}
@@ -104,7 +149,13 @@ export function Library({ library, sets, filters, onFilter, onSearchFocus, quant
         {(category === "trainer" || category === "energy") && (
           <div role="group" aria-label={`Tipo de ${categoryLabels[category]}`} className="flex gap-1.5 px-1">
             {kinds[category].map(([key, label]) => (
-              <button key={key} type="button" aria-pressed={kind === key} onClick={() => onFilter({ kind: kind === key ? "" : key })} className={chipClass}>
+              <button
+                key={key}
+                type="button"
+                aria-pressed={kind === key}
+                onClick={() => onFilter({ kind: kind === key ? "" : key })}
+                className={chipClass}
+              >
                 {label}
               </button>
             ))}
@@ -112,7 +163,11 @@ export function Library({ library, sets, filters, onFilter, onSearchFocus, quant
         )}
       </div>
 
-      <div ref={scroller} tabIndex={-1} className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-line px-3.5 pt-2 pb-8 [scrollbar-width:thin] lg:px-2">
+      <div
+        ref={scroller}
+        tabIndex={-1}
+        className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-line px-3.5 pt-2 pb-8 [scrollbar-width:thin] lg:px-2"
+      >
         <div className="flex items-center gap-2 lg:mb-2">
           <div className="mr-auto">
             <ResultCount count={found.length} one="carta" many="cartas" />
@@ -121,9 +176,17 @@ export function Library({ library, sets, filters, onFilter, onSearchFocus, quant
             <Select aria-label="Expansão" value={filters.set} options={sets} onChange={(set) => onFilter({ set })} />
           </div>
           <div className="hidden w-52 lg:block">
-            <Select aria-label="Ordem" value={filters.order} options={orders} onChange={(order) => onFilter({ order: order as LibraryFilters["order"] })} />
+            <Select
+              aria-label="Ordem"
+              value={filters.order}
+              options={orders}
+              onChange={(order) => onFilter({ order: order as LibraryFilters["order"] })}
+            />
           </div>
-          <a href="#deck" className="sr-only rounded-full bg-ink px-4 py-2 text-white focus:not-sr-only max-lg:group-data-[snap=full]:hidden">
+          <a
+            href="#deck"
+            className="sr-only rounded-full bg-ink px-4 py-2 text-white focus:not-sr-only max-lg:group-data-[snap=full]:hidden"
+          >
             Ir para o deck
           </a>
         </div>
@@ -135,14 +198,26 @@ export function Library({ library, sets, filters, onFilter, onSearchFocus, quant
           </EmptyState>
         )}
         <LibraryGrid cards={found} scroller={scroller} ref={gridRef}>
-          {(card) => <LibraryCard card={card} quantity={quantityOf(card)} block={blockOf(card)} onChange={onChange} onZoom={onZoom} />}
+          {(card) => (
+            <LibraryCard
+              card={card}
+              quantity={quantityOf(card)}
+              block={blockOf(card)}
+              onChange={onChange}
+              onZoom={onZoom}
+            />
+          )}
         </LibraryGrid>
       </div>
     </>
   );
 }
 
-type LibraryCardProps = Pick<LibraryProps, "onChange" | "onZoom"> & { card: Card; quantity: number; block: AddBlock | null };
+type LibraryCardProps = Pick<LibraryProps, "onChange" | "onZoom"> & {
+  card: Card;
+  quantity: number;
+  block: AddBlock | null;
+};
 
 function LibraryCard({ card, quantity, block, onChange, onZoom }: LibraryCardProps) {
   const face = useRef<HTMLButtonElement>(null);
@@ -161,7 +236,10 @@ function LibraryCard({ card, quantity, block, onChange, onZoom }: LibraryCardPro
         <CardImage card={card} className={`bg-neutral-soft shadow-md ${block ? "opacity-60 saturate-50" : ""}`} />
       </button>
       {block && quantity === 0 && (
-        <p aria-hidden="true" className="pointer-events-none absolute inset-x-[8%] bottom-[24%] rounded-xl bg-ink px-1.5 py-1 text-center text-xs leading-tight font-semibold text-white">
+        <p
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-[8%] bottom-[24%] rounded-xl bg-ink px-1.5 py-1 text-center text-xs leading-tight font-semibold text-white"
+        >
           {blockTexts[block]}
         </p>
       )}
@@ -171,7 +249,15 @@ function LibraryCard({ card, quantity, block, onChange, onZoom }: LibraryCardPro
         onClick={() => onZoom(card)}
         className="absolute top-1 right-1 grid size-7 cursor-zoom-in place-items-center rounded-full bg-white/95 shadow-md transition-opacity after:absolute after:-inset-1.5 focus-visible:opacity-100 lg:size-8.5 lg:pointer-fine:opacity-0 lg:group-hover/card:opacity-100"
       >
-        <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="size-3.5 lg:size-4">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          className="size-3.5 lg:size-4"
+        >
           <path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4" />
         </svg>
       </button>

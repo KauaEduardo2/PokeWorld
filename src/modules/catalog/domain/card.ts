@@ -55,7 +55,11 @@ export const withCost = (card: Omit<Card, "costCents" | "standardCost">, ownCent
   standardCost: ownCents === null && !card.basicEnergy,
 });
 
-export const printName = (card: Pick<Card, "name" | "setCode" | "number">) => `${card.name} ${card.setCode} ${card.number}`;
+/** O custo definido pelo negócio; `null` quando a carta está no custo padrão. */
+export type OwnCost = { cardId: string; costCents: number | null };
+
+export const printName = (card: Pick<Card, "name" | "setCode" | "number">) =>
+  `${card.name} ${card.setCode} ${card.number}`;
 
 export type CardIndex = ReadonlyMap<string, Card>;
 
@@ -65,18 +69,36 @@ export const categoryLabels: Record<CardCategory, string> = {
   energy: "Energia",
 };
 export const energyTypeLabels: Readonly<Record<string, string>> = {
-  grass: "Grama", fire: "Fogo", water: "Água", lightning: "Raios", psychic: "Psíquico",
-  fighting: "Luta", darkness: "Escuridão", metal: "Metal", dragon: "Dragão", colorless: "Incolor",
+  grass: "Grama",
+  fire: "Fogo",
+  water: "Água",
+  lightning: "Raios",
+  psychic: "Psíquico",
+  fighting: "Luta",
+  darkness: "Escuridão",
+  metal: "Metal",
+  dragon: "Dragão",
+  colorless: "Incolor",
 };
 /** Na ordem em que os jogadores costumam listar. */
-export const trainerTypeLabels: Readonly<Record<string, string>> = { supporter: "Apoiador", item: "Item", tool: "Ferramenta", stadium: "Estádio" };
+export const trainerTypeLabels: Readonly<Record<string, string>> = {
+  supporter: "Apoiador",
+  item: "Item",
+  tool: "Ferramenta",
+  stadium: "Estádio",
+};
 export const categories = Object.keys(categoryLabels) as CardCategory[];
 
 /** As expansões de algumas cartas, em ordem alfabética. */
-export const setNames = (cards: readonly Card[]) => [...new Set(cards.map((card) => card.set))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+export const setNames = (cards: readonly Card[]) =>
+  [...new Set(cards.map((card) => card.set))].sort((a, b) => a.localeCompare(b, "pt-BR"));
 
 export const isInRotation = (card: Pick<Card, "mark" | "basicEnergy">, marks: readonly string[]) =>
   card.basicEnergy || (card.mark !== null && marks.includes(card.mark));
+
+/** Outras impressões da mesma carta, que valem o mesmo no jogo. */
+export const otherPrints = (card: Card, cards: readonly Card[]) =>
+  card.simpleId === null ? [] : cards.filter((other) => other.id !== card.id && other.simpleId === card.simpleId);
 
 /** As cartas que enfeitam o topo de Cartas: as mais caras da lista, um Pokémon de cada; sem Pokémon nela, as primeiras. */
 export function showcaseOf(cards: readonly Card[]) {
@@ -87,15 +109,25 @@ export function showcaseOf(cards: readonly Card[]) {
   return (pokemon.size > 0 ? [...pokemon.values()] : cards).slice(0, 3);
 }
 
-export type CardFilter = { search: string; set: string; category: string; situation: string };
+/** O que toda lista de cartas deixa filtrar. Vazio não filtra. */
+export type BasicFilter = { search: string; set: string; category: string };
+export const matchesCard = (card: Card, { search, set, category }: BasicFilter) =>
+  (!set || card.set === set) &&
+  (!category || card.category === category) &&
+  (!search || matchesSearch(search, card.name, card.nameEn, card.setCode, card.number));
+
+export type CardFilter = BasicFilter & { situation: string };
 
 /** `needed` são as cartas das encomendas abertas: as únicas cujo custo importa agora. */
-export function filterCards(cards: readonly Card[], filter: CardFilter, marks: readonly string[], needed: ReadonlySet<string>) {
+export function filterCards(
+  cards: readonly Card[],
+  filter: CardFilter,
+  marks: readonly string[],
+  needed: ReadonlySet<string>,
+) {
   return cards.filter(
     (card) =>
-      matchesSearch(filter.search, card.name, card.nameEn, card.setCode, card.number) &&
-      (!filter.set || card.set === filter.set) &&
-      (!filter.category || card.category === filter.category) &&
+      matchesCard(card, filter) &&
       (filter.situation !== "padrao-em-aberto" || (card.standardCost && needed.has(card.id))) &&
       (filter.situation !== "custo-padrao" || card.standardCost) &&
       (filter.situation !== "fora-da-rotacao" || !isInRotation(card, marks)),

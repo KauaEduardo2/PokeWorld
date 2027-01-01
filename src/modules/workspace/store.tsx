@@ -2,21 +2,35 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, use, useEffect, useMemo, useRef, useState } from "react";
-import { withCost, type Card } from "@/modules/catalog/domain/card";
+import { announceEarned } from "./announce";
+import { withCost, type Card, type OwnCost } from "@/modules/catalog/domain/card";
 import { setCardCostAction } from "@/modules/catalog/server/actions";
 import { buildCoverIndex } from "@/modules/decks/domain/cover";
 import { summarizeDeck, type DeckList } from "@/modules/decks/domain/deck";
 import { buildListIndex } from "@/modules/decks/domain/import-list";
-import { bestSellers, isOpen, saleFigures, type Sale, type SaleDetail } from "@/modules/sales/domain/sale";
+import {
+  bestSellers,
+  isOlder,
+  isOpen,
+  saleFigures,
+  type OlderCounts,
+  type Sale,
+  type SaleDetail,
+} from "@/modules/sales/domain/sale";
 import { neededCopies } from "@/modules/stock/domain/stock";
 import { monthRange } from "@/shared/date";
 import type { ActionResult } from "@/shared/errors";
+import { fromTable, type Table } from "@/shared/table";
 
 /** O que o servidor carrega ao abrir o sistema. */
 export type WorkspaceData = {
-  cards: Card[];
+  /** Milhares de cartas: em tabela, chegam com metade do tamanho. */
+  cards: Table<Card>;
   marks: string[];
+  /** Encomendas abertas e vendas encerradas nos meses recentes. */
   sales: Sale[];
+  /** As encerradas antes disso, que só Vendas carrega, e quando precisa. */
+  older: OlderCounts;
   today: string;
   /** Hora do servidor antes da leitura: o que foi gravado aqui depois dela ainda não está nos dados. */
   loadedAt: number;
@@ -25,7 +39,9 @@ export type WorkspaceData = {
 /** Sem resposta do servidor, a tela continua como estava e a pessoa pode repetir. */
 export async function send<Value>(action: Promise<ActionResult<Value>>): Promise<ActionResult<Value>> {
   try {
-    return await action;
+    const result = await action;
+    if (result.ok && result.earned) announceEarned();
+    return result;
   } catch (error) {
     console.error(error);
     return { ok: false, error: "Sem resposta do servidor. Confira se o sistema está rodando e tente de novo." };
@@ -60,8 +76,10 @@ function useRefreshOnReturn() {
 
 type SavedCost = { costCents: number | null; savedAt: number };
 
-function useWorkspaceState({ cards: loadedCards, marks, sales: loadedSales, today, loadedAt }: WorkspaceData) {
+function useWorkspaceState({ cards: cardTable, marks, sales: loadedSales, older, today, loadedAt }: WorkspaceData) {
   useRefreshOnReturn();
+  const router = useRouter();
+  const loadedCards = useMemo(() => fromTable(cardTable), [cardTable]);
   // Não dependem do custo: refazer a cada custo digitado seria desperdício.
   const listIndex = useMemo(() => buildListIndex(loadedCards), [loadedCards]);
   const coverIndex = useMemo(() => buildCoverIndex(loadedCards), [loadedCards]);
@@ -75,22 +93,36 @@ function useWorkspaceState({ cards: loadedCards, marks, sales: loadedSales, toda
       return saved && saved.savedAt >= loadedAt ? withCost(card, saved.costCents) : card;
     });
     const loadedVersions = new Map(loadedSales.map((sale) => [sale.id, sale.version]));
-    const newer = [...details.values()].filter((sale) => sale.version > (loadedVersions.get(sale.id) ?? 0));
-    const replaced = new Set(newer.map((sale) => sale.id));
-    const sales: Sale[] = [
-      ...loadedSales.filter((sale) => !replaced.has(sale.id)),
-      ...newer.map((sale) => ({ ...sale, list: sale.soldCards ? null : sale.list })),
-    ];
+    const toListed = (sale: SaleDetail): Sale => ({ ...sale, list: sale.soldCards ? null : sale.list });
+    /** A venda como foi gravada aqui, se for mais nova do que a carregada. */
+    const current = (sale: Sale) => {
+      const saved = details.get(sale.id);
+      return saved && saved.version > sale.version ? toListed(saved) : sale;
+    };
+    const created = [...details.values()]
+      .map(toListed)
+      .filter((sale) => !loadedVersions.has(sale.id) && !isOlder(sale, today));
+    const sales: Sale[] = [...loadedSales.map(current), ...created];
     const cardIndex = new Map(cards.map((card) => [card.id, card]));
     const openSales = sales.filter(isOpen);
     const knows = (sale: SaleDetail) => sale.list.cards.every((card) => cardIndex.has(card.cardId));
     const linesOf = (sale: Sale) => sale.list?.cards ?? [];
     const needed = neededCopies(openSales.map(linesOf));
+    /** Mostra custos que o servidor acabou de gravar. */
+    const keepCosts = (costs: readonly OwnCost[], savedAt: number) =>
+      setSavedCosts(
+        (current) =>
+          new Map([...current, ...costs.map(({ cardId, costCents }) => [cardId, { costCents, savedAt }] as const)]),
+      );
 
     return {
       cards,
       cardIndex,
       sales,
+      older,
+      /** As antigas que Vendas carregou, já com o que foi gravado aqui. */
+      currentOf: (loaded: readonly Sale[]) => loaded.map(current),
+      loadedAt,
       listIndex,
       coverIndex,
       marks,
@@ -113,9 +145,10 @@ function useWorkspaceState({ cards: loadedCards, marks, sales: loadedSales, toda
       async setCardCost(cardId: string, costCents: number | null): Promise<string | null> {
         const result = await send(setCardCostAction(cardId, costCents));
         if (!result.ok) return result.error;
-        setSavedCosts((current) => new Map(current).set(cardId, { costCents, savedAt: result.value }));
+        keepCosts([{ cardId, costCents }], result.value);
         return null;
       },
+      keepCosts,
       /** A página pode ter sido carregada antes da última gravação feita aqui: vale a versão mais nova. */
       latest(loaded: SaleDetail) {
         const kept = details.get(loaded.id);
@@ -125,10 +158,12 @@ function useWorkspaceState({ cards: loadedCards, marks, sales: loadedSales, toda
       keepSale(saved: SaleDetail) {
         // Com carta que esta tela não conhece, espera a página da venda recarregar o catálogo.
         if (knows(saved)) setDetails((current) => new Map(current).set(saved.id, saved));
+        // A antiga não está na lista carregada: só o servidor acerta as contagens dela.
+        if (isOlder(saved, today)) router.refresh();
       },
       knows,
     };
-  }, [loadedCards, loadedSales, loadedAt, savedCosts, details, listIndex, coverIndex, marks, today]);
+  }, [loadedCards, loadedSales, loadedAt, savedCosts, details, listIndex, coverIndex, marks, today, older, router]);
 }
 
 const WorkspaceContext = createContext<ReturnType<typeof useWorkspaceState> | null>(null);

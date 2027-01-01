@@ -5,7 +5,14 @@ export function flyToBall(from: Element | null | undefined, ball: Element | null
   if (!(from instanceof HTMLImageElement) || !ball || prefersCalm()) return;
   const [start, end] = [from.getBoundingClientRect(), ball.getBoundingClientRect()];
   const ghost = from.cloneNode() as HTMLImageElement;
-  Object.assign(ghost.style, { position: "fixed", zIndex: "40", pointerEvents: "none", left: `${start.left}px`, top: `${start.top}px`, width: `${start.width}px` });
+  Object.assign(ghost.style, {
+    position: "fixed",
+    zIndex: "40",
+    pointerEvents: "none",
+    left: `${start.left}px`,
+    top: `${start.top}px`,
+    width: `${start.width}px`,
+  });
   document.body.append(ghost);
   const x = end.left + end.width / 2 - start.left - start.width / 2;
   const y = end.top + end.height / 2 - start.top - start.height / 2;
@@ -19,7 +26,10 @@ export function flyToBall(from: Element | null | undefined, ball: Element | null
   );
   flight.onfinish = () => {
     ghost.remove();
-    ball.animate(["0deg", "-16deg", "14deg", "-9deg", "5deg", "0deg"].map((rotate) => ({ rotate })), { duration: 700, easing: "ease-in-out" });
+    ball.animate(
+      ["0deg", "-16deg", "14deg", "-9deg", "5deg", "0deg"].map((rotate) => ({ rotate })),
+      { duration: 700, easing: "ease-in-out" },
+    );
   };
   flight.oncancel = () => ghost.remove();
 }

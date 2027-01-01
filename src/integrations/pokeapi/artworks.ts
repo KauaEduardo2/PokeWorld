@@ -12,7 +12,11 @@ const fileList = z.object({ truncated: z.literal(false), tree: z.array(z.object(
 /** Nomes da PokéAPI e números que têm arte publicada. São só dois pedidos. */
 export async function fetchArtworkIndex(): Promise<ArtworkIndex> {
   const [pokemon, files] = await Promise.all([requestJson(POKEMON), requestJson(FILES)]);
-  const available = new Set(fileList.parse(files).tree.flatMap(({ path }) => (/^\d+\.png$/.test(path) ? [Number.parseInt(path, 10)] : [])));
-  const idByName = new Map(pokemonList.parse(pokemon).results.map(({ name, url }) => [name, Number(/\/(\d+)\/$/.exec(url)?.[1])]));
+  const available = new Set(
+    fileList.parse(files).tree.flatMap(({ path }) => (/^\d+\.png$/.test(path) ? [Number.parseInt(path, 10)] : [])),
+  );
+  const idByName = new Map(
+    pokemonList.parse(pokemon).results.map(({ name, url }) => [name, Number(/\/(\d+)\/$/.exec(url)?.[1])]),
+  );
   return { idByName, available };
 }

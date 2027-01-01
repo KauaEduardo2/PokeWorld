@@ -25,12 +25,16 @@ export async function createFirstAdministrator(input: FirstAccess) {
       });
       await tx.organization.create({ data: { id: businessId, name: data.businessName, slug: businessId } });
       await tx.member.create({ data: { id: randomUUID(), organizationId: businessId, userId, role: "owner" } });
-      await recordAudit(tx, { businessId, userId }, {
-        entity: "business",
-        entityId: businessId,
-        action: "criou",
-        after: { name: data.businessName },
-      });
+      await recordAudit(
+        tx,
+        { businessId, userId },
+        {
+          entity: "business",
+          entityId: businessId,
+          action: "criou",
+          after: { name: data.businessName },
+        },
+      );
     },
     // Serializable impede que duas execuções simultâneas vejam o sistema vazio.
     { isolationLevel: "Serializable" },

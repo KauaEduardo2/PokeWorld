@@ -1,6 +1,6 @@
 # Banco de dados
 
-**Status:** MySQL aceito em 2026-12-28; identidade, `audit_log`, catálogo, custos, vendas e estoque implementados; `expenses` ainda é *proposta*. MariaDB 10.4 do XAMPP com Prisma.
+**Status:** MySQL aceito em 2026-12-28; identidade, `audit_log`, catálogo, custos, vendas, estoque, compras e insígnias implementados; `expenses` ainda é *proposta*. MariaDB 10.4 do XAMPP com Prisma.
 
 ## Ideia central
 
@@ -19,10 +19,14 @@ erDiagram
   cards ||--o{ card_costs : custa
   cards |o--o{ sale_cards : usada_em
   sales ||--o{ sale_cards : lista
+  sales ||--o{ sale_picks : separa
+  cards ||--o{ sale_picks : separada_em
   businesses ||--o{ card_stock : guarda
   cards ||--o{ card_stock : estocada
   card_stock ||--o{ stock_movements : muda
   sales |o--o{ stock_movements : baixa
+  businesses ||--o{ badge_awards : conquista
+  businesses ||--o| mascots : escolhe
 ```
 
 ## Identidade (Better Auth)
@@ -47,6 +51,8 @@ Todas têm `business_id` obrigatório.
 
 **sales:** numerada por negócio (1, 2, 3...). Guarda cliente, deck, capa, situação, datas, valor, observações e o texto colado, intacto. `creation_key` impede que um envio repetido crie duas vendas; `version` impede que uma aba antiga apague mudanças de outra.
 
+**sale_picks:** cópias de cada carta já separadas para uma venda em montagem ou concluída. Sem cópias, a linha não existe. Pode ter carta que a lista não pede mais: é a sobra que a tela aponta. Some na entrega e no cancelamento (032).
+
 **sale_cards:** uma linha para cada linha da lista, inclusive as pendentes (sem carta) e as não entendidas (quantidade zero). `chosen` marca a impressão escolhida pela pessoa. Na entrega, recebe nome, sigla, número e custo da carta, que não mudam mais.
 
 **Como grava:**
@@ -65,12 +71,30 @@ Todas têm `business_id` obrigatório.
 
 **card_stock:** quantidade atual de cada impressão no negócio. Ao acabar, a linha fica com zero, pois o histórico aponta para ela.
 
-**stock_movements:** cada entrada ou saída, com a quantidade que ficou, o motivo (`manual`, `count`, `list`, `sale`, `sale_return`), a venda, o autor e a hora. Só recebe inclusões, e a soma de `delta` é sempre a quantidade atual. Por isso é a exceção ao `audit_log`: já é o registro da alteração.
+**stock_movements:** cada entrada ou saída, com a quantidade que ficou, o motivo (`manual`, `count`, `list`, `sale`, `sale_return`, `purchase`, `purchase_undo`), a venda ou a compra, o autor e a hora. Só recebe inclusões, e a soma de `delta` é sempre a quantidade atual. Por isso é a exceção ao `audit_log`: já é o registro da alteração.
 
 - A tela envia a diferença, não o total, dentro de `writeInBusiness`: cliques e abas simultâneas somam certo.
 - `operation_key` identifica o envio: repetido, devolve as quantidades gravadas sem somar de novo.
 - A contagem digitada leva também o total esperado; se outra aba mudou a quantidade, é recusada.
 - A baixa e a devolução acontecem na mesma transação que muda a venda.
+
+### Compras
+
+**purchases:** numerada por negócio. Guarda o frete, o autor, a hora e, se foi desfeita, quando (`undone_at`). Não é editada nem apagada.
+
+**purchase_cards:** quantidade e valor pago por carta. `previous_cost_cents` é o custo próprio de antes; nulo, a carta estava no custo padrão.
+
+- Registrar soma ao estoque, troca `card_costs` e grava o histórico em uma transação. `creation_key` repetida devolve o que foi gravado; com outro conteúdo, ou já desfeita, é recusada com o número da compra.
+- Desfazer só vale para a mais recente ainda válida. Volta o custo anterior apenas onde o custo atual ainda é o que a compra gravou.
+- Venda entregue não consulta `card_costs`, então nenhuma das duas a altera.
+
+### Insígnias
+
+**badge_awards:** uma linha por insígnia ganha no negócio, com `earned_at` e `celebrated_at`, vazia até a comemoração aparecer. A chave (negócio, insígnia) impede ganhar duas vezes. Só recebe inclusões e já guarda a data, então não há cópia em `audit_log`. O progresso não é gravado (034).
+
+### Parceiro
+
+**mascots:** no máximo uma linha por negócio. `pokemon` é a chave da linha evolutiva no código; `stage`, o maior estágio alcançado, e `celebrated_stage`, o maior já comemorado. O banco só aceita de 1 a 3, com o comemorado até o alcançado. Os estágios nunca descem. Troca de Pokémon não vai para `audit_log`: não afeta o negócio (035).
 
 **expenses:** `spent_on`, `category`, `description`, `amount_cents`.
 
@@ -89,11 +113,11 @@ No MariaDB do XAMPP, já instalado neste computador e visível no phpMyAdmin:
 
 Tabelas InnoDB em `utf8mb4_unicode_ci`: a busca encontra "Pokémon" ao digitar "pokemon".
 
-Criados por `npm run db:setup`. O `pokeworld_shadow` é um banco auxiliar vazio, usado pelo Prisma para conferir migrações.
+Criados por `npm run db:setup`. O `pokeworld_shadow` é um banco auxiliar, usado pelo Prisma para conferir migrações. Pode sobrar nele a estrutura da última conferência; nunca há dados de uso.
 
 **Nova migração:** gerar o SQL com `prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.prisma --script`, revisar, salvar em uma pasta nova e aplicar com `db:deploy`. Gerar **antes** de criar a pasta. Não usar `migrate dev`, que pode propor apagar o banco.
 
-**Volta das migrações atuais:** só criam tabelas ou colunas opcionais; desfazer é removê-las, o que apaga os dados. O catálogo se refaz com `npm run cards:sync`.
+**Volta das migrações atuais:** só criam tabelas ou colunas opcionais; desfazer é removê-las, o que apaga os dados. A de compras também troca uma restrição de `stock_movements`; o caminho de volta está no próprio arquivo. O catálogo se refaz com `npm run cards:sync`.
 
 ## Quando o custo congela
 
@@ -108,7 +132,9 @@ Criados por `npm run db:setup`. O `pokeworld_shadow` é um banco auxiliar vazio,
 - Entregue exige data de entrega; venda em aberto não pode ter uma.
 - Linha congelada por inteiro ou nada.
 - Venda não é apagada; é cancelada.
-- Estoque entre 0 e 9.999; movimento nunca vazio e coerente com a quantidade que deixou; motivo de venda exige o número dela.
+- Estoque entre 0 e 9.999; movimento nunca vazio e coerente com a quantidade que deixou; motivo de venda exige o número dela, e o de compra, o da compra, com entrada ao registrar e saída ao desfazer.
+- Carta separada entre 1 e 9.999, só para venda do mesmo negócio.
+- Compra com quantidade maior que zero, valores nunca negativos e cada carta uma vez só.
 - Entrega em uma única transação, protegida contra clique repetido.
 
 `CHECK` pode exigir SQL escrito à mão na migração.

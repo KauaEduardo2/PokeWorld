@@ -32,6 +32,7 @@ model User {
   invitations    Invitation[]
   auditLogs      AuditLog[]
   stockMovements StockMovement[]
+  purchases      Purchase[]
 
   @@map("users")
 }
@@ -114,6 +115,9 @@ model Organization {
   sales          Sale[]
   stock          CardStock[]
   stockMovements StockMovement[]
+  purchases      Purchase[]
+  badges         BadgeAward[]
+  mascot         Mascot?
 
   @@map("businesses")
 }
@@ -226,11 +230,13 @@ model Card {
   active         Boolean  @default(true)
   updatedAt      DateTime @updatedAt @map("updated_at")
 
-  set       CardSet     @relation(fields: [setId], references: [id], onDelete: Restrict)
-  costs     CardCost[]
-  saleCards SaleCard[]
-  covers    Sale[]
-  stock     CardStock[]
+  set           CardSet        @relation(fields: [setId], references: [id], onDelete: Restrict)
+  costs         CardCost[]
+  saleCards     SaleCard[]
+  salePicks     SalePick[]
+  covers        Sale[]
+  stock         CardStock[]
+  purchaseCards PurchaseCard[]
 
   @@unique([setId, number])
   @@map("cards")
@@ -303,6 +309,7 @@ model Sale {
   business       Organization    @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   coverCard      Card?           @relation(fields: [coverCardId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   cards          SaleCard[]
+  picks          SalePick[]
   stockMovements StockMovement[]
 
   @@id([businessId, number])
@@ -338,6 +345,23 @@ model SaleCard {
   @@map("sale_cards")
 }
 
+/// Cópias de uma carta já separadas para uma venda em montagem. Fica fora de SaleCard, cujas linhas são refeitas quando a lista muda.
+/// Não mexe no estoque nem na versão da venda. Some na entrega e no cancelamento.
+model SalePick {
+  businessId String   @map("business_id")
+  saleNumber Int      @map("sale_number") @db.UnsignedInt
+  cardId     String   @map("card_id") @db.VarChar(64)
+  quantity   Int      @db.UnsignedInt
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  sale Sale @relation(fields: [businessId, saleNumber], references: [businessId, number], onDelete: Restrict, onUpdate: Restrict)
+  card Card @relation(fields: [cardId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([businessId, saleNumber, cardId])
+  @@index([cardId])
+  @@map("sale_picks")
+}
+
 // ---------------------------------------------------------------------------
 // Estoque de cada negócio. Regras de valor (CHECK) só na migração.
 // ---------------------------------------------------------------------------
@@ -360,21 +384,24 @@ model CardStock {
 
 /// Cada entrada ou saída. Só recebe inclusões; a soma de `delta` é sempre a quantidade atual.
 model StockMovement {
-  id           BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
-  businessId   String   @map("business_id")
-  cardId       String   @map("card_id") @db.VarChar(64)
-  delta        Int
-  balanceAfter Int      @map("balance_after") @db.UnsignedInt
-  /// "manual", "count", "list", "sale" ou "sale_return".
-  reason       String   @db.VarChar(16)
+  id             BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  businessId     String   @map("business_id")
+  cardId         String   @map("card_id") @db.VarChar(64)
+  delta          Int
+  balanceAfter   Int      @map("balance_after") @db.UnsignedInt
+  /// "manual", "count", "list", "sale", "sale_return", "purchase" ou "purchase_undo".
+  reason         String   @db.VarChar(16)
   /// Só nas saídas e devoluções de uma venda.
-  saleNumber   Int?     @map("sale_number") @db.UnsignedInt
+  saleNumber     Int?     @map("sale_number") @db.UnsignedInt
   /// Gerada pela tela: o mesmo envio repetido não vale duas vezes.
-  operationKey String   @map("operation_key") @db.Char(36)
-  userId       String?  @map("user_id")
-  createdAt    DateTime @default(now()) @map("created_at")
+  operationKey   String   @map("operation_key") @db.Char(36)
+  userId         String?  @map("user_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+  /// Só na entrada de uma compra e na saída de quando ela é desfeita.
+  purchaseNumber Int?     @map("purchase_number") @db.UnsignedInt
 
   business Organization @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  purchase Purchase?    @relation(fields: [businessId, purchaseNumber], references: [businessId, number], onDelete: Restrict, onUpdate: Restrict)
   stock    CardStock    @relation(fields: [businessId, cardId], references: [businessId, cardId], onDelete: Restrict, onUpdate: Restrict)
   sale     Sale?        @relation(fields: [businessId, saleNumber], references: [businessId, number], onDelete: Restrict, onUpdate: Restrict)
   user     User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
@@ -383,6 +410,87 @@ model StockMovement {
   @@index([businessId, id])
   @@index([businessId, cardId, id])
   @@index([businessId, saleNumber])
+  @@index([businessId, purchaseNumber])
   @@index([userId])
   @@map("stock_movements")
+}
+
+// ---------------------------------------------------------------------------
+// Compras de cartas de cada negócio. Regras de valor (CHECK) só na migração.
+// ---------------------------------------------------------------------------
+
+/// Cartas compradas de uma vez. Não é editada nem apagada: a registrada errada é desfeita.
+model Purchase {
+  businessId    String    @map("business_id")
+  /// Sequência própria de cada negócio: 1, 2, 3...
+  number        Int       @db.UnsignedInt
+  /// Gerada pela tela: um envio repetido não registra outra compra.
+  creationKey   String    @map("creation_key") @db.Char(36)
+  /// Só anotado: não entra no custo das cartas.
+  shippingCents Int       @default(0) @map("shipping_cents")
+  userId        String?   @map("user_id")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  undoneAt      DateTime? @map("undone_at")
+
+  business       Organization    @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  user           User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  cards          PurchaseCard[]
+  stockMovements StockMovement[]
+
+  @@id([businessId, number])
+  @@unique([businessId, creationKey])
+  @@index([userId])
+  @@map("purchases")
+}
+
+model PurchaseCard {
+  businessId        String @map("business_id")
+  purchaseNumber    Int    @map("purchase_number") @db.UnsignedInt
+  cardId            String @map("card_id") @db.VarChar(64)
+  quantity          Int    @db.UnsignedInt
+  /// Quanto foi pago por cópia. Vira o custo da carta.
+  unitCostCents     Int    @map("unit_cost_cents")
+  /// O custo próprio antes da compra, para desfazer. Vazio: a carta estava no custo padrão.
+  previousCostCents Int?   @map("previous_cost_cents")
+
+  purchase Purchase @relation(fields: [businessId, purchaseNumber], references: [businessId, number], onDelete: Restrict, onUpdate: Restrict)
+  card     Card     @relation(fields: [cardId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([businessId, purchaseNumber, cardId])
+  @@index([cardId])
+  @@map("purchase_cards")
+}
+
+// ---------------------------------------------------------------------------
+// Insígnias.
+// ---------------------------------------------------------------------------
+
+/// Insígnia ganha pelo negócio. Só recebe inclusões; o progresso das outras é calculado dos dados, nunca guardado.
+model BadgeAward {
+  businessId   String    @map("business_id")
+  /// Chave da insígnia em `badges/domain/badge.ts`, como "journey".
+  badge        String    @db.VarChar(32)
+  earnedAt     DateTime  @default(now()) @map("earned_at")
+  /// Vazia até a comemoração aparecer em alguma tela. Quem preenche é quem comemora.
+  celebratedAt DateTime? @map("celebrated_at")
+
+  business Organization @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([businessId, badge])
+  @@map("badge_awards")
+}
+
+/// O Pokémon parceiro do negócio. O progresso vem das entregas: trocar de Pokémon não mexe nos estágios.
+model Mascot {
+  businessId      String @id @map("business_id")
+  /// Chave da linha evolutiva em `mascot/domain/mascot.ts`, como "gible".
+  pokemon         String @db.VarChar(32)
+  /// Maior estágio alcançado, de 1 a 3. Não volta.
+  stage           Int    @db.UnsignedTinyInt
+  /// Maior estágio já comemorado em alguma tela. Quem o sobe é quem comemora.
+  celebratedStage Int    @map("celebrated_stage") @db.UnsignedTinyInt
+
+  business Organization @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@map("mascots")
 }

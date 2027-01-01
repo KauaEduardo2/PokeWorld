@@ -19,7 +19,9 @@ export function wishlistCards(cards: readonly DeckCard[], index: CardIndex, useC
 
 /** Full arts e promocionais que continuam como estão, por não terem versão comum no catálogo. */
 export const withoutCommon = (cards: readonly WishlistCard[]) =>
-  cards.map(({ card }) => card).filter((card) => !card.basicEnergy && card.commonId === null && card.setTotal !== null && !isCommonPrint(card));
+  cards
+    .map(({ card }) => card)
+    .filter((card) => !card.basicEnergy && card.commonId === null && card.setTotal !== null && !isCommonPrint(card));
 
 /** Medidas em pixels do arquivo gerado. */
 export const CARD_WIDTH = 600;

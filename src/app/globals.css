@@ -45,6 +45,9 @@
   }
 }
 
+/* Telas de entrada com o campo e o papel lado a lado. Igual em scenery, entry-screen e team.module.css. */
+@custom-variant beside (@media (min-width: 640px) and (min-aspect-ratio: 1/1));
+
 /* Janela alta o bastante para enfeites no menu. */
 @custom-variant tall (@media (min-height: 641px));
 
@@ -170,6 +173,10 @@
   .select {
     display: flex;
     align-items: center;
+    /* Opção comprida em campo estreito: corta antes da seta, em vez de passar por baixo dela. */
+    padding-right: 36px;
+    overflow: clip;
+    overflow-clip-margin: content-box;
   }
   .select::picker-icon {
     display: none;
@@ -234,6 +241,13 @@
   border-radius: 20px;
   background: var(--color-warning-soft);
   color: var(--color-warning-ink);
+  padding: 16px 20px;
+}
+
+@utility panel-success {
+  border-radius: 20px;
+  background: var(--color-success-soft);
+  color: var(--color-success-ink);
   padding: 16px 20px;
 }
 

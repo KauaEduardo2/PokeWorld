@@ -24,7 +24,16 @@ export function WishlistView() {
   // A imagem fica no endereço: o "voltar" do navegador e o menu retornam à lista, ainda preenchida.
   const imageOpen = useSearchParams().has("imagem");
 
-  if (imageOpen && generated) return <WishlistImage cards={generated} fileName={`wishlist-${today}.png`} onBack={() => window.history.back()} />;
+  if (imageOpen && generated)
+    return (
+      <WishlistImage
+        title="Imagem da wishlist"
+        description="Cartas da wishlist"
+        cards={generated}
+        fileName={`wishlist-${today}.png`}
+        onBack={() => window.history.back()}
+      />
+    );
 
   // O catálogo pode ser recarregado com a página aberta e já não ter uma carta da lista: ela volta a ser pendente.
   const known = list.cards.filter(({ cardId }) => cardIndex.has(cardId));
@@ -61,18 +70,27 @@ export function WishlistView() {
               {useCommon && <span aria-hidden="true">✓</span>}
               Usar versões comuns
             </button>
-            <p className="mt-2 text-sm text-ink-soft">Troca full arts e promocionais pela carta comum. O que ela faz no jogo é o mesmo.</p>
+            <p className="mt-2 text-sm text-ink-soft">
+              Troca full arts e promocionais pela carta comum. O que ela faz no jogo é o mesmo.
+            </p>
             <div role="status">
               {unchanged.length > 0 && (
                 <p className="panel-warning mt-5">
-                  Sem versão comum no catálogo, {unchanged.length === 1 ? "fica como está" : "ficam como estão"}: {shortList(unchanged.map(printName))}.
+                  Sem versão comum no catálogo, {unchanged.length === 1 ? "fica como está" : "ficam como estão"}:{" "}
+                  {shortList(unchanged.map(printName))}.
                 </p>
               )}
               {blocked && <p className="panel-warning mt-5">{blocked}</p>}
             </div>
           </div>
           {/* Ao voltar da imagem, o foco retorna a quem a abriu. */}
-          <button autoFocus={generated !== null} type="button" onClick={generate} disabled={cards.length === 0 || blocked !== null} className="btn-primary w-full disabled:cursor-not-allowed">
+          <button
+            autoFocus={generated !== null}
+            type="button"
+            onClick={generate}
+            disabled={cards.length === 0 || blocked !== null}
+            className="btn-primary w-full disabled:cursor-not-allowed"
+          >
             Gerar imagem
           </button>
         </div>

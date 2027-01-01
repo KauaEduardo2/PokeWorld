@@ -4,9 +4,153 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 042. README público com imagens das telas
+
+2027-01-01 · Aceita pelo usuário
+
+- **Contexto:** o repositório é público, e a regra é não enviar imagens de terceiros (023). O README de portfólio precisa mostrar as telas, que têm cartas e Pokémon.
+- **Decisão:** exceção só para `docs/images`, com prints feitos com dados fictícios e o aviso de autoria no README.
+- **Consequência:** a regra continua para o resto. Se algum dono das imagens pedir, os prints saem.
+
+## 041. Cópia do banco ao abrir o sistema, conferida por restauração
+
+2027-01-01 · Aceita pelo usuário, que pediu para resolver o backup
+
+- **Contexto:** só havia cópias feitas à mão, e uma cópia nunca restaurada não dá garantia.
+- **Decisão:** `scripts/backup.mjs` copia o banco, restaura em `pokeworld_shadow`, compara a soma de cada tabela e só então guarda o arquivo. O `npm run dev` faz uma por dia; se falhar, avisa e abre o sistema. Ficam as 30 automáticas mais novas; as feitas à mão nunca são apagadas.
+- **Restauração:** `npm run backup:restore` só troca os dados com `--confirmar`, e antes guarda o que havia.
+- **Alternativa:** tarefa agendada do Windows. Descartada por ora: mexe no computador do usuário e falharia com o XAMPP desligado.
+- **Limite:** a cópia fica no mesmo disco. `BACKUP_DIR` aponta para outro lugar, como uma pasta sincronizada com a nuvem; escolher essa pasta é do usuário. Dia sem abrir o sistema não tem cópia, e também não tem dado novo.
+
+## 040. Camadas conferidas por teste, formatação automática e verificação no GitHub
+
+2027-01-01 · Aceita pelo usuário, que pediu qualidade de portfólio
+
+- **Contexto:** o sentido das dependências (003) dependia de revisão. Estoque e Vendas se importavam, e havia linhas com mais de 160 caracteres.
+- **Decisão:** `src/architecture.test.ts` confere as camadas `domain` < `server` < `actions.ts` < `workspace` < `ui` e recusa volta entre módulos da mesma camada. O estado do estoque no navegador e o aviso de conquista foram para `workspace`. O Prettier formata o código com 120 colunas, e o lint limita os arquivos de `src` a 300 linhas de código.
+- **GitHub:** `ci.yml` roda a cada envio. Os testes de navegador ficam em `navegador.yml`, só nos pedidos para a `main` e à mão, porque mostram imagens de sites de terceiros.
+- **Alternativa:** regra de lint por pasta. Descartada: não enxerga voltas que passam por mais de um arquivo.
+- **Limite:** uma tela pode usar a regra (`domain`) de qualquer módulo.
+
+## 039. Vendas antigas só quando pedidas
+
+2027-01-01 · Aceita pelo usuário, que pediu para reduzir o carregamento
+
+- **Contexto:** toda página trazia todas as vendas, e a lista cresce para sempre.
+- **Decisão:** o layout traz as encomendas abertas e o que foi encerrado nos últimos 6 meses, o mesmo período do gráfico do Painel, mais a contagem do resto. Vendas busca as antigas em "Todo o período" e em "Cancelada". Enquanto não chegam, os números não aparecem: parciais, pareceriam certos.
+- **Catálogo:** continua indo inteiro, porque a busca roda no navegador. Passou a viajar em tabela, com os nomes dos campos uma vez só: de 1.353 KB para 675 KB, e de 103 KB para 87 KB comprimido, medido com 3.421 cartas.
+- **Alternativa:** paginar Vendas no servidor. Adiada: a busca, a rota e os totais teriam de ser refeitos em SQL, sem volume que justifique.
+- **Limite:** as insígnias ainda leem todo o histórico, no servidor, a cada entrega ou conclusão. "Todo o período" traz todas as antigas de uma vez.
+
+## 038. Tela de entrar: equipe no campo, sem tocar no login
+
+2027-01-01 · Aceita pelo usuário, entre três protótipos
+
+- **Contexto:** o usuário quis a tela de entrar temática e viva, com um grupo de Pokémon. As outras direções eram uma fogueira à noite e uma Poké Bola que se abre.
+- **Decisão:** seis Pokémon em um campo que muda de manhã, tarde ou noite, e o formulário sobre o papel, ao lado. A autenticação não mudou.
+- **O que a tela pode saber:** nada do banco. O grupo é uma lista fixa em `identity/ui/team.tsx`, sem relação com o parceiro. Ele reage ao campo da senha estar em uso e ao resultado, nunca ao que foi digitado.
+- **Hora:** o servidor desenha a manhã e o navegador troca pela hora local logo depois. À noite, há uma passagem curta do claro para o escuro ao abrir.
+- **Imagens:** cada Pokémon só aparece com a imagem carregada, e a chegada começa em até 1,2 s, mesmo que uma demore. Sem elas, fica o campo.
+- **Entrada:** o Painel é pedido assim que o login é aceito; a Poké Bola só cobre a espera.
+- **"Sem negócio":** o mesmo campo, parado e sem o grupo.
+- **Alternativas:** escolher a hora no servidor, que não sabe o fuso de quem abre; biblioteca de animação, desnecessária.
+- **Limite conhecido:** nuvens, grama e respiração não param sozinhas nem têm botão de pausa, como nas outras cenas do site; só a preferência por menos movimento as para. A rigor, a WCAG 2.2.2 pede um controle.
+- **Consequência:** as nuvens e as energias do Deck Builder viraram peças comuns (`Sky`, `EnergyMotes` e `EnergyBurst`).
+
+## 037. Fichário: página própria, só para ver, sem custo
+
+2026-12-31 · Aceita pelo usuário, depois de ver o protótipo
+
+- **Contexto:** o usuário quer admirar a coleção e mostrá-la a clientes, como em um fichário de verdade. O Estoque é para trabalhar.
+- **Decisão:** `/estoque/fichario` só lê. Páginas de nove bolsos, organizadas por expansão, tipo ou custo; cada expansão ou tipo começa em página nova, e as energias básicas ficam sempre no fim. A entrada é o botão "Ver fichário" no topo do Estoque, sem quarta aba.
+- **Custo:** nunca aparece, nem na carta ampliada. "Maior custo" só muda a ordem.
+- **Uma expansão só:** "Mostrar" filtra em vez de pular de página; a logo dela vai para a capa e para a abertura. Para pular sem filtrar, há o índice, que só existe com duas páginas à vista.
+- **Logos:** o endereço é deduzido da imagem de uma carta e tentado em português e em inglês, sem guardar nada no banco. Em 2026-12-31, 16 das 22 expansões tinham; nas outras aparecem o nome e um Pokémon dela.
+- **Virada:** a página muda na hora e a folha só acompanha, com CSS e a Web Animations API. Assim, toques seguidos não se misturam. Nenhuma biblioteca nova.
+- **Alternativas:** favoritas na primeira página, que pedem tabela nova: ficaram para uma segunda etapa.
+- **Consequência:** expansão sem logo gera dois pedidos que falham, uma vez por visita.
+
+## 036. Testar mão: conta exata, em janela, sem gravar
+
+2026-12-31 · Aceita pelo usuário, depois de ver o protótipo
+
+- **Contexto:** ver no Deck Builder se o deck abre bem e qual a chance de a mão inicial vir sem Pokémon Básico.
+- **Decisão:** as regras ficam em `decks/domain/opening-hand.ts`, com o sorteio recebido de fora, para servirem também a uma futura página de treino. A chance é a conta exata, C(60 − B, 7) ÷ C(60, 7), e não simulação. Os 6 prêmios saem sempre, virados. Mão sem Básico espera o toque da pessoa.
+- **Janela, e não página:** é uma conferida rápida no meio da montagem. No celular, ocupa a tela inteira.
+- **Fóssil não conta:** o livro de regras oficial diz que, na mão, ele não é Pokémon Básico, e o FAQ oficial japonês diz que não pode ser colocado na preparação.
+- **Cinderace (MEG 28):** é Estágio 2, mas a habilidade permite começar com ele. A mão continua "Sem Pokémon Básico", com o aviso, e a tela mostra uma segunda chance contando com ele. É reconhecido por uma lista fixa de cartas; em 2026-12-31 era o único caso nos textos do catálogo.
+- **Estágio desconhecido:** a chance vira "Incerta", com o nome da carta. Hoje nenhum Pokémon está assim.
+- **Alternativas:** página própria e mão no lugar do catálogo, descartadas por atrapalhar a montagem ou encolher as cartas; chance de abrir com uma carta escolhida, deixada para depois.
+- **Consequência:** outra carta com efeito parecido, ou uma reimpressão do Cinderace, precisa ser incluída à mão em `starterIds`.
+
+## 035. Parceiro: um Pokémon por negócio, que evolui com as entregas
+
+2026-12-31 · Aceita pelo usuário, depois de ver o protótipo.
+
+- **Contexto:** o usuário quis completar as insígnias (034) com um Pokémon que evolui conforme os decks são entregues.
+- **Decisão:** oito linhas evolutivas fixas em `mascot/domain/mascot.ts`, conferidas na PokéAPI. A segunda forma chega com 10 entregas e a terceira com 30. O Riolu, que só tem duas formas, termina em Mega Lucario, a pedido do usuário; as demais não usam Mega. Ralts termina em Gardevoir.
+- **O que se guarda:** `mascots` tem o Pokémon, o maior estágio alcançado e o maior comemorado. Os estágios são do negócio: trocar não perde progresso nem repete comemoração, e cancelar uma entrega só aumenta o que falta.
+- **Primeira escolha:** começa na forma que as entregas já dão, sem comemorar o que veio antes.
+- **Quando evolui:** como as insígnias, depois da gravação e fora da transação, mas em conferência separada: continua com o estojo completo, e a falha de uma não atrapalha a outra.
+- **Uma janela só:** primeiro as insígnias, depois a evolução; fechar a primeira leva à segunda. Vários estágios de uma vez viram uma evolução, até o mais alto. O menu só mostra a forma nova quando a janela fecha.
+- **Lugar:** canto de baixo do menu, no lugar do filhote que mudava com o deck mais vendido. No celular e em janela baixa, uma faixa no Painel. As cores da página continuam seguindo o deck. No Deck Builder, o time do deck ocupa o canto.
+- **Alternativas:** um brilho dourado no Lucario com 30 entregas, feito e trocado pelo Mega; um personagem do usuário ao lado do Pokémon, desenhado e descartado por ele; apelido, deixado fora; consultar a linha evolutiva na PokéAPI durante o uso, descartada pela dependência externa.
+- **Limites:** se a página fechar entre a resposta do servidor e a janela, a animação se perde, mas a forma nova fica. Trocar de aba por mais de 10 s com a evolução aberta atualiza o menu antes de ela fechar. Tirar uma linha da lista deixa sem parceiro quem a escolheu.
+
+## 034. Insígnias: permanentes, decididas depois da gravação
+
+2026-12-31 · Aceita pelo usuário, depois de ver o protótipo.
+
+- **Contexto:** o usuário quer uma gamificação simples, com insígnias ganhas por marcos reais do trabalho.
+- **Decisão:** oito insígnias, com regras em `badges/domain/badge.ts`. O progresso é calculado dos dados; `badge_awards` guarda só o que foi ganho e o que já foi comemorado. Insígnia ganha não é tirada.
+- **Quando confere:** depois que a venda, a compra ou o estoque já foi gravado, fora da transação. Toda mudança de situação confere, até o cancelamento, que pode completar a Pontual ou devolver cartas ao estoque. Falha na conferência vai para o log e nunca desfaz a ação; a insígnia sai na próxima conferência (ação que conta ou abertura do sistema), se a condição ainda valer.
+- **Uma comemoração só:** a tela pede ao servidor, que entrega as novas e as marca como vistas com o negócio travado. A janela só aparece com a tela livre, conferida antes de perguntar e de novo antes de mostrar. Se a página fechar entre as duas, a animação se perde, mas a insígnia fica no estojo.
+- **Regras:** R$ 500,00 exatos já dão a Lucro. Em Pontual, venda sem prazo não conta nem quebra a sequência. Lucro e Pontual valem pelo melhor mês e pela maior sequência; a tela mostra os atuais.
+- **Lugar:** página própria, aberta pelo Painel. O usuário pensa em um perfil na parte de baixo do menu; quando existir, o estojo pode ir para lá.
+- **Alternativas:** gravar dentro da transação, em que uma falha impediria a entrega; guardar contadores, que divergiriam das vendas. Descartadas.
+- **Limites:** número digitado errado no estoque, ou compra desfeita depois, também dá insígnia para sempre. "Charizard" e "Charizard ex" contam como decks diferentes. A Oficina depende das cartas separadas, que somem na entrega: se a conferência falhar e o deck for entregue antes de outra, ela não sai por aquele deck. Tirar da lista de um deck concluído a carta que faltava completa a Oficina. Enquanto falta alguma insígnia, cada conferência lê todas as vendas; antes de publicar na internet, limitar chamadas repetidas.
+- **Migração:** a primeira, `20261231020000_badge_awards`, foi aplicada sem o comando por erro na geração do arquivo. A tabela nasce na seguinte; a vazia fica, porque migração aplicada não é editada.
+
+## 033. "Pode vender": o deck segura a lista inteira
+
+2026-12-31 · Aceita pelo usuário, depois de ver o protótipo. Ajusta a 030: o Estoque passa a dizer quantas cópias estão comprometidas, ainda sem reservar nada.
+
+- **Contexto:** quando pedem uma carta avulsa, o usuário precisa saber na hora quantas pode vender sem desfalcar um deck encomendado.
+- **Decisão:** pode vender = estoque menos o que os decks seguram. Em montagem, o deck segura o que a lista pede ou, se for mais, o que já foi separado; em concluído, a lista inteira, sem somar as marcações que ficaram. É só leitura: calculado na tela, sem migração.
+- **Diferença para a montagem (032):** lá a pergunta é "o que posso pegar para este deck?", e só o que outro deck já levou deixa de estar livre. Por isso o nome aqui é "Pode vender", e não "livres", palavra que a lista de compras usa com outro sentido.
+- **Orçamento:** não segura cartas. A carta só avisa quando o que sobra não cobre o que eles pedem.
+- **Tirar cópias de um deck:** avisa na própria carta quem fica sem, e não impede.
+- **Alternativa:** contar como livres as cópias ainda não separadas. Descartada: vendê-las desfalcaria o deck.
+- **Limites:** deck concluído com carta faltando mostra "Confira a contagem" mesmo com o estoque certo, porque a conta usa a lista inteira. Linha sem carta definida não entra na conta. O filtro "Faltam para encomendas" continua contando orçamentos.
+
+## 032. Montagem: cartas separadas por venda, sem mexer no estoque
+
+2026-12-31 · Aceita pelo usuário, depois de ver o protótipo. Ajusta a 019 (concluído pode voltar para em montagem), a 030 (carta separada deixa de ser livre para outro deck) e a 031 (cópia separada não é comprada de novo).
+
+- **Contexto:** o usuário monta o deck com as cartas na mão e o celular na outra, e precisa saber o que já separou, o que tem e o que falta comprar.
+- **Decisão:** `sale_picks` guarda quantas cópias de cada carta já foram separadas para cada venda em montagem. Fica fora de `sale_cards`, cujas linhas são refeitas quando a lista muda. Separar não gera movimento de estoque nem muda a versão da venda; a baixa continua na entrega. Entregar ou cancelar apaga as marcações.
+- **Além do estoque:** pode, com aviso na carta, pois a contagem do estoque pode estar errada.
+- **Lista mudou no meio:** o que ainda vale continua separado, e a tela aponta o que sobrou no deck. Linha sem carta definida conta como faltando.
+- **Concluir faltando:** avisa e mostra o que falta, sem impedir. O servidor confere o número que a pessoa viu.
+- **Outra versão da mesma carta:** a troca é feita na lista da venda, para o custo e a baixa saírem certos.
+- **Toques:** cada gravação diz de quanto para quanto. Repetida, não soma de novo; se outro aparelho mudou a carta, nada é gravado e a tela mostra o número atual.
+- **Alternativas:** marcar em `sale_cards`, que se perderia ao editar a lista; baixar o estoque ao separar, que exigiria devolver a cada desistência; impedir concluir faltando. Descartadas.
+- **Limite aceito:** se dois aparelhos somam a mesma cópia no mesmo instante, conta uma só. Erra para menos, e a pessoa vê.
+
+## 031. Compra registrada define o custo da carta
+
+2026-12-31 · Aceita pelo usuário, depois de ver o protótipo. Ajusta a 005 e a 030, que dizia que o estoque não muda custo.
+
+- **Contexto:** o usuário compra as cartas das encomendas e precisava saber o que falta, dar entrada no estoque e atualizar o custo sem digitar três vezes.
+- **Lista de compras:** soma as encomendas em montagem e desconta o estoque. Orçamentos só entram a pedido. Decks concluídos ficam com as cópias deles antes, pois elas só saem do estoque na entrega, e não geram compra. Fica em uma aba do Estoque; nada dela é gravado.
+- **Compra:** o valor é digitado por carta, e o último preço pago vira o custo, mesmo havendo cópias antigas mais baratas ou mais caras. O frete fica anotado, fora do custo e do lucro. Estoque, custo e histórico são gravados juntos, ou nada é.
+- **Desfazer:** só da compra mais recente para trás; em outra ordem voltaria o custo de uma compra já desfeita. Recusado se as cartas já saíram do estoque. Custo alterado depois da compra é mantido.
+- **Alternativas:** custo médio, mais fiel com estoque antigo, mas difícil de conferir de cabeça; dividir o frete entre as cartas. Descartadas pelo usuário.
+- **Consequência:** vendas em aberto passam a usar o custo novo; as entregues não mudam. Carta comprada fora da lista entra por "Adicionar cartas", sem valor pago. O filtro "Faltam para encomendas" do Estoque conta também orçamentos e concluídos, então mostra mais que a lista de compras.
+
 ## 030. Estoque por impressão, com histórico e baixa na entrega
 
-2026-12-30 · Aceita pelo usuário, depois de ver o protótipo
+2026-12-30 · Aceita pelo usuário, depois de ver o protótipo. Ajustada pela 031: a compra registrada muda o custo.
 
 - **Contexto:** o usuário quer saber quais cartas tem em casa, vendo as imagens, e o que entrou e saiu.
 - **Decisão:** `card_stock` guarda a quantidade atual e `stock_movements`, cada mudança. A chave é a impressão: normal, reverse, holo, português e inglês contam juntas; full art tem número próprio e conta à parte. Entram as cartas do catálogo: H, I e J, incluindo energias especiais, mais as energias básicas.

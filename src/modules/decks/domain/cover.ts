@@ -4,7 +4,10 @@ import type { DeckCard } from "./deck";
 
 const MIN_TYPED = 3;
 
-const words = (text: string) => normalizeText(text).replace(/[^\p{L}\p{N}']+/gu, " ").trim();
+const words = (text: string) =>
+  normalizeText(text)
+    .replace(/[^\p{L}\p{N}']+/gu, " ")
+    .trim();
 /** "Mega Charizard X ex" e "Charizard" falam do mesmo Pokémon: "mega", a versão da mega e "ex" não identificam ninguém. */
 const core = (text: string) =>
   words(text)
@@ -12,7 +15,10 @@ const core = (text: string) =>
     .split(" ")
     .filter((word) => word !== "mega" && word !== "ex")
     .join(" ");
-const withoutEx = (text: string) => words(text).replace(/ ex( |$)/, "$1").trim();
+const withoutEx = (text: string) =>
+  words(text)
+    .replace(/ ex( |$)/, "$1")
+    .trim();
 /** "Team Rocket's Mewtwo ex" e "Teal Mask Ogerpon ex" também são achados só pelo nome do Pokémon. */
 const withoutOwner = (nameEn: string) => nameEn.replace(/^(.*['’]s |\w+ Mask )/, "");
 
@@ -24,7 +30,10 @@ export function buildCoverIndex(catalog: readonly Card[]): CoverIndex {
     .filter((card) => card.pokemonId !== null && card.image)
     .map((card) => ({
       card,
-      names: [...new Set([card.name, card.nameEn, withoutOwner(card.nameEn)])].map((name) => ({ core: core(name), full: withoutEx(name) })),
+      names: [...new Set([card.name, card.nameEn, withoutOwner(card.nameEn)])].map((name) => ({
+        core: core(name),
+        full: withoutEx(name),
+      })),
       ex: / ex( |$)/.test(words(card.nameEn)),
       mega: words(card.nameEn).startsWith("mega "),
     }));
@@ -32,7 +41,8 @@ export function buildCoverIndex(catalog: readonly Card[]): CoverIndex {
 
 /** Melhor primeiro: compara as notas na ordem em que aparecem. */
 function best(rated: { card: Card; rating: number[] }[]) {
-  const compare = (a: number[], b: number[]) => a.reduce((result, value, position) => result || b[position]! - value, 0);
+  const compare = (a: number[], b: number[]) =>
+    a.reduce((result, value, position) => result || b[position]! - value, 0);
   return rated.toSorted((a, b) => compare(a.rating, b.rating))[0]?.card ?? null;
 }
 
@@ -51,15 +61,33 @@ export function findCover(deckName: string, cards: readonly DeckCard[], index: C
     entry.names.flatMap((name) => {
       const position = ` ${typedCore} `.indexOf(` ${name.core} `);
       if (position < 0) return [];
-      return [{ card: entry.card, rating: [-position, name.core.length, Number(wantsMega && entry.mega), Number(typed.includes(` ${name.full} `)), ...preference(entry)] }];
+      return [
+        {
+          card: entry.card,
+          rating: [
+            -position,
+            name.core.length,
+            Number(wantsMega && entry.mega),
+            Number(typed.includes(` ${name.full} `)),
+            ...preference(entry),
+          ],
+        },
+      ];
     }),
   );
   if (mentioned.length > 0) return best(mentioned);
 
   if (typedCore.length >= MIN_TYPED) {
     const started = index.filter((entry) => entry.names.some((name) => name.core.startsWith(typedCore)));
-    if (started.length > 0) return best(started.map((entry) => ({ card: entry.card, rating: [Number(wantsMega && entry.mega), ...preference(entry)] })));
+    if (started.length > 0)
+      return best(
+        started.map((entry) => ({ card: entry.card, rating: [Number(wantsMega && entry.mega), ...preference(entry)] })),
+      );
   }
 
-  return best(index.filter(({ card }) => quantities.has(card.id)).map(({ card, ex }) => ({ card, rating: [Number(ex), quantities.get(card.id)!] })));
+  return best(
+    index
+      .filter(({ card }) => quantities.has(card.id))
+      .map(({ card, ex }) => ({ card, rating: [Number(ex), quantities.get(card.id)!] })),
+  );
 }

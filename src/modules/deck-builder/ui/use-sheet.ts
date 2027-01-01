@@ -10,7 +10,11 @@ const FULL_GAP = 8;
 const DRAG_START = 6;
 
 /** As mesmas alturas em CSS. `--page` é a altura da página. */
-const heights: Record<Snap, string> = { closed: `${CLOSED}px`, half: `calc(var(--page) * ${HALF})`, full: `calc(var(--page) - ${FULL_GAP}px)` };
+const heights: Record<Snap, string> = {
+  closed: `${CLOSED}px`,
+  half: `calc(var(--page) * ${HALF})`,
+  full: `calc(var(--page) - ${FULL_GAP}px)`,
+};
 
 type Grab = { y: number; startHeight: number; height: number; page: number; sheet: HTMLElement; moved: boolean };
 
@@ -25,8 +29,14 @@ export function useSheet() {
     if (!current?.moved) return;
     const { sheet, page, height } = current;
     Object.assign(sheet.style, { height: "", transition: "" });
-    const options: [Snap, number][] = [["closed", CLOSED], ["half", page * HALF], ["full", page - FULL_GAP]];
-    setSnap(options.reduce((best, option) => (Math.abs(option[1] - height) < Math.abs(best[1] - height) ? option : best))[0]);
+    const options: [Snap, number][] = [
+      ["closed", CLOSED],
+      ["half", page * HALF],
+      ["full", page - FULL_GAP],
+    ];
+    setSnap(
+      options.reduce((best, option) => (Math.abs(option[1] - height) < Math.abs(best[1] - height) ? option : best))[0],
+    );
   }
 
   return {
@@ -37,7 +47,14 @@ export function useSheet() {
     grip: {
       onPointerDown(event: React.PointerEvent<HTMLElement>) {
         const sheet = event.currentTarget.parentElement!;
-        grab.current = { y: event.clientY, startHeight: sheet.offsetHeight, height: sheet.offsetHeight, page: sheet.parentElement!.offsetHeight, sheet, moved: false };
+        grab.current = {
+          y: event.clientY,
+          startHeight: sheet.offsetHeight,
+          height: sheet.offsetHeight,
+          page: sheet.parentElement!.offsetHeight,
+          sheet,
+          moved: false,
+        };
       },
       onPointerMove(event: React.PointerEvent<HTMLElement>) {
         const { current } = grab;

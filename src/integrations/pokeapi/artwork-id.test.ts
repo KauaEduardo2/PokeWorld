@@ -2,7 +2,19 @@ import { expect, it } from "vitest";
 import { artworkIdFor, type ArtworkIndex } from "./artwork-id";
 
 const index: ArtworkIndex = {
-  idByName: new Map([["lucario-mega", 10059], ["charizard-mega-x", 10034], ["exeggutor-alola", 10114], ["ogerpon-wellspring-mask", 10273], ["baxcalibur-mega", 10325], ["heracross", 214], ["rotom", 479], ["rotom-heat", 10008], ["giratina-altered", 487], ["nidoran-f", 29], ["iron-leaves", 1010]]),
+  idByName: new Map([
+    ["lucario-mega", 10059],
+    ["charizard-mega-x", 10034],
+    ["exeggutor-alola", 10114],
+    ["ogerpon-wellspring-mask", 10273],
+    ["baxcalibur-mega", 10325],
+    ["heracross", 214],
+    ["rotom", 479],
+    ["rotom-heat", 10008],
+    ["giratina-altered", 487],
+    ["nidoran-f", 29],
+    ["iron-leaves", 1010],
+  ]),
   available: new Set([448, 6, 103, 1017, 35, 998, 10059, 10034, 10114, 10273, 214, 479, 10008, 487, 29, 1010]),
 };
 

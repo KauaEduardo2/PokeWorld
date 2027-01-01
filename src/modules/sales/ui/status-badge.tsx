@@ -9,5 +9,11 @@ const styles: Record<SaleStatus, string> = {
 };
 
 export function StatusBadge({ status }: { status: SaleStatus }) {
-  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-sm font-semibold whitespace-nowrap ${styles[status]}`}>{statusLabels[status]}</span>;
+  return (
+    <span
+      className={`inline-block rounded-full px-2.5 py-0.5 text-sm font-semibold whitespace-nowrap ${styles[status]}`}
+    >
+      {statusLabels[status]}
+    </span>
+  );
 }

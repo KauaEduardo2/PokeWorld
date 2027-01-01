@@ -1,4 +1,4 @@
-import { isInRotation, type CardIndex } from "@/modules/catalog/domain/card";
+import { isInRotation, type Card, type CardIndex } from "@/modules/catalog/domain/card";
 
 export const DECK_SIZE = 60;
 export const COPY_LIMIT = 4;
@@ -6,6 +6,10 @@ export const ACE_SPEC_LIMIT = 1;
 export const MAX_LIST_LENGTH = 10_000;
 
 export type DeckCard = { cardId: string; quantity: number };
+/** A mesma linha, já com a carta do catálogo. */
+export type DeckLine = { card: Card; quantity: number };
+export const countCopies = (cards: readonly { quantity: number }[]) =>
+  cards.reduce((sum, { quantity }) => sum + quantity, 0);
 
 /** Lista de cartas de uma venda. Cada venda tem a sua; não há decks salvos à parte. */
 export type DeckList = {
@@ -20,7 +24,7 @@ export type DeckList = {
 
 export const emptyList: DeckList = { text: "", choices: {}, cards: [], pendingLines: [] };
 
-export function resolveCards(cards: readonly DeckCard[], index: CardIndex) {
+export function resolveCards(cards: readonly DeckCard[], index: CardIndex): DeckLine[] {
   return cards.map(({ cardId, quantity }) => {
     const card = index.get(cardId);
     if (!card) throw new Error(`Carta ausente do catálogo: ${cardId}`);
@@ -29,7 +33,11 @@ export function resolveCards(cards: readonly DeckCard[], index: CardIndex) {
 }
 
 /** Uma linha pendente ou a falta de lista deixam o total incompleto; nunca valem zero. */
-export function summarizeDeck(deck: Pick<DeckList, "cards" | "pendingLines">, index: CardIndex, marks: readonly string[]) {
+export function summarizeDeck(
+  deck: Pick<DeckList, "cards" | "pendingLines">,
+  index: CardIndex,
+  marks: readonly string[],
+) {
   const lines = resolveCards(deck.cards, index);
   const copies = new Map<string, number>();
   for (const { card, quantity } of lines) {
@@ -46,7 +54,9 @@ export function summarizeDeck(deck: Pick<DeckList, "cards" | "pendingLines">, in
     copies,
     aceSpecs: lines.reduce((sum, { card, quantity }) => sum + (card.aceSpec ? quantity : 0), 0),
     outOfRotation: lines.filter(({ card }) => !isInRotation(card, marks)).map(({ card }) => card),
-    overLimit: [...copies].filter(([, quantity]) => quantity > COPY_LIMIT).map(([nameEn]) => lines.find(({ card }) => card.nameEn === nameEn)!.card),
+    overLimit: [...copies]
+      .filter(([, quantity]) => quantity > COPY_LIMIT)
+      .map(([nameEn]) => lines.find(({ card }) => card.nameEn === nameEn)!.card),
   };
 }
 export type DeckSummary = ReturnType<typeof summarizeDeck>;

@@ -4,14 +4,42 @@ import { summarizeDeck } from "@/modules/decks/domain/deck";
 import { buildImport, buildListIndex, readDeckList } from "@/modules/decks/domain/import-list";
 import { exampleCards, exampleMarks, exampleSales, exampleToday } from "@tests/support/example/data";
 import {
-  bestSellers, canEdit, deliverSale, deliveryBlockers, filterSales, moveSale, periodRange, periodTotals, saleFigures, statusLabels, type Sale, type SaleDetail,
+  bestSellers,
+  canEdit,
+  deliverSale,
+  deliveryBlockers,
+  filterSales,
+  moveSale,
+  periodRange,
+  periodTotals,
+  saleFigures,
+  statusLabels,
+  type Sale,
+  type SaleDetail,
 } from "./sale";
 
 const index = new Map(exampleCards.map((card) => [card.id, card]));
-const list = { cards: [{ cardId: "sv06-130", quantity: 2 }], pendingLines: [], text: "2 Dragapult ex TWM 130", choices: {} };
+const list = {
+  cards: [{ cardId: "sv06-130", quantity: 2 }],
+  pendingLines: [],
+  text: "2 Dragapult ex TWM 130",
+  choices: {},
+};
 const quote: SaleDetail = {
-  id: 1, version: 1, customer: "Ana", deckName: "Dragapult ex", coverCardId: "sv06-130", status: "quote",
-  quotedOn: "2026-12-01", dueOn: null, deliveredOn: null, priceCents: 10000, notes: "", list, soldCards: null, soldCostCents: null,
+  id: 1,
+  version: 1,
+  customer: "Ana",
+  deckName: "Dragapult ex",
+  coverCardId: "sv06-130",
+  status: "quote",
+  quotedOn: "2026-12-01",
+  dueOn: null,
+  deliveredOn: null,
+  priceCents: 10000,
+  notes: "",
+  list,
+  soldCards: null,
+  soldCostCents: null,
 };
 const withCost = (costCents: number) => new Map<string, Card>([["sv06-130", { ...index.get("sv06-130")!, costCents }]]);
 const done = moveSale(moveSale(quote, "assembling"), "done");
@@ -47,10 +75,21 @@ describe("andamento", () => {
     expect(() => moveSale(quote, "done")).toThrow();
     expect(() => deliverSale(quote, index, exampleMarks, "2026-12-05")).toThrow();
     expect(() => deliverSale(delivered, index, exampleMarks, "2026-12-06")).toThrow();
-    expect(delivered).toMatchObject({ status: "delivered", deliveredOn: "2026-12-05", soldCards: [{ cardId: "sv06-130", quantity: 2, name: "Dragapult ex", number: "130", unitCostCents: 1850 }], soldCostCents: 3700 });
+    expect(delivered).toMatchObject({
+      status: "delivered",
+      deliveredOn: "2026-12-05",
+      soldCards: [{ cardId: "sv06-130", quantity: 2, name: "Dragapult ex", number: "130", unitCostCents: 1850 }],
+      soldCostCents: 3700,
+    });
+  });
+  it("deck concluído volta para a montagem; orçamento e entregue, não", () => {
+    expect(moveSale(done, "assembling").status).toBe("assembling");
+    expect(() => moveSale(delivered, "assembling")).toThrow();
+    expect(() => moveSale(moveSale(quote, "assembling"), "quote")).toThrow();
   });
   it("cancela em qualquer etapa, uma vez só", () => {
-    for (const sale of [quote, moveSale(quote, "assembling"), done, delivered]) expect(moveSale(sale, "cancelled").status).toBe("cancelled");
+    for (const sale of [quote, moveSale(quote, "assembling"), done, delivered])
+      expect(moveSale(sale, "cancelled").status).toBe("cancelled");
     expect(() => moveSale(moveSale(quote, "cancelled"), "cancelled")).toThrow();
   });
   it("pode ser editada até a entrega", () => {
@@ -62,7 +101,11 @@ describe("andamento", () => {
 describe("resultado do período", () => {
   it("conta só vendas entregues, pelo dia da entrega", () => {
     const cancelled = moveSale({ ...delivered, id: 2 }, "cancelled");
-    expect(periodTotals([quote, done, delivered, cancelled], "2026-12-01", "2026-12-31")).toEqual({ revenueCents: 10000, cardCostCents: 3700, salesCount: 1 });
+    expect(periodTotals([quote, done, delivered, cancelled], "2026-12-01", "2026-12-31")).toEqual({
+      revenueCents: 10000,
+      cardCostCents: 3700,
+      salesCount: 1,
+    });
     expect(periodTotals([delivered], "2026-11-01", "2026-11-30").salesCount).toBe(0);
   });
   it("mês passado funciona na virada do ano", () => {
@@ -79,7 +122,10 @@ describe("mais vendidos", () => {
       { ...quote, id: 4, deckName: "Mega Lucario ex" },
       { ...delivered, id: 5, deckName: "Outro", deliveredOn: "2026-11-30" },
     ];
-    expect(bestSellers(sales, "2026-12-01").map(({ key, sold }) => [key, sold])).toEqual([["dragapult ex", 2], ["mega lucario ex", 1]]);
+    expect(bestSellers(sales, "2026-12-01").map(({ key, sold }) => [key, sold])).toEqual([
+      ["dragapult ex", 2],
+      ["mega lucario ex", 1],
+    ]);
     // O nome é o da venda mais recente; a capa, da mais recente que tiver uma.
     expect(bestSellers(sales, "2026-12-01")[0]).toMatchObject({ name: " drágapult  EX ", coverCardId: "sv06-130" });
   });
@@ -87,7 +133,8 @@ describe("mais vendidos", () => {
 
 describe("filtros", () => {
   const all = { search: "", period: "tudo", status: "" };
-  const ids = (sales: Sale[], filter: Partial<typeof all>, today = "2026-12-28") => filterSales(sales, { ...all, ...filter }, today).map((sale) => sale.id);
+  const ids = (sales: Sale[], filter: Partial<typeof all>, today = "2026-12-28") =>
+    filterSales(sales, { ...all, ...filter }, today).map((sale) => sale.id);
 
   it("combina busca e situação", () => {
     const sales = [quote, { ...delivered, id: 2, customer: "José" }, { ...moveSale(quote, "cancelled"), id: 3 }];
@@ -106,7 +153,10 @@ describe("filtros", () => {
     expect(ids(sales, { status: "cancelled", period: "este-mes" }, "2027-02-10")).toEqual([3]);
   });
   it("encomenda aberta não some quando o mês vira", () => {
-    const sales = [{ ...done, id: 1 }, { ...delivered, id: 2 }];
+    const sales = [
+      { ...done, id: 1 },
+      { ...delivered, id: 2 },
+    ];
     expect(ids(sales, { period: "este-mes" }, "2027-01-02")).toEqual([1]);
     expect(ids(sales, { period: "mes-passado" }, "2027-01-02")).toEqual([2, 1]);
   });
