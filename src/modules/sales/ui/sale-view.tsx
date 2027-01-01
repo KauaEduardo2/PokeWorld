@@ -16,6 +16,7 @@ import { Dialog } from "@/shared/ui/dialog";
 import { BackLink, EmptyState, pageClass } from "@/shared/ui/page";
 import { Scene } from "@/shared/ui/scene";
 import { toneOf, toneStyle } from "@/shared/ui/tone";
+import { useFocusAfter } from "@/shared/ui/use-focus-after";
 import { useRefreshIfStale } from "@/shared/ui/use-refresh-if-stale";
 import { pickingProgress, picksOfSale, type PickIndex, type SalePick } from "../domain/picking";
 import { canEdit, deliveryBlockers, progress, statusLabels, type SaleDetail } from "../domain/sale";
@@ -165,6 +166,7 @@ function Actions({ sale, picks, summary }: { sale: SaleDetail; picks: PickIndex;
   const [failure, setFailure] = useState<string | null>(null);
   const [dialog, setDialog] = useState<"finish" | "deliver" | "cancel" | null>(null);
   const [moveStock, setMoveStock] = useState(true);
+  const focusAfter = useFocusAfter();
   if (sale.status === "cancelled") return null;
   const picking = pickingProgress(sale.list, picks);
   const incomplete = picking.missing > 0 || picking.leftovers.length > 0;
@@ -191,7 +193,7 @@ function Actions({ sale, picks, summary }: { sale: SaleDetail; picks: PickIndex;
       return;
     }
     keepSale(result.value);
-    focusTitle();
+    focusAfter(focusTitle);
   }
 
   return (
@@ -300,14 +302,14 @@ function Actions({ sale, picks, summary }: { sale: SaleDetail; picks: PickIndex;
         </Dialog>
       )}
       {dialog === "cancel" && (
-        <CancelSaleDialog sale={sale} onClose={() => setDialog(null)} onFailure={setFailure} onCancelled={focusTitle} />
+        <CancelSaleDialog sale={sale} onClose={() => setDialog(null)} onFailure={setFailure} onCancelled={() => focusAfter(focusTitle)} />
       )}
     </div>
   );
 }
 
 // O botão usado pode sumir com a mudança; o título é um lugar estável para o foco.
-const focusTitle = () => requestAnimationFrame(() => document.getElementById(titleId)?.focus());
+const focusTitle = () => document.getElementById(titleId)?.focus();
 
 /** A venda usa uma carta que entrou no catálogo depois que esta aba abriu: só a página inteira a traz. */
 export function ReloadPage() {

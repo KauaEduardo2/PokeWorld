@@ -14,6 +14,7 @@ import { BackLink, PageHeader, pageClass } from "@/shared/ui/page";
 import { Scene } from "@/shared/ui/scene";
 import { toneOf, toneStyle } from "@/shared/ui/tone";
 import { UnsavedGuard } from "@/shared/ui/unsaved-guard";
+import { useFocusAfter } from "@/shared/ui/use-focus-after";
 import { canEdit, isPlausibleDay, type SaleDetail } from "../domain/sale";
 import { createSaleAction, editSaleAction } from "../server/actions";
 import { ReloadPage, SaleNotFound } from "./sale-view";
@@ -46,6 +47,7 @@ function Form({ sale }: { sale: SaleDetail | undefined }) {
   /** A mesma em todas as tentativas, para o servidor não criar a venda duas vezes. */
   const [creationKey] = useState(() => crypto.randomUUID());
 
+  const focusAfter = useFocusAfter();
   const failureMessage = useRef<HTMLParagraphElement>(null);
   /** A pessoa pode ter saído enquanto salvava: não a puxa de volta. */
   const open = useRef(false);
@@ -75,7 +77,7 @@ function Form({ sale }: { sale: SaleDetail | undefined }) {
     if (errors.deckName || errors.dueOn || priceCents === null) {
       // Espera os erros aparecerem para levar o foco ao primeiro.
       const form = event.currentTarget;
-      requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      focusAfter(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
       return;
     }
     setProgress("saving");

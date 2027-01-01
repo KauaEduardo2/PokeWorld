@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { Select } from "./select";
 
 export function SearchField({ label, defaultValue, onChange }: { label: string; defaultValue: string; onChange: (value: string) => void }) {
@@ -38,11 +38,19 @@ export function SelectField({ label, value, options, onChange, className = "min-
 
 /** Quantidade encontrada, anunciada a leitores de tela quando muda. */
 export function ResultCount({ count, one, many, onClear }: { count: number; one: string; many: string; onClear?: () => void }) {
+  const message = useRef<HTMLParagraphElement>(null);
+
+  /** O botão some ao limpar; a contagem é um lugar estável para o foco. */
+  function clear() {
+    message.current?.focus();
+    onClear?.();
+  }
+
   return (
     <div className="flex min-h-11 items-center gap-4 text-sm text-ink-soft">
-      <p role="status">{count === 1 ? `1 ${one}` : `${count.toLocaleString("pt-BR")} ${many}`}</p>
+      <p ref={message} role="status" tabIndex={-1}>{count === 1 ? `1 ${one}` : `${count.toLocaleString("pt-BR")} ${many}`}</p>
       {onClear && (
-        <button type="button" onClick={onClear} className="text-link min-h-11">
+        <button type="button" onClick={clear} className="text-link min-h-11">
           Limpar filtros
         </button>
       )}
