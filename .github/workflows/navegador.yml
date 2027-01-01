@@ -1,0 +1,51 @@
+# Separado das verificações de todo push: leva mais tempo e mostra imagens de sites de terceiros, que podem falhar sem culpa do código.
+name: Testes de navegador
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  telas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mariadb:
+        image: mariadb:10.4
+        env:
+          MARIADB_ROOT_PASSWORD: so-existe-durante-a-verificacao
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pso-existe-durante-a-verificacao"
+          --health-interval=5s --health-timeout=3s --health-retries=20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Instalar o cliente do MariaDB
+        run: sudo apt-get update && sudo apt-get install -y mariadb-client
+      - run: npm ci
+      - name: Criar bancos, usuários e arquivos .env
+        run: npm run db:setup
+        env:
+          MYSQL_CLI: mysql
+          MYSQL_PWD: so-existe-durante-a-verificacao
+          MYSQL_USER_HOST: "%"
+      - run: npm run db:deploy:test
+      - run: npm run build
+      - run: npx playwright install --with-deps msedge
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: resultado-dos-testes
+          path: |
+            test-results/
+            !test-results/sessions/
+          retention-days: 7
