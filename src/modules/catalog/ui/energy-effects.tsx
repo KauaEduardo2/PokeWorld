@@ -11,7 +11,16 @@ export const EnergyMotes = ({ types, count = 7, size = 16, rise = "-210px", clas
       type={types[place % types.length] ?? "colorless"}
       size={size}
       className={`${styles.mote} ${className}`}
-      style={{ position: "absolute", left: `${6 + Math.round((place * 98) / count)}%`, animationDelay: `${-place * 2.3}s`, animationDuration: `${6 + (place % 3) * 1.7}s`, "--sway": place % 2 ? "26px" : "-22px", "--rise": rise } as React.CSSProperties}
+      style={
+        {
+          position: "absolute",
+          left: `${6 + Math.round((place * 98) / count)}%`,
+          animationDelay: `${-place * 2.3}s`,
+          animationDuration: `${6 + (place % 3) * 1.7}s`,
+          "--sway": place % 2 ? "26px" : "-22px",
+          "--rise": rise,
+        } as React.CSSProperties
+      }
     />
   ));
 
@@ -25,6 +34,14 @@ export const EnergyBurst = ({ types, count = 24, size = 24, spread = 230, fall =
       type={types[place % types.length] ?? "colorless"}
       size={size}
       className={styles.spark}
-      style={{ position: "absolute", animationDelay: `${place * 14}ms`, "--x": `${Math.round(Math.sin(place * 2.4) * spread)}px`, "--up": `${-90 - ((place * 37) % 130)}px`, "--fall": `${fall}px` } as React.CSSProperties}
+      style={
+        {
+          position: "absolute",
+          animationDelay: `${place * 14}ms`,
+          "--x": `${Math.round(Math.sin(place * 2.4) * spread)}px`,
+          "--up": `${-90 - ((place * 37) % 130)}px`,
+          "--fall": `${fall}px`,
+        } as React.CSSProperties
+      }
     />
   ));

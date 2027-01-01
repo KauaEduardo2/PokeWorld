@@ -39,7 +39,14 @@ const otherNames: Record<string, string> = {
 const notListed = new Set(["sv05-186", "sv05-213", "sv06-053", "sv10-159", "sv10.5b-051", "sv10.5b-063", "mep-115"]);
 
 const energyLetters: Record<string, string> = {
-  Grass: "G", Fire: "R", Water: "W", Lightning: "L", Psychic: "P", Fighting: "F", Darkness: "D", Metal: "M",
+  Grass: "G",
+  Fire: "R",
+  Water: "W",
+  Lightning: "L",
+  Psychic: "P",
+  Fighting: "F",
+  Darkness: "D",
+  Metal: "M",
 };
 
 function ligaName({ id, nameEn, category }: LigaCard) {
@@ -47,7 +54,11 @@ function ligaName({ id, nameEn, category }: LigaCard) {
   if (known) return known;
   const name = nameEn.replaceAll("’", "'").replace("♀", " Female").replace("♂", " Male");
   // "Growing Grass Energy" aparece como "Growing G Energy".
-  return category === "energy" ? name.replace(/ (\w+) Energy$/, (text, type: string) => (energyLetters[type] ? ` ${energyLetters[type]} Energy` : text)) : name;
+  return category === "energy"
+    ? name.replace(/ (\w+) Energy$/, (text, type: string) =>
+        energyLetters[type] ? ` ${energyLetters[type]} Energy` : text,
+      )
+    : name;
 }
 
 /** `exact` diz se o link abre a impressão pedida; sem certeza, abre a busca pelo nome em vez de arriscar outra carta. */
@@ -59,5 +70,8 @@ export function ligaPokemonLink(card: LigaCard): { url: string; exact: boolean }
   }
   const total = setTotal === 0 ? "∞" : String(setTotal).padStart(3, "0");
   const label = `${name} (${number}/${total})`;
-  return { url: `${SITE}?view=cards/card&card=${encodeURIComponent(label)}&ed=${encodeURIComponent(setCode)}&num=${number}`, exact: true };
+  return {
+    url: `${SITE}?view=cards/card&card=${encodeURIComponent(label)}&ed=${encodeURIComponent(setCode)}&num=${number}`,
+    exact: true,
+  };
 }

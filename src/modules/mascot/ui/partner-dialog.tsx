@@ -13,7 +13,15 @@ function stepText({ id, stage }: Mascot, step: (typeof stages)[number]) {
 }
 
 /** O parceiro de perto: forma atual, quanto falta e a troca. */
-export function PartnerDialog({ mascot, onChange, onClose }: { mascot: Mascot; onChange: () => void; onClose: () => void }) {
+export function PartnerDialog({
+  mascot,
+  onChange,
+  onClose,
+}: {
+  mascot: Mascot;
+  onChange: () => void;
+  onClose: () => void;
+}) {
   const delivered = useDelivered();
   const form = formAt(mascot.id, mascot.stage);
   return (
@@ -31,7 +39,12 @@ export function PartnerDialog({ mascot, onChange, onClose }: { mascot: Mascot; o
               const [title, detail] = stepText(mascot, step);
               return (
                 <li key={step} className={reached ? styles.reached : ""}>
-                  <MascotArt form={formAt(mascot.id, step)} size={76} look={reached ? "color" : "hidden"} className="mx-auto size-19" />
+                  <MascotArt
+                    form={formAt(mascot.id, step)}
+                    size={76}
+                    look={reached ? "color" : "hidden"}
+                    className="mx-auto size-19"
+                  />
                   <span className={styles.dot} aria-hidden="true" />
                   <span className="block font-semibold text-ink">{title}</span>
                   {detail}

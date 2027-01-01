@@ -38,7 +38,10 @@ test("wishlist: gera a imagem só quando pedida, inteira na tela, e volta à lis
 
   await generate.press("Enter");
   await expect(page.getByRole("heading", { level: 1, name: "Imagem da wishlist" })).toBeFocused();
-  await expect(picture).toHaveAccessibleName("Cartas da wishlist: 2 Dragapult ex, 1 Dragapult ex, 1 Dreepy, 1 Energia Psíquica", { timeout: 20_000 });
+  await expect(picture).toHaveAccessibleName(
+    "Cartas da wishlist: 2 Dragapult ex, 1 Dragapult ex, 1 Dreepy, 1 Energia Psíquica",
+    { timeout: 20_000 },
+  );
   expect(await readPng(page)).toEqual({ width: 4 * 600 + 3 * 30, height: 838, corner: 0, gap: 0, card: 255 });
   await checkScreen(page, "Wishlist-imagem");
   await fitsScreen();
@@ -50,7 +53,9 @@ test("wishlist: gera a imagem só quando pedida, inteira na tela, e volta à lis
   await common.press("Enter");
   await expect(common).toHaveAttribute("aria-pressed", "true");
   await generate.click();
-  await expect(picture).toHaveAccessibleName("Cartas da wishlist: 3 Dragapult ex, 1 Dreepy, 1 Energia Psíquica", { timeout: 20_000 });
+  await expect(picture).toHaveAccessibleName("Cartas da wishlist: 3 Dragapult ex, 1 Dreepy, 1 Energia Psíquica", {
+    timeout: 20_000,
+  });
   expect(await readPng(page)).toMatchObject({ width: 3 * 600 + 2 * 30, corner: 0, card: 255 });
   await page.getByRole("button", { name: "Voltar à lista" }).click();
   await expect(field).toHaveValue(list);
@@ -68,11 +73,19 @@ test("wishlist: gera a imagem só quando pedida, inteira na tela, e volta à lis
 
   /** Sem rolagem em nenhum tamanho, com a imagem toda visível. */
   async function fitsScreen() {
-    for (const [width, height] of [[1440, 900], [1366, 650], [768, 1024], [390, 844], [360, 640]] as const) {
+    for (const [width, height] of [
+      [1440, 900],
+      [1366, 650],
+      [768, 1024],
+      [390, 844],
+      [360, 640],
+    ] as const) {
       await page.setViewportSize({ width, height });
       // Ao mudar o tamanho, as cartas são rearrumadas e a imagem é refeita: vale a que ficou pronta.
       await expect(async () => {
-        const extra = await page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight);
+        const extra = await page.evaluate(
+          () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
+        );
         expect(extra, `rolagem em ${width}x${height}`).toBe(0);
         const box = await picture.boundingBox();
         expect(box, `imagem em ${width}x${height}`).not.toBeNull();
@@ -97,7 +110,13 @@ test("wishlist: gera a imagem só quando pedida, inteira na tela, e volta à lis
       const context = new OffscreenCanvas(image.width, image.height).getContext("2d")!;
       context.drawImage(image, 0, 0);
       const alpha = (x: number, y: number) => context.getImageData(x, y, 1, 1).data[3];
-      return { width: image.width, height: image.height, corner: alpha(1, 1), gap: alpha(615, 400), card: alpha(300, 400) };
+      return {
+        width: image.width,
+        height: image.height,
+        corner: alpha(1, 1),
+        gap: alpha(615, 400),
+        card: alpha(300, 400),
+      };
     }, bytes.toString("base64"));
   }
 });
@@ -112,7 +131,9 @@ test("wishlist: carta sem imagem sai com o nome, e falha da rede permite repetir
   await page.route(source, (route) => route.fulfill({ status: 404, headers: { "access-control-allow-origin": "*" } }));
   await field.fill("Dreepy TWM 128\nDragapult ex TWM 130");
   await generate.click();
-  await expect(page.getByText("Sem imagem disponível, sai só com o nome: Dreepy TWM 128.")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Sem imagem disponível, sai só com o nome: Dreepy TWM 128.")).toBeVisible({
+    timeout: 20_000,
+  });
   await expect(picture).toBeVisible();
   await page.screenshot({ path: "test-results/Wishlist-sem-imagem.png" });
 
@@ -145,7 +166,9 @@ test("wishlist: carta sem imagem sai com o nome, e falha da rede permite repetir
 
 test("wishlist: copia a imagem com fundo branco e abre o WhatsApp para a pessoa enviar", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await context.route("https://web.whatsapp.com/**", (route) => route.fulfill({ contentType: "text/html", body: "<title>WhatsApp</title>" }));
+  await context.route("https://web.whatsapp.com/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<title>WhatsApp</title>" }),
+  );
   const send = page.getByRole("button", { name: "Enviar no WhatsApp" });
   await go(page, "Wishlist");
   await page.getByLabel("Lista de cartas").fill("Dreepy TWM 128\nDragapult ex TWM 130");
@@ -159,7 +182,10 @@ test("wishlist: copia a imagem com fundo branco e abre o WhatsApp para a pessoa 
   await whatsapp.close();
   await page.bringToFront();
   await expect(page.getByRole("status").filter({ hasText: "Imagem copiada." })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Abrir o WhatsApp" })).toHaveAttribute("href", "https://web.whatsapp.com/");
+  await expect(page.getByRole("link", { name: "Abrir o WhatsApp" })).toHaveAttribute(
+    "href",
+    "https://web.whatsapp.com/",
+  );
   const copied = await page.evaluate(async () => {
     const [item] = await navigator.clipboard.read();
     const image = await createImageBitmap(await item!.getType("image/png"));

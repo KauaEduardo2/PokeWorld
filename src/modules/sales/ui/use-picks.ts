@@ -35,7 +35,10 @@ export function usePicks(saleId: number, loaded: readonly SalePick[], loadedAt: 
     return current;
   }, [loaded, saleId, saved, loadedAt, pending]);
   const picks = useMemo(
-    () => [...loaded.filter((pick) => pick.saleId !== saleId), ...[...own].map(([cardId, quantity]): SalePick => ({ saleId, cardId, quantity }))],
+    () => [
+      ...loaded.filter((pick) => pick.saleId !== saleId),
+      ...[...own].map(([cardId, quantity]): SalePick => ({ saleId, cardId, quantity })),
+    ],
     [loaded, saleId, own],
   );
 
@@ -53,7 +56,8 @@ export function usePicks(saleId: number, loaded: readonly SalePick[], loadedAt: 
       }
       const { quantity, savedAt } = result.value;
       setSaved((current) => new Map(current).set(cardId, { quantity, savedAt }));
-      if (quantity !== to) error = `Mudou em outra aba ou aparelho: ${quantity === 1 ? "há 1 separada" : `há ${quantity} separadas`}.`;
+      if (quantity !== to)
+        error = `Mudou em outra aba ou aparelho: ${quantity === 1 ? "há 1 separada" : `há ${quantity} separadas`}.`;
       waiting.from = quantity;
     }
     queue.current.delete(cardId);

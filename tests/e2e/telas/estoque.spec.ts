@@ -15,7 +15,9 @@ test.describe(() => {
     await expect(quick).toBeFocused();
     await quick.fill("4 TWM 128");
     await quick.press("Enter");
-    await expect(page.getByRole("status").filter({ hasText: "Entraram 4 Dreepy TWM 128. Agora você tem 4." })).toBeVisible();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Entraram 4 Dreepy TWM 128. Agora você tem 4." }),
+    ).toBeVisible();
     await expect(quick).toBeFocused();
     await expect(quick).toHaveValue("");
     await quick.fill("XYZ 9");
@@ -63,7 +65,10 @@ test.describe(() => {
     await count.fill("0");
     await count.press("Enter");
     await expect(page.getByRole("button", { name: "Ver Dreepy TWM 128, 0 cópias" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Tirar uma cópia de Dreepy TWM 128" })).toHaveAttribute("aria-disabled", "true");
+    await expect(page.getByRole("button", { name: "Tirar uma cópia de Dreepy TWM 128" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
     await plus.click();
     await page.waitForTimeout(900);
     await page.reload();
@@ -92,7 +97,8 @@ test.describe(() => {
 
 test.describe(() => {
   test.use({ shop: "cartas-livres" });
-  const stockCard = (page: Page, name: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 2, name, exact: true }) });
+  const stockCard = (page: Page, name: string) =>
+    page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 2, name, exact: true }) });
 
   test("estoque: a carta diz quantas dá para vender, e tirar de um deck avisa sem impedir", async ({ page }) => {
     await go(page, "Estoque");
@@ -126,7 +132,6 @@ test.describe(() => {
     await expect(stockCard(page, "Dreepy")).toHaveCount(0);
     await expect(stockCard(page, "Solrock")).toHaveCount(0);
   });
-
 });
 
 test.describe(() => {
@@ -144,7 +149,11 @@ test.describe(() => {
     await expect(dialog.getByRole("link", { name: /Dragapult ex.*Caio.*Concluído/ })).toBeVisible();
     await expect(dialog.getByRole("heading", { name: "Orçamentos" })).toBeVisible();
     await expect(dialog.getByText(/^Entradas e saídas$/)).toBeVisible();
-    for (const [width, height] of [[1440, 900], [390, 844], [320, 740]] as const) {
+    for (const [width, height] of [
+      [1440, 900],
+      [390, 844],
+      [320, 740],
+    ] as const) {
       await page.setViewportSize({ width, height });
       await page.waitForTimeout(600);
       expect(await overflowOf(dialog), `janela em ${width}`).toBe(0);
@@ -176,7 +185,12 @@ test.describe(() => {
     await page.goto("/estoque?busca=MEG+075");
     await page.getByRole("button", { name: /^Ver Solrock/ }).click();
     await expect(dialog.getByText("Os decks já levaram 3, e o estoque conta 2")).toBeVisible();
-    expect(await dialog.evaluate((box: HTMLElement) => [box.scrollHeight > box.clientHeight, box.offsetWidth - box.clientWidth])).toEqual([true, 0]);
+    expect(
+      await dialog.evaluate((box: HTMLElement) => [
+        box.scrollHeight > box.clientHeight,
+        box.offsetWidth - box.clientWidth,
+      ]),
+    ).toEqual([true, 0]);
     await page.waitForTimeout(600);
     await page.screenshot({ path: "test-results/Estoque-carta-1366.png" });
     await dialog.getByRole("link", { name: /Mega Lucario ex.*3 separadas/ }).click();
@@ -189,7 +203,10 @@ test("estoque: gravação recusada volta ao número certo e avisa na própria ca
   const field = page.getByLabel(/^Quantidade de /).first();
   const before = await field.inputValue();
   await page.route("**/estoque", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
-  await page.getByRole("button", { name: /^Somar uma cópia de / }).first().click();
+  await page
+    .getByRole("button", { name: /^Somar uma cópia de / })
+    .first()
+    .click();
   await expect(field).toHaveValue(String(Number(before) + 1));
   await expect(page.locator("li").filter({ has: field }).getByRole("alert")).toBeVisible();
   await expect(field).toHaveValue(before);

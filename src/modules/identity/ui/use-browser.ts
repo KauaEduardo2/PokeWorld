@@ -4,14 +4,24 @@ import { timeOfDay, type TimeOfDay } from "../domain/time-of-day";
 const never = () => () => {};
 
 /** O servidor não sabe a hora de quem abre: desenha a manhã, e o navegador troca logo depois, sem divergência. */
-export const useTimeOfDay = () => useSyncExternalStore<TimeOfDay>(never, () => timeOfDay(new Date().getHours()), () => "morning");
+export const useTimeOfDay = () =>
+  useSyncExternalStore<TimeOfDay>(
+    never,
+    () => timeOfDay(new Date().getHours()),
+    () => "morning",
+  );
 
 function onVisibility(change: () => void) {
   document.addEventListener("visibilitychange", change);
   return () => document.removeEventListener("visibilitychange", change);
 }
 
-export const useTabHidden = () => useSyncExternalStore(onVisibility, () => document.hidden, () => false);
+export const useTabHidden = () =>
+  useSyncExternalStore(
+    onVisibility,
+    () => document.hidden,
+    () => false,
+  );
 
 function onViewport(change: () => void) {
   window.visualViewport?.addEventListener("resize", change);

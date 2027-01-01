@@ -11,15 +11,25 @@ import { registerPurchaseAction, undoPurchaseAction } from "../server/actions";
 type Saved = { balances: Balance[]; costs: OwnCost[]; savedAt: number };
 type Notice = { title: string; text: string };
 
-const keptText = (count: number) => (count === 1 ? "1 custo que você mudou depois foi mantido." : `${count} custos que você mudou depois foram mantidos.`);
+const keptText = (count: number) =>
+  count === 1 ? "1 custo que você mudou depois foi mantido." : `${count} custos que você mudou depois foram mantidos.`;
 
 /** As cartas marcadas como compradas, do primeiro clique até a compra ser registrada, e a volta de uma compra. */
-export function usePurchase({ keepStock, onSaved }: { keepStock: (balances: readonly Balance[], savedAt: number) => void; onSaved: () => void }) {
+export function usePurchase({
+  keepStock,
+  onSaved,
+}: {
+  keepStock: (balances: readonly Balance[], savedAt: number) => void;
+  onSaved: () => void;
+}) {
   const { cardIndex, keepCosts } = useWorkspace();
   const router = useRouter();
   const [chosen, setChosen] = useState<Draft>(new Map());
   // O catálogo pode ser recarregado com a página aberta e já não ter uma carta marcada.
-  const draft: Draft = useMemo(() => new Map([...chosen].filter(([cardId]) => cardIndex.has(cardId))), [chosen, cardIndex]);
+  const draft: Draft = useMemo(
+    () => new Map([...chosen].filter(([cardId]) => cardIndex.has(cardId))),
+    [chosen, cardIndex],
+  );
   /** Vale até a compra ser registrada ou descartada: repetir depois de uma falha é a mesma compra. */
   const key = useRef<string | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -59,7 +69,10 @@ export function usePurchase({ keepStock, onSaved }: { keepStock: (balances: read
     }
     clear();
     const count = countCopies(cards);
-    finish(result.value, { title: `Compra ${result.value.number} registrada.`, text: `${countCards(count)} ${count === 1 ? "entrou" : "entraram"} no estoque.` });
+    finish(result.value, {
+      title: `Compra ${result.value.number} registrada.`,
+      text: `${countCards(count)} ${count === 1 ? "entrou" : "entraram"} no estoque.`,
+    });
     return null;
   }
 
@@ -73,7 +86,10 @@ export function usePurchase({ keepStock, onSaved }: { keepStock: (balances: read
     const { keptCosts } = result.value;
     finish(result.value, {
       title: `Compra ${number} desfeita.`,
-      text: keptCosts === 0 ? "O estoque e os custos voltaram ao que eram." : `O estoque voltou ao que era. ${keptText(keptCosts)}`,
+      text:
+        keptCosts === 0
+          ? "O estoque e os custos voltaram ao que eram."
+          : `O estoque voltou ao que era. ${keptText(keptCosts)}`,
     });
     return null;
   }

@@ -11,7 +11,14 @@ export default defineConfig([
     rules: {
       "no-restricted-imports": [
         "error",
-        { patterns: [{ group: ["@/shared/db", "@/generated/*", "**/shared/db", "**/generated/**"], message: "Use as funções do módulo, que exigem o contexto do negócio." }] },
+        {
+          patterns: [
+            {
+              group: ["@/shared/db", "@/generated/*", "**/shared/db", "**/generated/**"],
+              message: "Use as funções do módulo, que exigem o contexto do negócio.",
+            },
+          ],
+        },
       ],
     },
   },
@@ -21,9 +28,19 @@ export default defineConfig([
     rules: {
       "no-restricted-syntax": [
         "error",
-        { selector: "JSXOpeningElement[name.name='select']", message: "Use o componente Select, de src/shared/ui/select.tsx." },
+        {
+          selector: "JSXOpeningElement[name.name='select']",
+          message: "Use o componente Select, de src/shared/ui/select.tsx.",
+        },
       ],
     },
   },
-  globalIgnores([".next/**", "next-env.d.ts", "src/generated/**", "docs/**", "playwright-report/**", "test-results/**"]),
+  globalIgnores([
+    ".next/**",
+    "next-env.d.ts",
+    "src/generated/**",
+    "docs/**",
+    "playwright-report/**",
+    "test-results/**",
+  ]),
 ]);

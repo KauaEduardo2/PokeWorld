@@ -54,7 +54,9 @@ test("dropdown: abre para baixo quando há lugar, mesmo com mais espaço acima",
     for (const label of ["Período", "Situação"]) {
       const field = page.getByLabel(label);
       // Deixa o campo na metade de baixo da janela, com lugar de sobra para a lista.
-      await field.evaluate((select) => window.scrollBy(0, select.getBoundingClientRect().bottom - (window.innerHeight - 320)));
+      await field.evaluate((select) =>
+        window.scrollBy(0, select.getBoundingClientRect().bottom - (window.innerHeight - 320)),
+      );
       await field.click();
       const first = field.locator("option").first();
       await expect(first).toBeFocused();

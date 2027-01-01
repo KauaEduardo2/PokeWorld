@@ -28,9 +28,7 @@ const sql = [
   ...databases.map((name) => `CREATE DATABASE ${name} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`),
   `CREATE USER 'pokeworld_app'@'${userHost}' IDENTIFIED BY '${appPassword}';`,
   `CREATE USER 'pokeworld_migrate'@'${userHost}' IDENTIFIED BY '${migratePassword}';`,
-  ...["pokeworld", "pokeworld_test"].map((name) =>
-    grant("SELECT, INSERT, UPDATE, DELETE", name, "pokeworld_app"),
-  ),
+  ...["pokeworld", "pokeworld_test"].map((name) => grant("SELECT, INSERT, UPDATE, DELETE", name, "pokeworld_app")),
   ...databases.map((name) => grant("ALL PRIVILEGES", name, "pokeworld_migrate")),
 ].join("\n");
 
@@ -58,7 +56,9 @@ BETTER_AUTH_SECRET=${secret()}
 BETTER_AUTH_URL=http://localhost:${port}
 `;
 // Separado do .env para que a aplicação nunca carregue a credencial que altera tabelas.
-const migrateEnv = (database) => `MIGRATE_DATABASE_URL=mysql://pokeworld_migrate:${migratePassword}@127.0.0.1:3306/${database}
+const migrateEnv = (
+  database,
+) => `MIGRATE_DATABASE_URL=mysql://pokeworld_migrate:${migratePassword}@127.0.0.1:3306/${database}
 SHADOW_DATABASE_URL=mysql://pokeworld_migrate:${migratePassword}@127.0.0.1:3306/pokeworld_shadow
 `;
 writeFileSync(".env", env("pokeworld", 3000), { flag: "wx" });

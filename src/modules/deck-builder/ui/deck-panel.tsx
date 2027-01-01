@@ -35,7 +35,8 @@ type DeckPanelProps = {
 export function DeckPanel({ lines, pending, onSeek, tab, onTab, blockOf, onChange, onZoom, onImport }: DeckPanelProps) {
   const area = useRef<HTMLDivElement>(null);
   const shown = arrangeLines(lines.filter(({ card }) => card.category === tab));
-  const countOf = (category: CardCategory) => lines.reduce((sum, { card, quantity }) => sum + (card.category === category ? quantity : 0), 0);
+  const countOf = (category: CardCategory) =>
+    lines.reduce((sum, { card, quantity }) => sum + (card.category === category ? quantity : 0), 0);
 
   /** A carta vai sair da lista e levar o botão junto: o foco passa para a vizinha. */
   function keepFocus(button: HTMLElement) {
@@ -46,9 +47,19 @@ export function DeckPanel({ lines, pending, onSeek, tab, onTab, blockOf, onChang
 
   return (
     <>
-      <div role="group" aria-label="Categoria do deck" className="flex shrink-0 gap-1 border-b border-line px-2.5 py-1.5 lg:p-2.5">
+      <div
+        role="group"
+        aria-label="Categoria do deck"
+        className="flex shrink-0 gap-1 border-b border-line px-2.5 py-1.5 lg:p-2.5"
+      >
         {categories.map((category) => (
-          <button key={category} type="button" aria-pressed={tab === category} onClick={() => onTab(category)} className={`${tabClass} flex-1 px-1.5`}>
+          <button
+            key={category}
+            type="button"
+            aria-pressed={tab === category}
+            onClick={() => onTab(category)}
+            className={`${tabClass} flex-1 px-1.5`}
+          >
             {categoryLabels[category]} <span className="font-semibold tabular-nums">{countOf(category)}</span>
           </button>
         ))}
@@ -61,7 +72,9 @@ export function DeckPanel({ lines, pending, onSeek, tab, onTab, blockOf, onChang
       >
         {pending.length > 0 && (
           <section className="panel-warning mb-4 px-4 py-3">
-            <h2 className="font-semibold">{pending.length === 1 ? "1 linha sem carta válida" : `${pending.length} linhas sem carta válida`}</h2>
+            <h2 className="font-semibold">
+              {pending.length === 1 ? "1 linha sem carta válida" : `${pending.length} linhas sem carta válida`}
+            </h2>
             <ul>
               {pending.map(({ text, seekable, drop }, position) => (
                 <li key={`${position}-${text}`} className="flex flex-wrap items-center gap-x-3">
@@ -97,7 +110,10 @@ export function DeckPanel({ lines, pending, onSeek, tab, onTab, blockOf, onChang
             )}
           </div>
         ) : (
-          <ul aria-label={`Cartas de ${categoryLabels[tab]} no deck`} className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 lg:grid-cols-3 lg:gap-x-4">
+          <ul
+            aria-label={`Cartas de ${categoryLabels[tab]} no deck`}
+            className="grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 lg:grid-cols-3 lg:gap-x-4"
+          >
             {shown.map(({ card, quantity }) => (
               <li key={card.id} className="relative pt-1 pr-1 pb-4">
                 <button

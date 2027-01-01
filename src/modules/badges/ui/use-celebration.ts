@@ -10,7 +10,9 @@ const CHECK_MS = 250;
 
 /** Página à vista, nenhuma janela aberta e ninguém digitando. */
 const isFree = () =>
-  document.visibilityState === "visible" && !document.querySelector("dialog[open]") && !document.activeElement?.matches("input:not([type=checkbox]), textarea, select");
+  document.visibilityState === "visible" &&
+  !document.querySelector("dialog[open]") &&
+  !document.activeElement?.matches("input:not([type=checkbox]), textarea, select");
 
 /** Sem resposta, silêncio: o que o servidor não entregou aparece na próxima abertura. */
 async function takeWaiting() {

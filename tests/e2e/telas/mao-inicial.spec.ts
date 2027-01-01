@@ -29,10 +29,15 @@ test("mão inicial: bloqueada diz o motivo; completa, embaralha, compra e fecha 
   await page.waitForTimeout(3_000); // o aviso some, para medir contraste
   expect(await violations(page)).toEqual([]);
   const add = inDeck(page).getByRole("button", { name: /^Adicionar uma cópia de Energia Psíquica/ });
-  await page.getByRole("group", { name: "Categoria do deck" }).getByRole("button", { name: /Energia/ }).click();
+  await page
+    .getByRole("group", { name: "Categoria do deck" })
+    .getByRole("button", { name: /Energia/ })
+    .click();
   for (let copy = 0; copy < 3; copy++) await add.click();
   await expect(testHand(page)).toHaveAccessibleName("Testar mão : Tire 1 carta");
-  await inDeck(page).getByRole("button", { name: /^Tirar uma cópia de Energia Psíquica/ }).click();
+  await inDeck(page)
+    .getByRole("button", { name: /^Tirar uma cópia de Energia Psíquica/ })
+    .click();
   await expect(testHand(page)).toHaveAccessibleName("Testar mão");
   const draft = await page.evaluate(() => JSON.stringify(sessionStorage));
 
@@ -95,12 +100,18 @@ test("mão inicial com menos movimento: já revelada, sem Básico no deck, e com
   expect(await violations(page)).toEqual([]);
   await page.screenshot({ path: "test-results/Mao-inicial-sem-basico-1440.png" });
   // A arte própria, de carta sem imagem, é uma caixa flexível: o estilo da carta que vira não pode desmontá-la.
-  const artDisplay = await dialog.locator("[data-hand] [data-flip]").first().evaluate((flip) => {
-    const art = flip.insertBefore(Object.assign(document.createElement("span"), { className: "flex" }), flip.firstChild);
-    const { display } = getComputedStyle(art);
-    art.remove();
-    return display;
-  });
+  const artDisplay = await dialog
+    .locator("[data-hand] [data-flip]")
+    .first()
+    .evaluate((flip) => {
+      const art = flip.insertBefore(
+        Object.assign(document.createElement("span"), { className: "flex" }),
+        flip.firstChild,
+      );
+      const { display } = getComputedStyle(art);
+      art.remove();
+      return display;
+    });
   expect(artDisplay).toBe("flex");
   for (let turn = 0; turn < 47; turn++) await dialog.getByRole("button", { name: "Comprar carta" }).click();
   await expect(dialog.getByRole("button", { name: "Acabaram as cartas" })).toHaveAttribute("aria-disabled", "true");
@@ -120,11 +131,17 @@ test("mão inicial no celular: ocupa a tela, com os botões sempre à vista", as
   await testHand(page).click();
   const dialog = page.getByRole("dialog", { name: "Testar mão" });
   await expect(handOf(page)).toHaveCount(7);
-  for (const [width, height] of [[390, 844], [360, 640], [320, 568], [768, 1024]] as const) {
+  for (const [width, height] of [
+    [390, 844],
+    [360, 640],
+    [320, 568],
+    [768, 1024],
+  ] as const) {
     await page.setViewportSize({ width, height });
     if (width < 768) expect(await dialog.boundingBox(), `em ${width}`).toEqual({ x: 0, y: 0, width, height });
     expect(await overflowOf(dialog), `em ${width}`).toBe(0);
-    for (const name of ["Nova mão", "Comprar carta", "Fechar"]) await expect(dialog.getByRole("button", { name })).toBeInViewport({ ratio: 1 });
+    for (const name of ["Nova mão", "Comprar carta", "Fechar"])
+      await expect(dialog.getByRole("button", { name })).toBeInViewport({ ratio: 1 });
     await page.screenshot({ path: `test-results/Mao-inicial-${width}.png` });
     // Pelo teclado, a carta com foco nunca fica atrás da barra de botões.
     const barTop = (await dialog.getByRole("button", { name: "Nova mão" }).boundingBox())!.y;

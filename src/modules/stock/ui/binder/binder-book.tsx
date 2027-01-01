@@ -33,11 +33,20 @@ export function BinderBook({ ref, page, turn, two, onOpen, onGo, ...face }: Bind
       )}
       <div className={styles.half} data-side="right">
         <div className={styles.board} />
-        <div className={styles.stack} style={{ "--sheets": Math.ceil(4 * (1 - behind - 1 / last)) } as React.CSSProperties} />
+        <div
+          className={styles.stack}
+          style={{ "--sheets": Math.ceil(4 * (1 - behind - 1 / last)) } as React.CSSProperties}
+        />
         <Face key={right} {...face} face={right} side="right" onOpen={onOpen} onGo={onGo} />
         <div data-right-shade className={styles.shade} />
       </div>
-      {turn && low && high && <Leaf key={turn.id} front={<Face {...face} face={low.right} side="right" />} back={high.left !== null && <Face {...face} face={high.left} side="left" />} />}
+      {turn && low && high && (
+        <Leaf
+          key={turn.id}
+          front={<Face {...face} face={low.right} side="right" />}
+          back={high.left !== null && <Face {...face} face={high.left} side="left" />}
+        />
+      )}
       {page !== 0 && turn?.from !== 0 && (
         <div aria-hidden="true" className={styles.rings}>
           <i style={{ top: "12%" }} />

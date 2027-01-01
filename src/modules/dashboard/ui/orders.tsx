@@ -17,7 +17,9 @@ export function Orders({ sales }: { sales: readonly Sale[] }) {
         const step = progress.indexOf(sale.status) + 1;
         return (
           <li key={sale.id} className="flex items-center gap-3.5 py-2.5">
-            {pokemonId && <Image src={artworkUrl(pokemonId)} alt="" width={96} height={96} className="size-12 object-contain" />}
+            {pokemonId && (
+              <Image src={artworkUrl(pokemonId)} alt="" width={96} height={96} className="size-12 object-contain" />
+            )}
             <div className="min-w-0 flex-1">
               <Link href={`/vendas/${sale.id}`} className="text-link font-semibold">
                 {sale.deckName}
@@ -31,7 +33,10 @@ export function Orders({ sales }: { sales: readonly Sale[] }) {
             <div className="text-right">
               <div className="mb-1 flex justify-end gap-[3px]" aria-hidden="true">
                 {progress.map((status, index) => (
-                  <span key={status} className={`h-[13px] w-[9px] rounded-xs transition-colors duration-500 ${index < step ? "bg-tone" : "bg-line"}`} />
+                  <span
+                    key={status}
+                    className={`h-[13px] w-[9px] rounded-xs transition-colors duration-500 ${index < step ? "bg-tone" : "bg-line"}`}
+                  />
                 ))}
               </div>
               <p className="text-sm text-ink-soft">{statusLabels[sale.status]}</p>

@@ -22,7 +22,11 @@ export async function chooseMascot(context: BusinessContext, pokemon: string): P
   const { businessId } = context;
   await writeInBusiness(context, async (tx) => {
     const stage = stageAt(await tx.sale.count(deliveredIn(businessId)));
-    await tx.mascot.upsert({ where: { businessId }, create: { businessId, pokemon, stage, celebratedStage: stage }, update: { pokemon } });
+    await tx.mascot.upsert({
+      where: { businessId },
+      create: { businessId, pokemon, stage, celebratedStage: stage },
+      update: { pokemon },
+    });
   });
 }
 
@@ -33,7 +37,9 @@ export async function evolveMascot(context: BusinessContext): Promise<boolean> {
   if (!row || row.stage === 3) return false;
   const stage = stageAt(await db.sale.count(deliveredIn(businessId)));
   if (stage <= row.stage) return false;
-  const { count } = await writeInBusiness(context, (tx) => tx.mascot.updateMany({ where: { businessId, stage: { lt: stage } }, data: { stage } }));
+  const { count } = await writeInBusiness(context, (tx) =>
+    tx.mascot.updateMany({ where: { businessId, stage: { lt: stage } }, data: { stage } }),
+  );
   return count > 0;
 }
 

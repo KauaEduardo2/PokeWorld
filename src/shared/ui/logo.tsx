@@ -13,7 +13,8 @@ const letters = [
   { char: "d", x: 241, y: 188, turn: 5, color: TEAL },
 ];
 
-const place = ({ x, y, turn }: (typeof letters)[number], drop = 0) => `translate(${x} ${y + drop}) rotate(${turn} 28 -30)`;
+const place = ({ x, y, turn }: (typeof letters)[number], drop = 0) =>
+  `translate(${x} ${y + drop}) rotate(${turn} 28 -30)`;
 
 /** Marca do sistema. As letras usam a fonte da página. */
 export function Logo({ className = "" }: { className?: string }) {
@@ -43,7 +44,14 @@ export function Logo({ className = "" }: { className?: string }) {
       <g transform="translate(106 64) scale(.775)">
         <circle r="40" fill="#fff" />
         <path d="M-40 0a40 40 0 0 1 80 0z" fill={RED} />
-        <path d="M-27-14c3-7 8-12 15-15" fill="none" stroke="#fff" strokeOpacity=".75" strokeWidth="6" strokeLinecap="round" />
+        <path
+          d="M-27-14c3-7 8-12 15-15"
+          fill="none"
+          stroke="#fff"
+          strokeOpacity=".75"
+          strokeWidth="6"
+          strokeLinecap="round"
+        />
         <BallLines />
       </g>
 

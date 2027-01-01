@@ -10,7 +10,11 @@ test("parceiro: no computador fica no menu; no celular e em janela baixa, no Pai
   const strip = page.getByRole("main").getByRole("button", { name: "Seu parceiro: Dragapult Chegou à forma final" });
   await expect(partnerIn(page)).toHaveAccessibleName("Seu parceiro: Dragapult. Chegou à forma final");
   await expect(strip).toBeHidden();
-  for (const [width, height] of [[1280, 560], [390, 844], [320, 640]] as const) {
+  for (const [width, height] of [
+    [1280, 560],
+    [390, 844],
+    [320, 640],
+  ] as const) {
     await page.setViewportSize({ width, height });
     await expect(partnerIn(page)).toBeHidden();
     await expect(strip).toBeVisible();
@@ -47,7 +51,11 @@ test.describe(() => {
       await page.setViewportSize({ width, height: 844 });
       await page.waitForTimeout(500);
       expect(await overflowOf(picker), `em ${width}`).toBe(0);
-      const cut = await picker.locator("label").evaluateAll((labels) => labels.filter((label) => label.scrollWidth > label.clientWidth).map((label) => label.textContent));
+      const cut = await picker
+        .locator("label")
+        .evaluateAll((labels) =>
+          labels.filter((label) => label.scrollWidth > label.clientWidth).map((label) => label.textContent),
+        );
       expect(cut, `nomes cortados em ${width}`).toEqual([]);
       expect(await violations(page), `em ${width}`).toEqual([]);
       await page.screenshot({ path: `test-results/Parceiro-escolha-${width}.png` });
@@ -96,13 +104,20 @@ test.describe(() => {
     await expect(partnerIn(page)).toHaveAccessibleName("Seu parceiro: Gible. Falta 1 entrega para evoluir");
     await page.goto("/vendas/85");
     await page.getByRole("button", { name: "Marcar como entregue" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: /entreg/i }).last().click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /entreg/i })
+      .last()
+      .click();
     const party = page.getByRole("dialog", { name: /^Gible evoluiu para Gabite/ });
     await expect(party).toBeVisible();
     await expect(party.getByRole("button", { name: "Continuar" })).toBeFocused();
     // Atrás da janela, o menu guarda a surpresa.
     await expect(page.getByRole("banner").getByRole("button", { name: /Gible/, includeHidden: true })).toHaveCount(1);
-    for (const [step, wait] of [["silhueta", 1500], ["nova", 2600]] as const) {
+    for (const [step, wait] of [
+      ["silhueta", 1500],
+      ["nova", 2600],
+    ] as const) {
       await page.waitForTimeout(wait);
       await page.screenshot({ path: `test-results/Evolucao-${step}.png` });
     }
@@ -150,7 +165,12 @@ test.describe(() => {
     await expect(party.getByRole("heading", { name: "Riolu evoluiu para Mega Lucario" })).toBeVisible();
     await expect(party).toHaveCount(1);
     await expect(party.getByRole("button", { name: "Continuar" })).toBeFocused();
-    expect(await party.evaluate((dialog) => [dialog.getAnimations({ subtree: true }).length, dialog.scrollWidth - dialog.clientWidth])).toEqual([0, 0]);
+    expect(
+      await party.evaluate((dialog) => [
+        dialog.getAnimations({ subtree: true }).length,
+        dialog.scrollWidth - dialog.clientWidth,
+      ]),
+    ).toEqual([0, 0]);
     expect(await violations(page)).toEqual([]);
     await page.screenshot({ path: "test-results/Evolucao-calma-390.png" });
     await page.waitForTimeout(7500);

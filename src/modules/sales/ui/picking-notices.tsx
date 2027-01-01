@@ -3,7 +3,11 @@ import { printName } from "@/modules/catalog/domain/card";
 import { useWorkspace } from "@/modules/workspace/store";
 import type { DeckCard } from "@/modules/decks/domain/deck";
 
-type LeftoversNoticeProps = { leftovers: readonly DeckCard[]; errors: ReadonlyMap<string, string>; onRemoved: (leftover: DeckCard) => void };
+type LeftoversNoticeProps = {
+  leftovers: readonly DeckCard[];
+  errors: ReadonlyMap<string, string>;
+  onRemoved: (leftover: DeckCard) => void;
+};
 
 /** Cartas já separadas que a lista não pede mais: precisam sair do deck. */
 export function LeftoversNotice({ leftovers, errors, onRemoved }: LeftoversNoticeProps) {
@@ -45,7 +49,9 @@ export function PendingNotice({ lines, editHref }: { lines: readonly string[]; e
   if (lines.length === 0) return null;
   return (
     <div className="panel-warning">
-      <h2 className="text-lg font-semibold">{lines.length === 1 ? "1 linha sem carta definida" : `${lines.length} linhas sem carta definida`}</h2>
+      <h2 className="text-lg font-semibold">
+        {lines.length === 1 ? "1 linha sem carta definida" : `${lines.length} linhas sem carta definida`}
+      </h2>
       <ul className="mt-1 break-words">
         {lines.map((line, position) => (
           <li key={position}>{line}</li>

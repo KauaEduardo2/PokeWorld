@@ -13,7 +13,8 @@ export const picksOfSale = (picks: readonly SalePick[], saleId: number): PickInd
   new Map(picks.flatMap((pick) => (pick.saleId === saleId ? [[pick.cardId, pick.quantity] as const] : [])));
 
 /** Quantas cópias de cada carta a lista da venda pede. */
-export const listedCopies = ({ list }: Pick<Sale, "list">): PickIndex => new Map((list?.cards ?? []).map(({ cardId, quantity }) => [cardId, quantity]));
+export const listedCopies = ({ list }: Pick<Sale, "list">): PickIndex =>
+  new Map((list?.cards ?? []).map(({ cardId, quantity }) => [cardId, quantity]));
 
 /** Cópias que já estão no deck: em montagem, as separadas; em concluído, a lista inteira, sem somar as marcações que ficaram. */
 export function copiesInDeck(sale: Sale, picks: readonly SalePick[]): PickIndex {
@@ -22,10 +23,14 @@ export function copiesInDeck(sale: Sale, picks: readonly SalePick[]): PickIndex 
 }
 
 /** Junta, por carta, as vendas que a levam. */
-export function usesByCard(sales: readonly Sale[], copiesOfSale: (sale: Sale) => PickIndex): ReadonlyMap<string, CardUse[]> {
+export function usesByCard(
+  sales: readonly Sale[],
+  copiesOfSale: (sale: Sale) => PickIndex,
+): ReadonlyMap<string, CardUse[]> {
   const uses = new Map<string, CardUse[]>();
   for (const sale of sales) {
-    for (const [cardId, quantity] of copiesOfSale(sale)) uses.set(cardId, [...(uses.get(cardId) ?? []), { sale, quantity }]);
+    for (const [cardId, quantity] of copiesOfSale(sale))
+      uses.set(cardId, [...(uses.get(cardId) ?? []), { sale, quantity }]);
   }
   return uses;
 }
@@ -46,7 +51,14 @@ export function pickingProgress({ cards, pendingLines }: Pick<DeckList, "cards" 
     return extra > 0 ? [{ cardId, quantity: extra }] : [];
   });
   const missing = total - picked;
-  return { total, picked, missing, remaining, leftovers, complete: total > 0 && missing === 0 && leftovers.length === 0 };
+  return {
+    total,
+    picked,
+    missing,
+    remaining,
+    leftovers,
+    complete: total > 0 && missing === 0 && leftovers.length === 0,
+  };
 }
 export type PickingProgress = ReturnType<typeof pickingProgress>;
 
@@ -67,9 +79,18 @@ export type PickingItem = {
 };
 
 /** As cartas do deck com a situação de cada uma. Cópia separada para outro deck, ou em deck concluído, não está livre. */
-export function pickingItems(sale: { id: number; cards: readonly DeckCard[] }, picks: readonly SalePick[], sales: readonly Sale[], stock: StockIndex, index: CardIndex): PickingItem[] {
+export function pickingItems(
+  sale: { id: number; cards: readonly DeckCard[] },
+  picks: readonly SalePick[],
+  sales: readonly Sale[],
+  stock: StockIndex,
+  index: CardIndex,
+): PickingItem[] {
   const own = picksOfSale(picks, sale.id);
-  const others = usesByCard(sales.filter(({ id }) => id !== sale.id), (other) => copiesInDeck(other, picks));
+  const others = usesByCard(
+    sales.filter(({ id }) => id !== sale.id),
+    (other) => copiesInDeck(other, picks),
+  );
   return sale.cards.map(({ cardId, quantity: needed }) => {
     const card = index.get(cardId);
     if (!card) throw new Error(`Carta ausente do catálogo: ${cardId}`);
@@ -88,4 +109,5 @@ export const swappableCards = (cards: readonly Card[], stock: StockIndex, marks:
 
 export const pickingFilters = { all: "Todas", take: "Separar", buy: "Comprar" } as const;
 export type PickingFilter = keyof typeof pickingFilters;
-export const matchesFilter = ({ inStock, toBuy }: PickingItem, filter: PickingFilter) => filter === "all" || (filter === "take" ? inStock : toBuy) > 0;
+export const matchesFilter = ({ inStock, toBuy }: PickingItem, filter: PickingFilter) =>
+  filter === "all" || (filter === "take" ? inStock : toBuy) > 0;

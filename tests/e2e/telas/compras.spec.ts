@@ -9,9 +9,15 @@ async function openShopping(page: Page) {
   const total = page.getByText(/^\d+ cartas? para comprar$/);
   /** A carta pedida ou a primeira ainda sem marcar. Guarda o nome: depois de comprada, a primeira passa a ser outra. */
   async function nextCard(wanted?: string) {
-    const first = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: /^Comprei / }) }).first();
+    const first = page
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("button", { name: /^Comprei / }) })
+      .first();
     const name = wanted ?? (await first.getByRole("heading").textContent())!;
-    const card = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name, exact: true }) }).first();
+    const card = page
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("heading", { name, exact: true }) })
+      .first();
     const missing = Number((await card.getByText(/^Faltam? \d+ de/).textContent())!.match(/\d+/)![0]);
     return { card, name, missing };
   }
@@ -53,7 +59,9 @@ test.describe(() => {
     expect(await violations(page)).toEqual([]);
     await page.screenshot({ path: "test-results/Compras-conferir.png" });
     await dialog.getByRole("button", { name: "Registrar compra" }).click();
-    await expect(page.getByRole("status").filter({ hasText: `Compra 1 registrada. ${missing + 1} cartas entraram no estoque.` })).toBeFocused();
+    await expect(
+      page.getByRole("status").filter({ hasText: `Compra 1 registrada. ${missing + 1} cartas entraram no estoque.` }),
+    ).toBeFocused();
     await expect.poll(count).toBe(before - missing);
     await expect(bar).toHaveCount(0);
 
@@ -62,7 +70,9 @@ test.describe(() => {
     await page.getByLabel(/^Buscar/).fill(name);
     const costs = page.getByLabel(`Custo de ${name}, em reais`);
     await expect(costs.first()).toBeVisible();
-    expect(await costs.evaluateAll((fields) => fields.map((field) => (field as HTMLInputElement).value))).toContain("7,35");
+    expect(await costs.evaluateAll((fields) => fields.map((field) => (field as HTMLInputElement).value))).toContain(
+      "7,35",
+    );
     await go(page, "Estoque");
     await page.getByRole("button", { name: "Entradas e saídas" }).click();
     await expect(dialog.getByText(/^Compra 1, /)).toHaveCount(1);
@@ -77,7 +87,9 @@ test.describe(() => {
     await page.screenshot({ path: "test-results/Compras-feitas.png" });
     await dialog.getByRole("button", { name: "Desfazer a compra 1" }).click();
     await dialog.getByRole("button", { name: "Desfazer compra" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Compra 1 desfeita. O estoque e os custos voltaram ao que eram." })).toBeFocused();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Compra 1 desfeita. O estoque e os custos voltaram ao que eram." }),
+    ).toBeFocused();
     await expect.poll(count).toBe(before);
   });
 });
@@ -165,10 +177,16 @@ test("compras: sair com carta marcada pede confirmação, na lista e na imagem",
 
 test("compras: a carta ampliada explica a conta e a imagem usa a lista", async ({ page }) => {
   await page.goto("/estoque/compras");
-  await page.getByRole("button", { name: /^Ver (?!compras)/ }).first().click();
+  await page
+    .getByRole("button", { name: /^Ver (?!compras)/ })
+    .first()
+    .click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: "Quem precisa" })).toBeVisible();
-  await expect(dialog.getByRole("link", { name: /Liga Pokémon/ })).toHaveAttribute("href", /^https:\/\/www\.ligapokemon\.com\.br\//);
+  await expect(dialog.getByRole("link", { name: /Liga Pokémon/ })).toHaveAttribute(
+    "href",
+    /^https:\/\/www\.ligapokemon\.com\.br\//,
+  );
   await page.waitForTimeout(500);
   expect(await violations(page)).toEqual([]);
   await page.screenshot({ path: "test-results/Compras-carta.png" });

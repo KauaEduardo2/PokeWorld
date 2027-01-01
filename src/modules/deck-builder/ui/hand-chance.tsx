@@ -10,7 +10,9 @@ export function HandChance({ opening }: { opening: Opening }) {
     >
       <h3 className="leading-tight font-semibold">Chance de sair sem Básico</h3>
       <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-        <p className="text-3xl font-semibold tracking-tight text-tone tabular-nums lg:text-[40px] lg:leading-tight">{value}</p>
+        <p className="text-3xl font-semibold tracking-tight text-tone tabular-nums lg:text-[40px] lg:leading-tight">
+          {value}
+        </p>
         {odds && odds.of <= MAX_PARTS && <MiniHands {...odds} />}
       </div>
       {text && <p className="text-ink-soft">{text}</p>}

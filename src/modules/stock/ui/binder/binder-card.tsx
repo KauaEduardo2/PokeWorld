@@ -23,7 +23,15 @@ function pathFrom(pocket: HTMLElement, card: HTMLElement): Keyframe[] {
 }
 
 /** A carta fora do bolso, grande e com brilho. Só mostra: não diz o custo, para a tela poder ser vista por um cliente. */
-export function BinderCard({ owned: { card, copies }, pocket, onClose }: { owned: OwnedCard; pocket: HTMLElement; onClose: () => void }) {
+export function BinderCard({
+  owned: { card, copies },
+  pocket,
+  onClose,
+}: {
+  owned: OwnedCard;
+  pocket: HTMLElement;
+  onClose: () => void;
+}) {
   const big = useRef<HTMLDivElement>(null);
   const caption = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
@@ -44,7 +52,12 @@ export function BinderCard({ owned: { card, copies }, pocket, onClose }: { owned
     if (prefersCalm() || !pocket.isConnected) return onClose();
     closing.current = true;
     caption.current!.animate([{ opacity: 1 }, { opacity: 0 }], { duration: BACK_MS / 2, fill: "forwards" });
-    big.current!.animate(pathFrom(pocket, big.current!), { duration: BACK_MS, direction: "reverse", easing: "ease-in", fill: "forwards" }).onfinish = onClose;
+    big.current!.animate(pathFrom(pocket, big.current!), {
+      duration: BACK_MS,
+      direction: "reverse",
+      easing: "ease-in",
+      fill: "forwards",
+    }).onfinish = onClose;
   }
 
   return (

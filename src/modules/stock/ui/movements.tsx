@@ -17,7 +17,15 @@ function dayName(day: string, today: string) {
 }
 
 /** Entradas e saídas por dia; com `cardId`, só as de uma carta. `revision` muda quando algo foi gravado. */
-export function Movements({ cardId, revision, heading: Heading }: { cardId?: string; revision: number; heading: "h3" | "h4" }) {
+export function Movements({
+  cardId,
+  revision,
+  heading: Heading,
+}: {
+  cardId?: string;
+  revision: number;
+  heading: "h3" | "h4";
+}) {
   const { today, cardIndex } = useWorkspace();
   const [page, setPage] = useState<Page | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -42,10 +50,18 @@ export function Movements({ cardId, revision, heading: Heading }: { cardId?: str
     setLoading(false);
     setError(result.ok ? null : result.error);
     // Se algo foi gravado enquanto isso, a lista recomeçou e esta parte já não a continua.
-    if (result.ok) setPage((now) => (now === page ? { items: [...now.items, ...result.value.items], nextCursor: result.value.nextCursor } : now));
+    if (result.ok)
+      setPage((now) =>
+        now === page ? { items: [...now.items, ...result.value.items], nextCursor: result.value.nextCursor } : now,
+      );
   }
 
-  if (error && !page) return <p role="alert" className="panel-danger mt-3">{error}</p>;
+  if (error && !page)
+    return (
+      <p role="alert" className="panel-danger mt-3">
+        {error}
+      </p>
+    );
   if (!page) return <p className="mt-3 text-ink-soft">Carregando</p>;
   if (page.items.length === 0) return <p className="mt-3 text-ink-soft">Nada registrado ainda.</p>;
 
@@ -59,7 +75,9 @@ export function Movements({ cardId, revision, heading: Heading }: { cardId?: str
               const card = cardIndex.get(item.cardId);
               return (
                 <li key={item.id} className="flex items-center gap-3 py-2">
-                  <span className={`w-12 shrink-0 text-lg font-semibold tabular-nums ${item.delta > 0 ? "text-gain" : "text-danger"}`}>
+                  <span
+                    className={`w-12 shrink-0 text-lg font-semibold tabular-nums ${item.delta > 0 ? "text-gain" : "text-danger"}`}
+                  >
                     {item.delta > 0 ? "+" : "−"}
                     {Math.abs(item.delta)}
                   </span>
@@ -93,7 +111,11 @@ export function Movements({ cardId, revision, heading: Heading }: { cardId?: str
           </ul>
         </section>
       ))}
-      {error && <p role="alert" className="panel-danger mt-3">{error}</p>}
+      {error && (
+        <p role="alert" className="panel-danger mt-3">
+          {error}
+        </p>
+      )}
       {page.nextCursor && (
         <button type="button" onClick={loadMore} aria-disabled={loading} className="btn-secondary mt-4">
           {loading ? "Carregando" : "Mostrar mais"}

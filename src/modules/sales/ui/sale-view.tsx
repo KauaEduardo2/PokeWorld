@@ -48,7 +48,11 @@ export function SaleView({ sale: loaded, picks: loadedPicks, loadedAt }: SaleVie
   const lines: CardLine[] = resolveCards(sale.soldCards ?? sale.list.cards, cardIndex).map(({ card, quantity }) => {
     const sold = soldCards.get(card.id);
     if (!sold) return { card, quantity, unitCostCents: card.costCents };
-    return { card: { ...card, name: sold.name, setCode: sold.setCode, number: sold.number }, quantity, unitCostCents: sold.unitCostCents };
+    return {
+      card: { ...card, name: sold.name, setCode: sold.setCode, number: sold.number },
+      quantity,
+      unitCostCents: sold.unitCostCents,
+    };
   });
   const rows: [label: string, value: string][] = [
     ["Valor da venda", formatCents(sale.priceCents)],
@@ -62,7 +66,13 @@ export function SaleView({ sale: loaded, picks: loadedPicks, loadedAt }: SaleVie
         <DeckArt cover={cover} />
         <div className="relative z-10">
           <StatusBadge status={sale.status} />
-          <h1 id={titleId} tabIndex={-1} className="mt-3 max-w-md text-4xl break-words font-semibold tracking-tight md:text-5xl">{sale.deckName}</h1>
+          <h1
+            id={titleId}
+            tabIndex={-1}
+            className="mt-3 max-w-md text-4xl break-words font-semibold tracking-tight md:text-5xl"
+          >
+            {sale.deckName}
+          </h1>
           <p className="mt-2 text-tone">
             Venda {sale.id}, {sale.customer ? `para ${sale.customer}` : "sem cliente informado"}
           </p>
@@ -100,7 +110,10 @@ export function SaleView({ sale: loaded, picks: loadedPicks, loadedAt }: SaleVie
             {standard > 0 && (
               <p className="mt-3">
                 {standardCostText(standard)}{" "}
-                <Link href="/cartas?situacao=padrao-em-aberto" className="text-link inline-flex min-h-11 items-center font-semibold">
+                <Link
+                  href="/cartas?situacao=padrao-em-aberto"
+                  className="text-link inline-flex min-h-11 items-center font-semibold"
+                >
                   Ajustar custos
                 </Link>
               </p>
@@ -112,7 +125,9 @@ export function SaleView({ sale: loaded, picks: loadedPicks, loadedAt }: SaleVie
               <dt className="text-ink-soft">Orçamento</dt>
               <dd>{formatDay(sale.quotedOn)}</dd>
               <dt className="text-ink-soft">{sale.deliveredOn ? "Entregue" : "Entregar até"}</dt>
-              <dd>{sale.deliveredOn ? formatDay(sale.deliveredOn) : sale.dueOn ? formatDay(sale.dueOn) : "Sem prazo"}</dd>
+              <dd>
+                {sale.deliveredOn ? formatDay(sale.deliveredOn) : sale.dueOn ? formatDay(sale.dueOn) : "Sem prazo"}
+              </dd>
               {sale.notes && (
                 <>
                   <dt className="text-ink-soft">Observações</dt>
@@ -134,7 +149,9 @@ export function SaleView({ sale: loaded, picks: loadedPicks, loadedAt }: SaleVie
         {sale.list.text && (
           <details>
             <summary className="min-h-11 cursor-pointer font-semibold">Lista original</summary>
-            <pre className="mt-2 rounded-2xl bg-sky/50 p-5 font-sans break-words whitespace-pre-wrap">{sale.list.text}</pre>
+            <pre className="mt-2 rounded-2xl bg-sky/50 p-5 font-sans break-words whitespace-pre-wrap">
+              {sale.list.text}
+            </pre>
           </details>
         )}
       </div>
@@ -147,8 +164,14 @@ function Progress({ sale }: { sale: SaleDetail }) {
   return (
     <ol className="grid grid-cols-4 gap-1.5" aria-label="Andamento">
       {progress.map((status, index) => (
-        <li key={status} aria-current={index === current ? "step" : undefined} className={index <= current ? "font-semibold" : "text-ink-soft"}>
-          <span className={`mb-2 block h-2 rounded-full transition-colors duration-500 ${index <= current ? "bg-tone" : "bg-line"}`} />
+        <li
+          key={status}
+          aria-current={index === current ? "step" : undefined}
+          className={index <= current ? "font-semibold" : "text-ink-soft"}
+        >
+          <span
+            className={`mb-2 block h-2 rounded-full transition-colors duration-500 ${index <= current ? "bg-tone" : "bg-line"}`}
+          />
           <span className="text-sm md:text-base">{statusLabels[status]}</span>
         </li>
       ))}
@@ -156,10 +179,19 @@ function Progress({ sale }: { sale: SaleDetail }) {
   );
 }
 
-const standardCostText = (count: number) => (count === 1 ? "1 carta está com o custo padrão." : `${count} cartas estão com o custo padrão.`);
+const standardCostText = (count: number) =>
+  count === 1 ? "1 carta está com o custo padrão." : `${count} cartas estão com o custo padrão.`;
 
 /** `summary` só existe enquanto a venda pode ser editada. */
-function Actions({ sale, picks, summary }: { sale: SaleDetail; picks: PickIndex; summary: ReturnType<ReturnType<typeof useWorkspace>["summaryOf"]> | null }) {
+function Actions({
+  sale,
+  picks,
+  summary,
+}: {
+  sale: SaleDetail;
+  picks: PickIndex;
+  summary: ReturnType<ReturnType<typeof useWorkspace>["summaryOf"]> | null;
+}) {
   const { cardIndex, marks, keepSale } = useWorkspace();
   const router = useRouter();
   const [saving, setSaving] = useState(false);
@@ -201,7 +233,9 @@ function Actions({ sale, picks, summary }: { sale: SaleDetail; picks: PickIndex;
       {summary && (
         <div className="mb-4 empty:hidden">
           <DeckIssues list={sale.list} summary={summary} editHref={`/vendas/${sale.id}/editar`} />
-          {sale.status === "done" && blocked && <p className="mt-3">Para entregar, todas as cartas precisam estar definidas.</p>}
+          {sale.status === "done" && blocked && (
+            <p className="mt-3">Para entregar, todas as cartas precisam estar definidas.</p>
+          )}
         </div>
       )}
       {failure && (
@@ -212,7 +246,10 @@ function Actions({ sale, picks, summary }: { sale: SaleDetail; picks: PickIndex;
       {sale.status === "assembling" && (picking.total > 0 || incomplete) && (
         <div className="mb-5 max-w-md">
           <PickingBar progress={picking} />
-          <Link href={pickingHref} className={`${picking.complete ? "btn-secondary" : "btn-primary"} mt-4 min-h-14 w-full text-lg`}>
+          <Link
+            href={pickingHref}
+            className={`${picking.complete ? "btn-secondary" : "btn-primary"} mt-4 min-h-14 w-full text-lg`}
+          >
             Separar cartas
           </Link>
         </div>
@@ -220,13 +257,19 @@ function Actions({ sale, picks, summary }: { sale: SaleDetail; picks: PickIndex;
       {/* Sem nada separado, a pessoa montou sem usar a tela de montagem: não há o que avisar. */}
       {sale.status === "done" && picking.picked > 0 && picking.missing > 0 && (
         <p className="panel-warning mb-4">
-          Concluído com {countCards(picking.missing)} por separar. A lista de compras não pede cartas de deck concluído: para receber o que falta, volte para a montagem.
+          Concluído com {countCards(picking.missing)} por separar. A lista de compras não pede cartas de deck concluído:
+          para receber o que falta, volte para a montagem.
         </p>
       )}
       <div className="flex flex-wrap gap-2">
         {/* O botão da etapa seguinte nasce no mesmo lugar: um clique duplo avançaria duas. */}
         {sale.status === "quote" && (
-          <button type="button" className="btn-primary" aria-disabled={saving} onClick={(event) => event.detail <= 1 && change("assembling")}>
+          <button
+            type="button"
+            className="btn-primary"
+            aria-disabled={saving}
+            onClick={(event) => event.detail <= 1 && change("assembling")}
+          >
             Começar a montar
           </button>
         )}
@@ -245,7 +288,12 @@ function Actions({ sale, picks, summary }: { sale: SaleDetail; picks: PickIndex;
           </button>
         )}
         {sale.status === "done" && (
-          <button type="button" className="btn-primary disabled:cursor-not-allowed" disabled={blocked} onClick={() => setDialog("deliver")}>
+          <button
+            type="button"
+            className="btn-primary disabled:cursor-not-allowed"
+            disabled={blocked}
+            onClick={() => setDialog("deliver")}
+          >
             Marcar como entregue
           </button>
         )}
@@ -288,11 +336,23 @@ function Actions({ sale, picks, summary }: { sale: SaleDetail; picks: PickIndex;
       {dialog === "deliver" && (
         <Dialog label="Marcar como entregue" onClose={closeDialog}>
           <h2 className="text-2xl font-semibold tracking-tight">Entregar e receber {formatCents(sale.priceCents)}?</h2>
-          <p className="mt-2 text-ink-soft">O Pix entra no faturamento de hoje. As cartas e os custos ficam guardados, e a venda não poderá mais ser editada.</p>
-          {standard > 0 && <p className="panel-warning mt-4">{standardCostText(standard)} Depois da entrega, esse valor não muda mais nesta venda.</p>}
+          <p className="mt-2 text-ink-soft">
+            O Pix entra no faturamento de hoje. As cartas e os custos ficam guardados, e a venda não poderá mais ser
+            editada.
+          </p>
+          {standard > 0 && (
+            <p className="panel-warning mt-4">
+              {standardCostText(standard)} Depois da entrega, esse valor não muda mais nesta venda.
+            </p>
+          )}
           <TakeFromStock cards={sale.list.cards} checked={moveStock} onChange={setMoveStock} />
           <div className="mt-7 flex flex-wrap gap-2">
-            <button type="button" className="btn-primary" aria-disabled={saving} onClick={() => change("delivered", { moveStock })}>
+            <button
+              type="button"
+              className="btn-primary"
+              aria-disabled={saving}
+              onClick={() => change("delivered", { moveStock })}
+            >
               {saving ? "Salvando" : "Confirmar entrega"}
             </button>
             <button type="button" className="btn-secondary" aria-disabled={saving} onClick={closeDialog}>
@@ -302,7 +362,12 @@ function Actions({ sale, picks, summary }: { sale: SaleDetail; picks: PickIndex;
         </Dialog>
       )}
       {dialog === "cancel" && (
-        <CancelSaleDialog sale={sale} onClose={() => setDialog(null)} onFailure={setFailure} onCancelled={() => focusAfter(focusTitle)} />
+        <CancelSaleDialog
+          sale={sale}
+          onClose={() => setDialog(null)}
+          onFailure={setFailure}
+          onCancelled={() => focusAfter(focusTitle)}
+        />
       )}
     </div>
   );

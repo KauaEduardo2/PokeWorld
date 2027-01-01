@@ -18,7 +18,12 @@ import styles from "./hand-dialog.module.css";
 import { HandPrizes } from "./hand-prizes";
 
 /** A cena muda de tom quando a mão não começa o jogo; o título diz o motivo. */
-const warningTone: Tone = { sky: "var(--color-warning-soft)", hill: "#fbe2b4", ground: "#f3cd86", ink: "var(--color-warning-ink)" };
+const warningTone: Tone = {
+  sky: "var(--color-warning-soft)",
+  hill: "#fbe2b4",
+  ground: "#f3cd86",
+  ink: "var(--color-warning-ink)",
+};
 
 /** `dealt`: as cartas já chegaram e estão de frente. */
 type Round = { id: number; deal: Deal; drawn: number; dealt: boolean };
@@ -49,11 +54,16 @@ export function HandDialog({ lines: current, onClose }: { lines: readonly DraftL
   useEffect(() => {
     if (dealt) return;
     const cards = [...table.current!.querySelectorAll<HTMLElement>("[data-hand]")];
-    return animateHand({ pile: pileRef.current!, cards }, () => setRound((latest) => (latest.id === id ? { ...latest, dealt: true } : latest)));
+    return animateHand({ pile: pileRef.current!, cards }, () =>
+      setRound((latest) => (latest.id === id ? { ...latest, dealt: true } : latest)),
+    );
   }, [id, dealt]);
 
   useEffect(() => {
-    if (drawn > 0) table.current!.querySelector("[data-drawn]:last-child")!.scrollIntoView({ block: "nearest", behavior: prefersCalm() ? "auto" : "smooth" });
+    if (drawn > 0)
+      table
+        .current!.querySelector("[data-drawn]:last-child")!
+        .scrollIntoView({ block: "nearest", behavior: prefersCalm() ? "auto" : "smooth" });
   }, [drawn]);
 
   function again() {
@@ -70,15 +80,23 @@ export function HandDialog({ lines: current, onClose }: { lines: readonly DraftL
             <div style={isWarning ? toneStyle(warningTone) : undefined}>
               <Scene ball={false} className="h-33 rounded-none! md:h-43">
                 <div className="absolute top-4 left-4 max-w-[58%] text-tone md:top-6 md:left-7">
-                  <h2 className="text-[23px] leading-tight font-semibold tracking-tight md:text-[34px]">{dealt ? result.title : "Embaralhando"}</h2>
-                  {dealt && <p className="mt-1 text-sm leading-tight font-medium md:mt-1.5 md:text-base">{result.text}</p>}
+                  <h2 className="text-[23px] leading-tight font-semibold tracking-tight md:text-[34px]">
+                    {dealt ? result.title : "Embaralhando"}
+                  </h2>
+                  {dealt && (
+                    <p className="mt-1 text-sm leading-tight font-medium md:mt-1.5 md:text-base">{result.text}</p>
+                  )}
                 </div>
               </Scene>
             </div>
             <div className="absolute top-3.5 right-16 w-13 md:top-5.5 md:right-23 md:w-22">
               <div ref={pileRef} aria-hidden="true" className="relative">
                 {[6, 3, 0].map((shift, place) => (
-                  <CardBack key={shift} style={{ transform: `translate(${shift}px, ${shift}px)` }} className={`drop-shadow-sm ${place > 0 ? "absolute inset-0" : ""} ${left <= place ? "invisible" : ""}`} />
+                  <CardBack
+                    key={shift}
+                    style={{ transform: `translate(${shift}px, ${shift}px)` }}
+                    className={`drop-shadow-sm ${place > 0 ? "absolute inset-0" : ""} ${left <= place ? "invisible" : ""}`}
+                  />
                 ))}
               </div>
               <p
@@ -89,8 +107,14 @@ export function HandDialog({ lines: current, onClose }: { lines: readonly DraftL
             </div>
           </div>
           {/* Separados: comprar no meio da animação não pode calar a leitura da mão. */}
-          <Announcement key={`hand-${id}`} text={dealt ? `Mão: ${namesOf(hand)}. ${result.title}. ${result.text}` : ""} />
-          <Announcement key={`drawn-${id}`} text={lastDrawn ? `${lastDrawn.name} comprada. ${countCards(left)} no deck.` : ""} />
+          <Announcement
+            key={`hand-${id}`}
+            text={dealt ? `Mão: ${namesOf(hand)}. ${result.title}. ${result.text}` : ""}
+          />
+          <Announcement
+            key={`drawn-${id}`}
+            text={lastDrawn ? `${lastDrawn.name} comprada. ${countCards(left)} no deck.` : ""}
+          />
 
           <div
             ref={table}
@@ -99,19 +123,38 @@ export function HandDialog({ lines: current, onClose }: { lines: readonly DraftL
           >
             <ul aria-label="Mão" className="contents">
               {hand.map((card, place) => (
-                <HandCard key={`${id}-${place}`} data-hand card={card} onZoom={setZoomed} faceDown={!dealt} style={{ zIndex: hand.length - place }} />
+                <HandCard
+                  key={`${id}-${place}`}
+                  data-hand
+                  card={card}
+                  onZoom={setZoomed}
+                  faceDown={!dealt}
+                  style={{ zIndex: hand.length - place }}
+                />
               ))}
             </ul>
             <HandChance opening={opening} />
             {drawn > 0 && (
               <ul aria-label="Cartas compradas" className="contents">
                 {drawnCards.map((card, place) => (
-                  <HandCard key={`${id}-${place}`} data-drawn card={card} onZoom={setZoomed} note={`${place + 1}ª compra`} className={`order-1 scroll-my-5 ${styles.drawn}`} />
+                  <HandCard
+                    key={`${id}-${place}`}
+                    data-drawn
+                    card={card}
+                    onZoom={setZoomed}
+                    note={`${place + 1}ª compra`}
+                    className={`order-1 scroll-my-5 ${styles.drawn}`}
+                  />
                 ))}
               </ul>
             )}
             {/* A chave vira os prêmios de novo a cada mão. */}
-            <HandPrizes key={id} cards={prizes} onZoom={setZoomed} className="order-2 col-span-full lg:col-span-3 lg:col-start-5" />
+            <HandPrizes
+              key={id}
+              cards={prizes}
+              onZoom={setZoomed}
+              className="order-2 col-span-full lg:col-span-3 lg:col-start-5"
+            />
           </div>
 
           <div className="sticky bottom-0 z-10 mt-auto flex gap-2.5 border-t border-line bg-paper px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] max-md:[&>button]:flex-1 max-md:[&>button]:px-2 lg:px-7">

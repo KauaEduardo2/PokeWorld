@@ -11,7 +11,12 @@ const RADIUS = CARD_WIDTH * 0.046;
  * Desenha as cartas lado a lado. O que não é carta fica transparente. Devolve as que saíram sem imagem, só com o nome,
  * ou `null` se o pedido foi cancelado; o desenho anterior só é trocado quando o novo está pronto.
  */
-export async function drawWishlist(canvas: HTMLCanvasElement, cards: readonly WishlistCard[], columns: number, signal: AbortSignal): Promise<Card[] | null> {
+export async function drawWishlist(
+  canvas: HTMLCanvasElement,
+  cards: readonly WishlistCard[],
+  columns: number,
+  signal: AbortSignal,
+): Promise<Card[] | null> {
   const images = await Promise.all(cards.map(({ card }) => (card.image ? fetchCardImage(card.image) : null)));
   if (signal.aborted) return null;
   const { width, height, places, scale } = wishlistLayout(cards.length, columns);

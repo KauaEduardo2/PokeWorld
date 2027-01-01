@@ -4,7 +4,11 @@ import { copiesOf, type StockIndex } from "./stock";
 /** Bolsos de uma página: três por três. */
 export const POCKETS = 9;
 
-export const arrangements = [["", "Expansão"], ["tipo", "Tipo"], ["custo", "Maior custo"]] as const;
+export const arrangements = [
+  ["", "Expansão"],
+  ["tipo", "Tipo"],
+  ["custo", "Maior custo"],
+] as const;
 
 const BASIC_ENERGIES = "Energias básicas";
 export const EVERY_CARD = "Todas as cartas";
@@ -26,7 +30,9 @@ type Group = Pick<BinderSection, "name" | "mark">;
 
 const typeGroups: Group[] = [
   ...Object.entries(energyTypeLabels).map(([type, name]): Group => ({ name, mark: { kind: "energy", type } })),
-  ...["Outros Pokémon", ...Object.values(trainerTypeLabels), "Outros Treinadores", "Energias especiais"].map((name): Group => ({ name, mark: null })),
+  ...["Outros Pokémon", ...Object.values(trainerTypeLabels), "Outros Treinadores", "Energias especiais"].map(
+    (name): Group => ({ name, mark: null }),
+  ),
 ];
 function typeOf(card: Card) {
   if (card.category === "pokemon") return energyTypeLabels[card.energyType ?? ""] ?? "Outros Pokémon";
@@ -48,7 +54,8 @@ function groupsOf(cards: readonly OwnedCard[], order: string): Omit<BinderSectio
   const sets = bySet(cards);
   if (order !== "tipo" && order !== "custo") return sets;
   const natural = sets.flatMap((set) => set.cards);
-  if (order === "custo") return [{ name: EVERY_CARD, mark: null, cards: natural.toSorted((a, b) => b.card.costCents - a.card.costCents) }];
+  if (order === "custo")
+    return [{ name: EVERY_CARD, mark: null, cards: natural.toSorted((a, b) => b.card.costCents - a.card.costCents) }];
   const types = Map.groupBy(natural, ({ card }) => typeOf(card));
   return typeGroups.map((group) => ({ ...group, cards: types.get(group.name) ?? [] }));
 }
@@ -57,16 +64,27 @@ function groupsOf(cards: readonly OwnedCard[], order: string): Omit<BinderSectio
  * Divide o que há no estoque em páginas de nove bolsos. Cada expansão ou tipo começa em página nova;
  * as energias básicas ficam sempre no fim. `only` deixa uma seção só; nome desconhecido não filtra.
  */
-export function buildBinder(cards: readonly Card[], stock: StockIndex, { order, only }: { order: string; only: string }): Binder {
+export function buildBinder(
+  cards: readonly Card[],
+  stock: StockIndex,
+  { order, only }: { order: string; only: string },
+): Binder {
   const owned = cards.map((card) => ({ card, copies: copiesOf(stock, card.id) })).filter(({ copies }) => copies > 0);
   const basics = owned.filter(({ card }) => card.basicEnergy).toSorted(byNumber);
-  const groups = [...groupsOf(owned.filter(({ card }) => !card.basicEnergy), order), { name: BASIC_ENERGIES, mark: null, cards: basics }].filter((group) => group.cards.length > 0);
+  const groups = [
+    ...groupsOf(
+      owned.filter(({ card }) => !card.basicEnergy),
+      order,
+    ),
+    { name: BASIC_ENERGIES, mark: null, cards: basics },
+  ].filter((group) => group.cards.length > 0);
 
   const paginate = (list: readonly Omit<BinderSection, "page">[]) => {
     const pages: BinderPage[] = [];
     const sections = list.map((group) => {
       const section: BinderSection = { ...group, page: pages.length + 1 };
-      for (let start = 0; start < section.cards.length; start += POCKETS) pages.push({ section, first: start === 0, cards: section.cards.slice(start, start + POCKETS) });
+      for (let start = 0; start < section.cards.length; start += POCKETS)
+        pages.push({ section, first: start === 0, cards: section.cards.slice(start, start + POCKETS) });
       return section;
     });
     return { pages, sections };

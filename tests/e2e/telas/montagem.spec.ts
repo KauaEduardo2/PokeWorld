@@ -3,7 +3,8 @@ import { loseResponses, overflow, violations } from "../helpers";
 import { test } from "../screen-test";
 
 /** Uma carta na tela de montagem. */
-const pickingCard = (page: Page, name: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3, name, exact: true }) });
+const pickingCard = (page: Page, name: string) =>
+  page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3, name, exact: true }) });
 
 test.describe("montagem no celular", () => {
   test.use({ shop: "montagem", viewport: { width: 390, height: 844 } });
@@ -49,7 +50,10 @@ test.describe("montagem no celular", () => {
     // A carta separada com o filtro ligado continua no lugar até ele mudar.
     const take = page.getByRole("button", { name: /^Separar \d+$/ });
     await take.click();
-    const first = page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3 }) }).first();
+    const first = page
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("heading", { level: 3 }) })
+      .first();
     const name = await first.getByRole("heading").innerText();
     await first.getByRole("button", { name: /^Todas as cópias/ }).click();
     await expect(pickingCard(page, name).getByText("Pronta")).toBeVisible();
@@ -88,7 +92,10 @@ test.describe("montagem no celular", () => {
     await expect(asked.getByText(/em outro deck: Dragapult ex/)).toBeVisible();
     await asked.getByRole("button", { name: /Você tem 2 cópias em outra versão/ }).click();
     expect(await violations(page)).toEqual([]);
-    await page.getByRole("dialog").getByRole("button", { name: /^Usar 2/ }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /^Usar 2/ })
+      .click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(asked.getByText("0 de 1", { exact: true })).toBeVisible();
     const other = page.getByRole("listitem").filter({ hasText: "TWM 200" });
@@ -123,7 +130,10 @@ test.describe("montagem no celular", () => {
 test.describe(() => {
   test.use({ shop: "montagem-falha", viewport: { width: 390, height: 844 } });
 
-  test("montagem: resposta perdida não soma duas vezes, e outro aparelho não é sobrescrito", async ({ page, context }) => {
+  test("montagem: resposta perdida não soma duas vezes, e outro aparelho não é sobrescrito", async ({
+    page,
+    context,
+  }) => {
     await page.goto("/vendas/84/montagem");
     const card = pickingCard(page, "Riolu");
     const separate = card.getByRole("button", { name: /^Separar uma cópia/ });
@@ -138,7 +148,9 @@ test.describe(() => {
 
     const second = await context.newPage();
     await second.goto("/vendas/84/montagem");
-    await pickingCard(second, "Riolu").getByRole("button", { name: /^Todas as cópias/ }).click();
+    await pickingCard(second, "Riolu")
+      .getByRole("button", { name: /^Todas as cópias/ })
+      .click();
     await second.getByRole("link", { name: "Voltar para a venda" }).click();
     await expect(second.getByText("4 de 60 separadas")).toBeVisible();
 
@@ -148,7 +160,9 @@ test.describe(() => {
 
     // O outro aparelho separa mais: concluir com o número antigo é recusado, e o motivo fica à vista.
     await second.getByRole("link", { name: "Separar cartas" }).click();
-    await pickingCard(second, "Mega Lucario ex").getByRole("button", { name: /^Todas as cópias/ }).click();
+    await pickingCard(second, "Mega Lucario ex")
+      .getByRole("button", { name: /^Todas as cópias/ })
+      .click();
     await second.getByRole("link", { name: "Voltar para a venda" }).click();
     await expect(second.getByText("7 de 60 separadas")).toBeVisible();
     await page.getByRole("button", { name: "Marcar como concluído" }).click();

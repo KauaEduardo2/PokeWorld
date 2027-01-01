@@ -16,9 +16,25 @@ function tilt(event: React.PointerEvent<HTMLElement>) {
 /** Carta grande que inclina e brilha com o cursor. Quem a usa define `perspective`, a largura e, se quiser, `--lean`. `preview` mostra a imagem pequena, já baixada, até a grande chegar. */
 export function HoloCard({ card, preview = false }: { card: Card; preview?: boolean }) {
   return (
-    <span className={styles.card} onPointerMove={tilt} onPointerLeave={(event) => (event.currentTarget.style.cssText = "")}>
+    <span
+      className={styles.card}
+      onPointerMove={tilt}
+      onPointerLeave={(event) => (event.currentTarget.style.cssText = "")}
+    >
       {preview && card.image && <CardImage card={card} eager className="absolute inset-0" />}
-      {card.image ? <Image src={cardImageUrl(card.image, "high")} alt={`Carta ${card.name}`} width={600} height={838} sizes="330px" loading="eager" className="relative w-full" /> : <CardImage card={card} />}
+      {card.image ? (
+        <Image
+          src={cardImageUrl(card.image, "high")}
+          alt={`Carta ${card.name}`}
+          width={600}
+          height={838}
+          sizes="330px"
+          loading="eager"
+          className="relative w-full"
+        />
+      ) : (
+        <CardImage card={card} />
+      )}
     </span>
   );
 }

@@ -58,7 +58,8 @@ export const withCost = (card: Omit<Card, "costCents" | "standardCost">, ownCent
 /** O custo definido pelo negócio; `null` quando a carta está no custo padrão. */
 export type OwnCost = { cardId: string; costCents: number | null };
 
-export const printName = (card: Pick<Card, "name" | "setCode" | "number">) => `${card.name} ${card.setCode} ${card.number}`;
+export const printName = (card: Pick<Card, "name" | "setCode" | "number">) =>
+  `${card.name} ${card.setCode} ${card.number}`;
 
 export type CardIndex = ReadonlyMap<string, Card>;
 
@@ -68,15 +69,29 @@ export const categoryLabels: Record<CardCategory, string> = {
   energy: "Energia",
 };
 export const energyTypeLabels: Readonly<Record<string, string>> = {
-  grass: "Grama", fire: "Fogo", water: "Água", lightning: "Raios", psychic: "Psíquico",
-  fighting: "Luta", darkness: "Escuridão", metal: "Metal", dragon: "Dragão", colorless: "Incolor",
+  grass: "Grama",
+  fire: "Fogo",
+  water: "Água",
+  lightning: "Raios",
+  psychic: "Psíquico",
+  fighting: "Luta",
+  darkness: "Escuridão",
+  metal: "Metal",
+  dragon: "Dragão",
+  colorless: "Incolor",
 };
 /** Na ordem em que os jogadores costumam listar. */
-export const trainerTypeLabels: Readonly<Record<string, string>> = { supporter: "Apoiador", item: "Item", tool: "Ferramenta", stadium: "Estádio" };
+export const trainerTypeLabels: Readonly<Record<string, string>> = {
+  supporter: "Apoiador",
+  item: "Item",
+  tool: "Ferramenta",
+  stadium: "Estádio",
+};
 export const categories = Object.keys(categoryLabels) as CardCategory[];
 
 /** As expansões de algumas cartas, em ordem alfabética. */
-export const setNames = (cards: readonly Card[]) => [...new Set(cards.map((card) => card.set))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+export const setNames = (cards: readonly Card[]) =>
+  [...new Set(cards.map((card) => card.set))].sort((a, b) => a.localeCompare(b, "pt-BR"));
 
 export const isInRotation = (card: Pick<Card, "mark" | "basicEnergy">, marks: readonly string[]) =>
   card.basicEnergy || (card.mark !== null && marks.includes(card.mark));
@@ -97,12 +112,19 @@ export function showcaseOf(cards: readonly Card[]) {
 /** O que toda lista de cartas deixa filtrar. Vazio não filtra. */
 export type BasicFilter = { search: string; set: string; category: string };
 export const matchesCard = (card: Card, { search, set, category }: BasicFilter) =>
-  (!set || card.set === set) && (!category || card.category === category) && (!search || matchesSearch(search, card.name, card.nameEn, card.setCode, card.number));
+  (!set || card.set === set) &&
+  (!category || card.category === category) &&
+  (!search || matchesSearch(search, card.name, card.nameEn, card.setCode, card.number));
 
 export type CardFilter = BasicFilter & { situation: string };
 
 /** `needed` são as cartas das encomendas abertas: as únicas cujo custo importa agora. */
-export function filterCards(cards: readonly Card[], filter: CardFilter, marks: readonly string[], needed: ReadonlySet<string>) {
+export function filterCards(
+  cards: readonly Card[],
+  filter: CardFilter,
+  marks: readonly string[],
+  needed: ReadonlySet<string>,
+) {
   return cards.filter(
     (card) =>
       matchesCard(card, filter) &&

@@ -41,5 +41,14 @@ export function CardImage({ card, quality = "low", className = "", eager = false
     );
   }
   const [width, height] = quality === "high" ? [600, 825] : [245, 337];
-  return <Image src={cardImageUrl(card.image, quality)} alt="" width={width} height={height} className={shape} {...(eager && { loading: "eager", decoding: "sync" })} />;
+  return (
+    <Image
+      src={cardImageUrl(card.image, quality)}
+      alt=""
+      width={width}
+      height={height}
+      className={shape}
+      {...(eager && { loading: "eager", decoding: "sync" })}
+    />
+  );
 }

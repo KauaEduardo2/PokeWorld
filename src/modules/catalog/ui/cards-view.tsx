@@ -22,7 +22,12 @@ export function CardsView() {
   const { values, set, clear, active, query, resetCount } = useUrlFilters(keys);
   const [openId, setOpenId] = useState<string | null>(null);
 
-  const found = filterCards(cards, { search: values.busca, set: values.expansao, category: values.categoria, situation: values.situacao }, marks, neededCards);
+  const found = filterCards(
+    cards,
+    { search: values.busca, set: values.expansao, category: values.categoria, situation: values.situacao },
+    marks,
+    neededCards,
+  );
   const sets = setNames(cards);
   const standard = cards.filter((card) => card.standardCost && neededCards.has(card.id)).length;
   const open = cards.find((card) => card.id === openId);
@@ -37,10 +42,35 @@ export function CardsView() {
         onTogglePending={() => set("situacao", values.situacao === "padrao-em-aberto" ? "" : "padrao-em-aberto")}
       />
       <div className="flex flex-wrap gap-3">
-        <SearchField key={resetCount} label="Buscar por nome, sigla ou número" defaultValue={values.busca} onChange={(value) => set("busca", value)} />
-        <SelectField label="Expansão" value={values.expansao} onChange={(value) => set("expansao", value)} options={[["", "Todas"], ...sets.map((name) => [name, name] as const)]} />
-        <SelectField label="Tipo" value={values.categoria} onChange={(value) => set("categoria", value)} options={[["", "Todos"], ...categories.map((key) => [key, categoryLabels[key]] as const)]} />
-        <SelectField label="Situação" value={values.situacao} onChange={(value) => set("situacao", value)} options={[["", "Todas"], ["padrao-em-aberto", "Custo padrão nas vendas em aberto"], ["custo-padrao", "Custo padrão"], ["fora-da-rotacao", "Fora da rotação"]]} />
+        <SearchField
+          key={resetCount}
+          label="Buscar por nome, sigla ou número"
+          defaultValue={values.busca}
+          onChange={(value) => set("busca", value)}
+        />
+        <SelectField
+          label="Expansão"
+          value={values.expansao}
+          onChange={(value) => set("expansao", value)}
+          options={[["", "Todas"], ...sets.map((name) => [name, name] as const)]}
+        />
+        <SelectField
+          label="Tipo"
+          value={values.categoria}
+          onChange={(value) => set("categoria", value)}
+          options={[["", "Todos"], ...categories.map((key) => [key, categoryLabels[key]] as const)]}
+        />
+        <SelectField
+          label="Situação"
+          value={values.situacao}
+          onChange={(value) => set("situacao", value)}
+          options={[
+            ["", "Todas"],
+            ["padrao-em-aberto", "Custo padrão nas vendas em aberto"],
+            ["custo-padrao", "Custo padrão"],
+            ["fora-da-rotacao", "Fora da rotação"],
+          ]}
+        />
       </div>
       <div className="mt-3 mb-4">
         <ResultCount count={found.length} one="carta" many="cartas" onClear={active ? clear : undefined} />
@@ -91,7 +121,9 @@ function CardDetails({ card, onClose }: { card: Card; onClose: () => void }) {
         </dd>
         <dt className="text-ink-soft">Rotação</dt>
         <dd className={isInRotation(card, marks) ? "" : "text-danger"}>
-          {card.basicEnergy ? "Sempre válida" : `Marca ${card.mark ?? "ausente"}, ${isInRotation(card, marks) ? "válida" : "fora do formato"}`}
+          {card.basicEnergy
+            ? "Sempre válida"
+            : `Marca ${card.mark ?? "ausente"}, ${isInRotation(card, marks) ? "válida" : "fora do formato"}`}
         </dd>
       </dl>
       <div className="mt-5 max-w-44">
@@ -100,7 +132,11 @@ function CardDetails({ card, onClose }: { card: Card; onClose: () => void }) {
       </div>
       <LigaLink card={card} className="btn-secondary mt-4 self-start" />
       <h3 className="mt-6 mb-1 font-semibold">Vendas em aberto com esta carta</h3>
-      {neededCards.has(card.id) ? <OpenSalesWith card={card} /> : <p className="text-ink-soft">Nenhuma venda em aberto usa esta carta.</p>}
+      {neededCards.has(card.id) ? (
+        <OpenSalesWith card={card} />
+      ) : (
+        <p className="text-ink-soft">Nenhuma venda em aberto usa esta carta.</p>
+      )}
     </CardDialog>
   );
 }

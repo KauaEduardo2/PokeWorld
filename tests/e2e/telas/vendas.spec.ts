@@ -4,7 +4,14 @@ import { go, test } from "../screen-test";
 
 test("vendas: filtros só com o que o negócio usa", async ({ page }) => {
   await go(page, "Vendas");
-  await expect(page.getByLabel("Situação").locator("option")).toHaveText(["Ativas", "Orçamento", "Em montagem", "Concluído", "Entregue", "Cancelada"]);
+  await expect(page.getByLabel("Situação").locator("option")).toHaveText([
+    "Ativas",
+    "Orçamento",
+    "Em montagem",
+    "Concluído",
+    "Entregue",
+    "Cancelada",
+  ]);
   await expect(page.getByLabel("Deck", { exact: true })).toHaveCount(0);
   await expect(page.getByLabel("Pagamento")).toHaveCount(0);
   await expect(page.getByRole("navigation").getByRole("link", { name: "Decks" })).toHaveCount(0);
@@ -69,14 +76,29 @@ test("vendas: a rota das encomendas conta por etapa e filtra a lista", async ({ 
   const done = route.getByRole("button", { name: /^Concluído/ });
   await done.hover();
   await page.mouse.move(0, 0);
-  expect(await done.locator("img").first().evaluate((img) => img.getAnimations().length && img.getAnimations().filter((animation) => animation.playState === "running").length)).toBe(0);
+  expect(
+    await done
+      .locator("img")
+      .first()
+      .evaluate(
+        (img) =>
+          img.getAnimations().length &&
+          img.getAnimations().filter((animation) => animation.playState === "running").length,
+      ),
+  ).toBe(0);
   // Nenhum desenho invade a parada vizinha, em nenhuma largura.
   for (const width of [360, 768, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const spills = await route.getByRole("button").evaluateAll((stops) =>
       stops.flatMap((stop) => {
         const box = stop.getBoundingClientRect();
-        return [...stop.querySelectorAll("img")].filter((img) => img.offsetParent && (img.getBoundingClientRect().left < box.left - 1 || img.getBoundingClientRect().right > box.right + 1)).map(() => stop.textContent);
+        return [...stop.querySelectorAll("img")]
+          .filter(
+            (img) =>
+              img.offsetParent &&
+              (img.getBoundingClientRect().left < box.left - 1 || img.getBoundingClientRect().right > box.right + 1),
+          )
+          .map(() => stop.textContent);
       }),
     );
     expect(spills, `em ${width}`).toEqual([]);
@@ -168,7 +190,8 @@ test.describe(() => {
 
     // Cancelar uma antiga acerta a lista sem recarregar a página.
     await page.getByLabel("Situação").selectOption("delivered");
-    while (await page.getByRole("button", { name: "Mostrar mais" }).isVisible()) await page.getByRole("button", { name: "Mostrar mais" }).click();
+    while (await page.getByRole("button", { name: "Mostrar mais" }).isVisible())
+      await page.getByRole("button", { name: "Mostrar mais" }).click();
     await page.getByRole("button", { name: /^Cancelar venda 1,/ }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Cancelar venda" }).click();
     await expect(page.getByText(`${listed - 1} vendas`, { exact: true })).toBeVisible();

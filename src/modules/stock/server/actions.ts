@@ -9,7 +9,10 @@ import { changeStock, listMovements, stockOf, takenBySale } from "./stock";
 
 /** Devolve as quantidades gravadas e a hora da gravação, no relógio do servidor. */
 export async function changeStockAction(change: StockChange) {
-  return runRewardedAction(async (context) => ({ balances: await changeStock(context, stockChangeSchema.parse(change)), savedAt: Date.now() }));
+  return runRewardedAction(async (context) => ({
+    balances: await changeStock(context, stockChangeSchema.parse(change)),
+    savedAt: Date.now(),
+  }));
 }
 
 export async function listMovementsAction(query: z.input<typeof movementsQuerySchema>) {

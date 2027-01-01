@@ -1,13 +1,41 @@
 import { describe, expect, it } from "vitest";
 import type { Sale } from "@/modules/sales/domain/sale";
-import { badges, earnedBadges, isBadgeId, nearestBadge, progressOf, progressText, type BadgeFacts, type BadgeId } from "./badge";
+import {
+  badges,
+  earnedBadges,
+  isBadgeId,
+  nearestBadge,
+  progressOf,
+  progressText,
+  type BadgeFacts,
+  type BadgeId,
+} from "./badge";
 
 const delivered = (id: number, changes: Partial<Sale> = {}): Sale => ({
-  id, version: 1, customer: null, deckName: "Dragapult ex", coverCardId: null, status: "delivered", quotedOn: "2026-12-01", dueOn: null,
-  deliveredOn: "2026-12-10", priceCents: 1000, soldCostCents: 1000, list: null, ...changes,
+  id,
+  version: 1,
+  customer: null,
+  deckName: "Dragapult ex",
+  coverCardId: null,
+  status: "delivered",
+  quotedOn: "2026-12-01",
+  dueOn: null,
+  deliveredOn: "2026-12-10",
+  priceCents: 1000,
+  soldCostCents: 1000,
+  list: null,
+  ...changes,
 });
-const many = (count: number, changes: (index: number) => Partial<Sale> = () => ({})) => Array.from({ length: count }, (_, index) => delivered(index + 1, changes(index)));
-const facts = (changes: Partial<BadgeFacts> = {}): BadgeFacts => ({ sales: [], picks: [], stockCopies: 0, purchases: 0, today: "2026-12-31", ...changes });
+const many = (count: number, changes: (index: number) => Partial<Sale> = () => ({})) =>
+  Array.from({ length: count }, (_, index) => delivered(index + 1, changes(index)));
+const facts = (changes: Partial<BadgeFacts> = {}): BadgeFacts => ({
+  sales: [],
+  picks: [],
+  stockCopies: 0,
+  purchases: 0,
+  today: "2026-12-31",
+  ...changes,
+});
 const has = (id: BadgeId, changes: Partial<BadgeFacts>) => earnedBadges(facts(changes)).includes(id);
 const progress = (id: BadgeId, changes: Partial<BadgeFacts>) => progressOf(facts(changes))[id];
 
@@ -19,7 +47,9 @@ it("sem nada feito, nenhuma é ganha e nenhuma está perto", () => {
 
 describe("entregas", () => {
   it("Primeira Jornada sai na primeira; as outras situações não contam", () => {
-    const others = (["quote", "assembling", "done"] as const).map((status, id) => delivered(id, { status, deliveredOn: null, soldCostCents: null }));
+    const others = (["quote", "assembling", "done"] as const).map((status, id) =>
+      delivered(id, { status, deliveredOn: null, soldCostCents: null }),
+    );
     // Cancelada depois de entregue mantém a data da entrega.
     expect(has("journey", { sales: [...others, delivered(9, { status: "cancelled" })] })).toBe(false);
     expect(has("journey", { sales: many(1) })).toBe(true);
@@ -27,7 +57,10 @@ describe("entregas", () => {
   it("Campeão: 49 não, 50 sim, e cancelar uma volta para 49", () => {
     expect([has("champion", { sales: many(49) }), has("champion", { sales: many(50) })]).toEqual([false, true]);
     const oneCancelled = many(50, (index) => (index === 0 ? { status: "cancelled" } : {}));
-    expect([has("champion", { sales: oneCancelled }), progress("champion", { sales: oneCancelled })]).toEqual([false, 49]);
+    expect([has("champion", { sales: oneCancelled }), progress("champion", { sales: oneCancelled })]).toEqual([
+      false,
+      49,
+    ]);
   });
 });
 
@@ -44,7 +77,12 @@ describe("Oficina", () => {
     expect(has("workshop", { sales: [{ ...done, status: "assembling" }], picks: picked(2) })).toBe(false);
   });
   it("linha sem carta definida e lista vazia não valem", () => {
-    expect(has("workshop", { sales: [{ ...done, list: { ...list, pendingLines: ["1 Carta Estranha"] } }], picks: picked(2) })).toBe(false);
+    expect(
+      has("workshop", {
+        sales: [{ ...done, list: { ...list, pendingLines: ["1 Carta Estranha"] } }],
+        picks: picked(2),
+      }),
+    ).toBe(false);
     expect(has("workshop", { sales: [{ ...done, list: { cards: [], pendingLines: [] } }] })).toBe(false);
   });
 });
@@ -60,7 +98,10 @@ describe("Pontual", () => {
   const late = (index: number) => ({ dueOn: "2026-11-30", deliveredOn: day(index) });
 
   it("quatro não, cinco sim; no próprio dia do prazo ainda vale", () => {
-    expect([has("punctual", { sales: many(4, onTime) }), has("punctual", { sales: many(5, onTime) })]).toEqual([false, true]);
+    expect([has("punctual", { sales: many(4, onTime) }), has("punctual", { sales: many(5, onTime) })]).toEqual([
+      false,
+      true,
+    ]);
   });
   it("um atraso recomeça a contagem", () => {
     const sales = many(6, (index) => (index === 3 ? late(index) : onTime(index)));
@@ -92,7 +133,8 @@ it("Variedade conta nomes diferentes, sem diferenciar caixa nem acento", () => {
 });
 
 describe("Lucro", () => {
-  const earning = (profitCents: number, deliveredOn: string, id = 1) => delivered(id, { priceCents: profitCents + 700, soldCostCents: 700, deliveredOn });
+  const earning = (profitCents: number, deliveredOn: string, id = 1) =>
+    delivered(id, { priceCents: profitCents + 700, soldCostCents: 700, deliveredOn });
 
   it("um centavo a menos não, exato sim", () => {
     expect(has("profit", { sales: [earning(49_999, "2026-12-31")] })).toBe(false);

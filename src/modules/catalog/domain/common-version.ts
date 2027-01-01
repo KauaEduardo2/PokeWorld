@@ -1,16 +1,27 @@
 import { energyKey } from "./basic-energy";
 
-type Print = { id: string; setId: string; number: string; setTotal: number | null; gameplayKey: string | null; active: boolean };
+type Print = {
+  id: string;
+  setId: string;
+  number: string;
+  setTotal: number | null;
+  gameplayKey: string | null;
+  active: boolean;
+};
 
 /** Numerada dentro do total impresso, como 130/167. Full arts passam dele (200/167), e promocionais não têm total. */
-export const isCommonPrint = ({ number, setTotal }: Pick<Print, "number" | "setTotal">) => setTotal !== null && /^\d+$/.test(number) && Number(number) <= setTotal;
+export const isCommonPrint = ({ number, setTotal }: Pick<Print, "number" | "setTotal">) =>
+  setTotal !== null && /^\d+$/.test(number) && Number(number) <= setTotal;
 
 /**
  * Para cada impressão especial, a comum da mesma carta: a da mesma expansão ou, sem ela, a mais nova.
  * Recebe as cartas das expansões mais novas para as mais antigas. Especial sem comum em uso fica de fora.
  */
 export function findCommonVersions(prints: readonly Print[]): Map<string, string> {
-  const commons = Map.groupBy(prints.filter((print) => print.active && print.gameplayKey !== null && isCommonPrint(print)), (print) => print.gameplayKey);
+  const commons = Map.groupBy(
+    prints.filter((print) => print.active && print.gameplayKey !== null && isCommonPrint(print)),
+    (print) => print.gameplayKey,
+  );
   const found = new Map<string, string>();
   for (const print of prints) {
     // Sem o total da expansão ainda não dá para saber se é especial.
@@ -32,7 +43,9 @@ type SimplePrint = Print & { nameEn: string; isBasicEnergy: boolean; imageUrl: s
  * Recebe as cartas das expansões mais novas para as mais antigas. A escolhida aponta para si mesma; carta sem nenhuma impressão em uso fica de fora.
  */
 export function findSimpleVersions(prints: readonly SimplePrint[]): Map<string, string> {
-  const groups = Map.groupBy(prints, (print) => (print.isBasicEnergy ? energyKey(print.nameEn) : (print.gameplayKey ?? print.id)));
+  const groups = Map.groupBy(prints, (print) =>
+    print.isBasicEnergy ? energyKey(print.nameEn) : (print.gameplayKey ?? print.id),
+  );
   const found = new Map<string, string>();
   for (const group of groups.values()) {
     const options = group.filter((print) => print.active);

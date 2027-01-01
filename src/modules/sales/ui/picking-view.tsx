@@ -13,7 +13,16 @@ import { BackLink, EmptyState, pageClass } from "@/shared/ui/page";
 import { toneOf, toneStyle } from "@/shared/ui/tone";
 import { useFocusAfter } from "@/shared/ui/use-focus-after";
 import { useSpoken } from "@/shared/ui/use-spoken";
-import { matchesFilter, pickingFilters, pickingItems, pickingProgress, swappableCards, type PickingFilter, type PickingItem, type SalePick } from "../domain/picking";
+import {
+  matchesFilter,
+  pickingFilters,
+  pickingItems,
+  pickingProgress,
+  swappableCards,
+  type PickingFilter,
+  type PickingItem,
+  type SalePick,
+} from "../domain/picking";
 import type { SaleDetail } from "../domain/sale";
 import { changeStatusAction, swapPrintAction } from "../server/actions";
 import { FinishDialog } from "./finish-dialog";
@@ -28,7 +37,8 @@ import { usePicks } from "./use-picks";
 const groupNames: Record<CardCategory, string> = { pokemon: "Pokémon", trainer: "Treinadores", energy: "Energias" };
 const notSaved = "Uma carta não foi salva. Confira o aviso nela e tente de novo.";
 
-const detailOf = ({ inStock, toBuy }: PickingItem) => [toBuy > 0 && `comprar ${toBuy}`, inStock > 0 && `separar ${inStock}`].filter(Boolean).join(", ");
+const detailOf = ({ inStock, toBuy }: PickingItem) =>
+  [toBuy > 0 && `comprar ${toBuy}`, inStock > 0 && `separar ${inStock}`].filter(Boolean).join(", ");
 
 type PickingViewProps = { sale: SaleDetail; picks: readonly SalePick[]; stock: StockData };
 
@@ -45,7 +55,10 @@ function Picking({ sale, picks: loadedPicks, stock: stockData }: PickingViewProp
   const { index: stock } = useSavedStock(stockData);
   const { own, picks, errors, change, settle } = usePicks(sale.id, loadedPicks, stockData.loadedAt);
   /** `kept`: as cartas do filtro quando ele foi escolhido. Separar não tira a carta de baixo do dedo. */
-  const [{ filter, kept }, setFilter] = useState<{ filter: PickingFilter; kept: ReadonlySet<string> }>({ filter: "all", kept: new Set() });
+  const [{ filter, kept }, setFilter] = useState<{ filter: PickingFilter; kept: ReadonlySet<string> }>({
+    filter: "all",
+    kept: new Set(),
+  });
   const [dialog, setDialog] = useState<{ kind: "finish" } | { kind: "spares"; cardId: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -60,7 +73,10 @@ function Picking({ sale, picks: loadedPicks, stock: stockData }: PickingViewProp
     if (failure) failureBox.current?.focus();
   }, [failure]);
 
-  const items = useMemo(() => pickingItems({ id: sale.id, cards: sale.list.cards }, picks, sales, stock, cardIndex), [sale, picks, sales, stock, cardIndex]);
+  const items = useMemo(
+    () => pickingItems({ id: sale.id, cards: sale.list.cards }, picks, sales, stock, cardIndex),
+    [sale, picks, sales, stock, cardIndex],
+  );
   const progress = pickingProgress(sale.list, own);
   // Só as que há no estoque: procurar no catálogo inteiro, por carta e a cada toque, sairia caro.
   const owned = useMemo(() => swappableCards(cards, stock, marks), [cards, stock, marks]);
@@ -82,7 +98,10 @@ function Picking({ sale, picks: loadedPicks, stock: stockData }: PickingViewProp
   }
 
   function choose(next: PickingFilter) {
-    setFilter({ filter: next, kept: new Set(items.filter((item) => matchesFilter(item, next)).map(({ card }) => card.id)) });
+    setFilter({
+      filter: next,
+      kept: new Set(items.filter((item) => matchesFilter(item, next)).map(({ card }) => card.id)),
+    });
     // Já rolou a lista: a nova começa do começo, e não no meio.
     if ((listTop.current?.getBoundingClientRect().top ?? 0) < 0) listTop.current?.scrollIntoView();
   }
@@ -108,7 +127,9 @@ function Picking({ sale, picks: loadedPicks, stock: stockData }: PickingViewProp
     if (saving) return;
     setSaving(true);
     setFailure(null);
-    const result = (await settle()) ? await send(changeStatusAction({ id: sale.id, version: sale.version }, "done", { missing: progress.missing })) : { ok: false as const, error: notSaved };
+    const result = (await settle())
+      ? await send(changeStatusAction({ id: sale.id, version: sale.version }, "done", { missing: progress.missing }))
+      : { ok: false as const, error: notSaved };
     if (result.ok) {
       // Continua "salvando" até a página da venda abrir.
       router.push(`/vendas/${sale.id}`);
@@ -143,14 +164,31 @@ function Picking({ sale, picks: loadedPicks, stock: stockData }: PickingViewProp
   return (
     <div style={toneStyle(toneOf(cover))} className={pageClass}>
       <BackLink href={`/vendas/${sale.id}`}>Voltar para a venda</BackLink>
-      <PickingScene sale={sale} cover={cover} done={progress.total === 0 ? 0 : progress.picked / progress.total} complete={progress.complete} />
+      <PickingScene
+        sale={sale}
+        cover={cover}
+        done={progress.total === 0 ? 0 : progress.picked / progress.total}
+        complete={progress.complete}
+      />
 
       <div ref={listTop} />
-      <div ref={bar} tabIndex={-1} role="group" aria-label="Andamento da montagem" className="sticky top-0 z-10 -mx-3 border-b border-line bg-paper px-3 pt-4 pb-2 outline-none">
+      <div
+        ref={bar}
+        tabIndex={-1}
+        role="group"
+        aria-label="Andamento da montagem"
+        className="sticky top-0 z-10 -mx-3 border-b border-line bg-paper px-3 pt-4 pb-2 outline-none"
+      >
         <PickingBar progress={progress} large />
         <div role="group" aria-label="Cartas mostradas" className="mt-2.5 -ml-1 flex flex-wrap gap-1">
           {(Object.entries(pickingFilters) as [PickingFilter, string][]).map(([key, name]) => (
-            <button key={key} type="button" aria-pressed={filter === key} onClick={() => choose(key)} className={tabClass}>
+            <button
+              key={key}
+              type="button"
+              aria-pressed={filter === key}
+              onClick={() => choose(key)}
+              className={tabClass}
+            >
               {name} <span className="tabular-nums">{items.filter((item) => matchesFilter(item, key)).length}</span>
             </button>
           ))}
@@ -170,8 +208,15 @@ function Picking({ sale, picks: loadedPicks, stock: stockData }: PickingViewProp
         {progress.complete && (
           <div className="panel-success">
             <h2 className="text-lg font-semibold">Deck completo</h2>
-            <p className="mt-1">{progress.total === 1 ? "A carta está separada." : `As ${progress.total} cartas estão separadas.`}</p>
-            <button type="button" aria-disabled={saving} onClick={askToFinish} className="btn-primary mt-3 min-h-14 w-full text-lg sm:w-auto">
+            <p className="mt-1">
+              {progress.total === 1 ? "A carta está separada." : `As ${progress.total} cartas estão separadas.`}
+            </p>
+            <button
+              type="button"
+              aria-disabled={saving}
+              onClick={askToFinish}
+              className="btn-primary mt-3 min-h-14 w-full text-lg sm:w-auto"
+            >
               {saving ? "Salvando" : "Marcar como concluído"}
             </button>
           </div>
@@ -189,7 +234,12 @@ function Picking({ sale, picks: loadedPicks, stock: stockData }: PickingViewProp
           </EmptyState>
         </div>
       ) : (
-        shown.length === 0 && items.length > 0 && <p className="panel-success mt-5">{filter === "buy" ? "Não falta comprar nenhuma carta." : "Tudo que há no estoque já foi separado."}</p>
+        shown.length === 0 &&
+        items.length > 0 && (
+          <p className="panel-success mt-5">
+            {filter === "buy" ? "Não falta comprar nenhuma carta." : "Tudo que há no estoque já foi separado."}
+          </p>
+        )
       )}
       {categories.map((category) => {
         const all = items.filter(({ card }) => card.category === category);
@@ -240,7 +290,14 @@ function Picking({ sale, picks: loadedPicks, stock: stockData }: PickingViewProp
           }
         />
       )}
-      {opened && <SparesDialog item={opened} spares={sparesOf(opened)} onSwap={(to, quantity) => swap(opened.card.id, to, quantity)} onClose={closeDialog} />}
+      {opened && (
+        <SparesDialog
+          item={opened}
+          spares={sparesOf(opened)}
+          onSwap={(to, quantity) => swap(opened.card.id, to, quantity)}
+          onClose={closeDialog}
+        />
+      )}
     </div>
   );
 }

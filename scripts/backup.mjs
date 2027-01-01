@@ -18,17 +18,28 @@ function connection(name) {
   const url = new URL(value);
   const database = url.pathname.slice(1);
   // O servidor é compartilhado com outros projetos.
-  if (!/^pokeworld(_test|_shadow)?$/.test(database)) throw new Error(`Recusado: "${database}" não é banco deste projeto.`);
-  return { database, host: url.hostname, port: url.port || "3306", user: decodeURIComponent(url.username), password: decodeURIComponent(url.password) };
+  if (!/^pokeworld(_test|_shadow)?$/.test(database))
+    throw new Error(`Recusado: "${database}" não é banco deste projeto.`);
+  return {
+    database,
+    host: url.hostname,
+    port: url.port || "3306",
+    user: decodeURIComponent(url.username),
+    password: decodeURIComponent(url.password),
+  };
 }
 
 function run(program, { database, host, port, user, password }, args, input) {
-  const result = spawnSync(path.join(bin, program), ["--no-defaults", "-h", host, "-P", port, "-u", user, "--default-character-set=utf8mb4", ...args, database], {
-    input,
-    // A senha vai pelo ambiente: na linha de comando, apareceria na lista de processos.
-    env: { ...process.env, MYSQL_PWD: password },
-    maxBuffer: 1024 ** 3,
-  });
+  const result = spawnSync(
+    path.join(bin, program),
+    ["--no-defaults", "-h", host, "-P", port, "-u", user, "--default-character-set=utf8mb4", ...args, database],
+    {
+      input,
+      // A senha vai pelo ambiente: na linha de comando, apareceria na lista de processos.
+      env: { ...process.env, MYSQL_PWD: password },
+      maxBuffer: 1024 ** 3,
+    },
+  );
   if (result.error) throw new Error(`Não consegui abrir ${program}: ${result.error.message}`);
   if (result.status !== 0) throw new Error(`${program} falhou: ${result.stderr.toString().trim()}`);
   return result.stdout;
@@ -54,7 +65,10 @@ function fingerprint(at) {
 /** Troca tudo o que há no banco pela cópia. */
 function load(at, sql) {
   const tables = tablesOf(at);
-  const drop = tables.length > 0 ? `SET FOREIGN_KEY_CHECKS=0; DROP TABLE ${tables.map((name) => `\`${name}\``).join(", ")};\n` : "";
+  const drop =
+    tables.length > 0
+      ? `SET FOREIGN_KEY_CHECKS=0; DROP TABLE ${tables.map((name) => `\`${name}\``).join(", ")};\n`
+      : "";
   run("mysql", at, [], Buffer.concat([Buffer.from(drop), sql]));
 }
 
@@ -67,7 +81,8 @@ function copyAndCheck(source, spare) {
     const sql = dump(source);
     if (fingerprint(source) !== before) continue;
     load(spare, sql);
-    if (fingerprint(spare) !== before) throw new Error("A cópia restaurada ficou diferente do banco. Nada foi guardado.");
+    if (fingerprint(spare) !== before)
+      throw new Error("A cópia restaurada ficou diferente do banco. Nada foi guardado.");
     return sql;
   }
   throw new Error("O banco mudou durante as três tentativas. Tente de novo com o sistema parado.");
@@ -89,13 +104,19 @@ function stamp(now = new Date()) {
 }
 
 /** As automáticas deste banco, da mais antiga para a mais nova. As feitas à mão nunca entram. */
-const automaticCopies = (database) => (existsSync(folder) ? readdirSync(folder) : []).filter((name) => automatic.test(name) && name.startsWith(`${database}-auto-`)).toSorted();
+const automaticCopies = (database) =>
+  (existsSync(folder) ? readdirSync(folder) : [])
+    .filter((name) => automatic.test(name) && name.startsWith(`${database}-auto-`))
+    .toSorted();
 
 function backup(daily) {
   const source = connection("MIGRATE_DATABASE_URL");
   const { day, time } = stamp();
   if (daily && automaticCopies(source.database).some((name) => automatic.exec(name)[1] === day)) return;
-  const file = save(`${source.database}-auto-${day}-${time}.sql`, copyAndCheck(source, connection("SHADOW_DATABASE_URL")));
+  const file = save(
+    `${source.database}-auto-${day}-${time}.sql`,
+    copyAndCheck(source, connection("SHADOW_DATABASE_URL")),
+  );
   for (const old of automaticCopies(source.database).slice(0, -KEEP)) rmSync(path.join(folder, old));
   console.log(`Cópia feita e conferida: ${file}`);
 }
@@ -106,7 +127,9 @@ function restore(file, confirmed) {
   const sql = readFileSync(file);
   if (!sql.subarray(-200).includes("Dump completed")) throw new Error("O arquivo não é uma cópia completa.");
   if (!confirmed) {
-    console.log(`Isto troca TODOS os dados de "${target.database}" pelos de ${file}.\nFeche o sistema e repita com --confirmar. Antes da troca, o banco atual é copiado.`);
+    console.log(
+      `Isto troca TODOS os dados de "${target.database}" pelos de ${file}.\nFeche o sistema e repita com --confirmar. Antes da troca, o banco atual é copiado.`,
+    );
     return;
   }
   const { day, time } = stamp();
@@ -118,11 +141,17 @@ function restore(file, confirmed) {
 const [command, ...args] = process.argv.slice(2);
 const daily = args.includes("--diario");
 try {
-  if (command === "restaurar") restore(args.find((value) => !value.startsWith("--")), args.includes("--confirmar"));
+  if (command === "restaurar")
+    restore(
+      args.find((value) => !value.startsWith("--")),
+      args.includes("--confirmar"),
+    );
   else if (command === "copiar") backup(daily);
   else throw new Error(`Comando desconhecido: ${command ?? ""}`);
 } catch (error) {
-  console.error(`\nATENÇÃO: ${command === "restaurar" ? "a restauração falhou" : "a cópia do banco falhou"}. ${error.message}\n`);
+  console.error(
+    `\nATENÇÃO: ${command === "restaurar" ? "a restauração falhou" : "a cópia do banco falhou"}. ${error.message}\n`,
+  );
   // A cópia diária não impede de abrir o sistema; quem pediu na mão precisa saber que falhou.
   process.exitCode = daily ? 0 : 1;
 }

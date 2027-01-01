@@ -11,12 +11,23 @@ const dragapult = "sv06-130";
 const ultraBall = "me01-131";
 const index = new Map(exampleCards.map((card) => [card.id, card]));
 const position = new Map(exampleCards.map((card, place) => [card.id, place]));
-const owned = (quantities: Record<string, number>): StockIndex => new Map(Object.entries(quantities).map(([id, quantity]) => [id, { quantity, movedAt: 0 }]));
+const owned = (quantities: Record<string, number>): StockIndex =>
+  new Map(Object.entries(quantities).map(([id, quantity]) => [id, { quantity, movedAt: 0 }]));
 
 let id = 0;
 const sale = (status: SaleStatus, cards: Record<string, number>): Sale => ({
-  id: ++id, version: 1, customer: null, deckName: `Deck ${id}`, coverCardId: null, status, quotedOn: "2026-12-01", dueOn: null, deliveredOn: null,
-  priceCents: 0, soldCostCents: null, list: { cards: Object.entries(cards).map(([cardId, quantity]) => ({ cardId, quantity })), pendingLines: [] },
+  id: ++id,
+  version: 1,
+  customer: null,
+  deckName: `Deck ${id}`,
+  coverCardId: null,
+  status,
+  quotedOn: "2026-12-01",
+  dueOn: null,
+  deliveredOn: null,
+  priceCents: 0,
+  soldCostCents: null,
+  list: { cards: Object.entries(cards).map(([cardId, quantity]) => ({ cardId, quantity })), pendingLines: [] },
 });
 const missing = (sales: Sale[], stock: StockIndex, withQuotes = false, picks: SalePick[] = []) =>
   Object.fromEntries(shoppingList(sales, picks, stock, index, withQuotes).map((item) => [item.card.id, item.missing]));
@@ -30,7 +41,11 @@ describe("lista de compras", () => {
     expect(item!.uses.map(({ quantity }) => quantity)).toEqual([4, 4]);
   });
   it("orçamento só entra quando pedido; entregue e cancelada, nunca", () => {
-    const sales = [sale("quote", { [dreepy]: 4 }), sale("delivered", { [dreepy]: 4 }), sale("cancelled", { [dreepy]: 4 })];
+    const sales = [
+      sale("quote", { [dreepy]: 4 }),
+      sale("delivered", { [dreepy]: 4 }),
+      sale("cancelled", { [dreepy]: 4 }),
+    ];
     expect(missing(sales, owned({}))).toEqual({});
     expect(missing(sales, owned({}), true)).toEqual({ [dreepy]: 4 });
     expect(salesToBuyFor(sales, true)).toHaveLength(1);
@@ -41,7 +56,9 @@ describe("lista de compras", () => {
     expect(missing(sales, owned({ [dreepy]: 5 }))).toEqual({ [dreepy]: 1 });
     // O estoque não cobre nem o concluído: o que falta a ele não vira compra.
     expect(missing(sales, owned({ [dreepy]: 1 }))).toEqual({ [dreepy]: 2 });
-    expect(shoppingList(sales, [], owned({ [dreepy]: 5 }), index, false)[0]!.held).toEqual([{ sale: done, quantity: 4 }]);
+    expect(shoppingList(sales, [], owned({ [dreepy]: 5 }), index, false)[0]!.held).toEqual([
+      { sale: done, quantity: 4 },
+    ]);
   });
   it("cópia separada que o estoque não conta não é comprada de novo", () => {
     const [first, second] = [sale("assembling", { [dreepy]: 4 }), sale("assembling", { [dreepy]: 4 })];
@@ -58,7 +75,10 @@ describe("lista de compras", () => {
   it("a carta marcada continua na lista quando deixa de faltar, uma vez só", () => {
     const items = shoppingList([sale("assembling", { [dreepy]: 2 })], [], owned({}), index, false);
     const listed = withChosen(items, [dreepy, dragapult, "saiu-do-catalogo"], index);
-    expect(listed.map(({ card, missing: left }) => [card.id, left])).toEqual([[dreepy, 2], [dragapult, 0]]);
+    expect(listed.map(({ card, missing: left }) => [card.id, left])).toEqual([
+      [dreepy, 2],
+      [dragapult, 0],
+    ]);
     expect(shoppingTotals(listed)).toEqual(shoppingTotals(items));
   });
   it("aponta outra versão só com as cópias que nenhuma encomenda usa", () => {
@@ -66,15 +86,28 @@ describe("lista de compras", () => {
     const [asked, other, unrelated] = cards;
     const stock = owned({ [other!.id]: 3, [unrelated!.id]: 9 });
     expect(sparePrints(asked!, cards, stock, new Map())).toEqual([{ card: other, copies: 3 }]);
-    expect(sparePrints(asked!, cards, stock, neededCopies([[{ cardId: other!.id, quantity: 1 }]]))).toEqual([{ card: other, copies: 2 }]);
+    expect(sparePrints(asked!, cards, stock, neededCopies([[{ cardId: other!.id, quantity: 1 }]]))).toEqual([
+      { card: other, copies: 2 },
+    ]);
     expect(sparePrints(asked!, cards, stock, new Map([[other!.id, 3]]))).toEqual([]);
     expect(sparePrints(unrelated!, cards, stock, new Map())).toEqual([]);
   });
   it("soma, filtra e ordena", () => {
-    const priced = new Map([...index].map(([key, card]) => [key, { ...card, costCents: key === dragapult ? 900 : 100 }]));
-    const items = shoppingList([sale("assembling", { [dreepy]: 4, [dragapult]: 2, [ultraBall]: 3 })], [], owned({}), priced, false);
+    const priced = new Map(
+      [...index].map(([key, card]) => [key, { ...card, costCents: key === dragapult ? 900 : 100 }]),
+    );
+    const items = shoppingList(
+      [sale("assembling", { [dreepy]: 4, [dragapult]: 2, [ultraBall]: 3 })],
+      [],
+      owned({}),
+      priced,
+      false,
+    );
     expect(shoppingTotals(items)).toEqual({ copies: 9, estimatedCents: 2_500 });
-    const find = (changes: object) => filterShopping(items, { search: "", set: "", category: "", order: "", ...changes }, position).map(({ card }) => card.id);
+    const find = (changes: object) =>
+      filterShopping(items, { search: "", set: "", category: "", order: "", ...changes }, position).map(
+        ({ card }) => card.id,
+      );
     expect(find({})).toEqual([dragapult, dreepy, ultraBall]);
     expect(find({ order: "mais" })).toEqual([dreepy, ultraBall, dragapult]);
     expect(find({ order: "nome" })).toEqual([dragapult, dreepy, ultraBall]);
@@ -88,10 +121,19 @@ describe("cartas marcadas", () => {
     const empty = draft([dreepy, { quantity: "2", price: "" }], [dragapult, { quantity: "1", price: "10,50" }]);
     expect(draftSummary(empty)).toEqual({ copies: 3, cents: 1_050, pending: 1 });
     expect(draftCards(empty)).toBeNull();
-    expect(draftCards(draft([dreepy, { quantity: "2", price: "0" }]))).toEqual([{ cardId: dreepy, quantity: 2, unitCostCents: 0 }]);
+    expect(draftCards(draft([dreepy, { quantity: "2", price: "0" }]))).toEqual([
+      { cardId: dreepy, quantity: 2, unitCostCents: 0 },
+    ]);
   });
   it("recusa quantidade e valor ambíguos", () => {
-    for (const line of [{ quantity: "0", price: "1" }, { quantity: "", price: "1" }, { quantity: "1,5", price: "1" }, { quantity: "10000", price: "1" }, { quantity: "1", price: "10.50" }, { quantity: "1", price: "-1" }]) {
+    for (const line of [
+      { quantity: "0", price: "1" },
+      { quantity: "", price: "1" },
+      { quantity: "1,5", price: "1" },
+      { quantity: "10000", price: "1" },
+      { quantity: "1", price: "10.50" },
+      { quantity: "1", price: "-1" },
+    ]) {
       expect(draftCards(draft([dreepy, line])), JSON.stringify(line)).toBeNull();
     }
   });

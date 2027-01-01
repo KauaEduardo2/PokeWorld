@@ -36,7 +36,9 @@ export function StockCard({ card, stock, demand, before, marks, fade, onOpen }: 
           className="relative isolate block cursor-zoom-in rounded-[4.6%/3.4%] transition-transform duration-200 hover:-translate-y-1"
         >
           <CardLayers card={card} quantity={quantity} />
-          <span className={`block rounded-[4.6%/3.4%] ${faded ? "outline-2 outline-offset-2 outline-control outline-dashed" : ""}`}>
+          <span
+            className={`block rounded-[4.6%/3.4%] ${faded ? "outline-2 outline-offset-2 outline-control outline-dashed" : ""}`}
+          >
             <CardImage card={card} className={faded ? "opacity-40 grayscale" : "shadow-md"} />
           </span>
         </button>

@@ -22,7 +22,14 @@ type ShopSceneProps = {
 };
 
 /** Topo da lista de compras: a lojinha com as cartas mais caras que faltam. A loja só enfeita. */
-export function ShopScene({ totals: { copies, estimatedCents }, shelf, star, marked, filtered, children }: ShopSceneProps) {
+export function ShopScene({
+  totals: { copies, estimatedCents },
+  shelf,
+  star,
+  marked,
+  filtered,
+  children,
+}: ShopSceneProps) {
   return (
     <Scene className="flex flex-col justify-between gap-x-5 px-6 pt-6 md:min-h-72 md:flex-row md:items-end md:px-8">
       <div className="relative self-start md:self-center md:pb-4">
@@ -32,7 +39,11 @@ export function ShopScene({ totals: { copies, estimatedCents }, shelf, star, mar
           <span className="ml-1 text-xl">{copies === 1 ? "carta para comprar" : "cartas para comprar"}</span>
         </p>
         <p className="mt-1 text-tone tabular-nums transition-colors duration-500">
-          {copies === 0 ? (filtered ? "Com os filtros escolhidos" : "Nada a pagar") : `${filtered ? "Com os filtros escolhidos, cerca" : "Cerca"} de ${formatCents(estimatedCents)}, pelo custo de cada carta`}
+          {copies === 0
+            ? filtered
+              ? "Com os filtros escolhidos"
+              : "Nada a pagar"
+            : `${filtered ? "Com os filtros escolhidos, cerca" : "Cerca"} de ${formatCents(estimatedCents)}, pelo custo de cada carta`}
         </p>
         <div className="mt-5 flex flex-wrap gap-2">{children}</div>
       </div>
@@ -58,7 +69,17 @@ export function ShopScene({ totals: { copies, estimatedCents }, shelf, star, mar
         <div className={styles.counter}>
           <PokeBall className={styles.ball} />
         </div>
-        {star && <Image key={star.pokemonId} src={artworkUrl(star.pokemonId!)} alt="" width={320} height={320} loading="eager" className={`${styles.pokemon} drop-shadow-lg`} />}
+        {star && (
+          <Image
+            key={star.pokemonId}
+            src={artworkUrl(star.pokemonId!)}
+            alt=""
+            width={320}
+            height={320}
+            loading="eager"
+            className={`${styles.pokemon} drop-shadow-lg`}
+          />
+        )}
       </div>
     </Scene>
   );

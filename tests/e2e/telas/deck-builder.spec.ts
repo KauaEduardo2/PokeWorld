@@ -32,7 +32,9 @@ test("deck builder: do zero até a lista copiada, barrando o que a regra não pe
   await expect(page.getByRole("button", { name: /^Adicionar uma cópia de .*Só cabe 1 ACE SPEC$/ })).toHaveCount(5); // quatro no catálogo e uma no deck
 
   await page.getByRole("group", { name: "Categoria do catálogo" }).getByRole("button", { name: "Energia" }).click();
-  const energy = page.getByRole("region", { name: "Energia" }).getByRole("button", { name: /^Adicionar uma cópia de Energia Psíquica/ });
+  const energy = page
+    .getByRole("region", { name: "Energia" })
+    .getByRole("button", { name: /^Adicionar uma cópia de Energia Psíquica/ });
   for (let copy = 0; copy < 55; copy++) await energy.click();
   await expect(page.getByText("Deck completo", { exact: true })).toBeVisible();
   await expect(deckSize(page)).toHaveText("60/60");
@@ -42,13 +44,18 @@ test("deck builder: do zero até a lista copiada, barrando o que a regra não pe
   await page.waitForTimeout(3_000);
   expect(await violations(page)).toEqual([]);
   await page.screenshot({ path: "test-results/Deck-builder-passou-1440.png" });
-  await page.getByRole("region", { name: "Energia" }).getByRole("button", { name: /^Tirar uma cópia de Energia Psíquica/ }).click();
+  await page
+    .getByRole("region", { name: "Energia" })
+    .getByRole("button", { name: /^Tirar uma cópia de Energia Psíquica/ })
+    .click();
   await expect(page.getByText("Deck completo", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Copiar lista" }).click();
   await expect(page.getByText("Lista copiada: 60 cartas.")).toBeVisible();
   const text = await page.evaluate(() => navigator.clipboard.readText());
-  expect(text.replaceAll("\r", "")).toBe("Pokémon: 1\n4 Dreepy TWM 128\n\nTrainer: 1\n1 Unfair Stamp TWM 165\n\nEnergy: 1\n55 Psychic Energy MEE 5\n\nTotal Cards: 60");
+  expect(text.replaceAll("\r", "")).toBe(
+    "Pokémon: 1\n4 Dreepy TWM 128\n\nTrainer: 1\n1 Unfair Stamp TWM 165\n\nEnergy: 1\n55 Psychic Energy MEE 5\n\nTotal Cards: 60",
+  );
 
   // Recarregar não perde o deck; sair dele pede confirmação.
   await page.reload();
@@ -64,7 +71,11 @@ test("deck builder: do zero até a lista copiada, barrando o que a regra não pe
 test("deck builder: importa, troca pela versão simples e mostra o que não achou", async ({ page }) => {
   await go(page, "Deck Builder");
   await page.getByRole("button", { name: "Importar lista" }).click();
-  await page.getByLabel("Lista do deck").fill("1 Dragapult ex TWM 200\n2 Dragapult ex TWM 130\n1 Dreepy TWM 128\n2 Carta Inexistente XXX 1\n4 Ultra Ball MEG 131");
+  await page
+    .getByLabel("Lista do deck")
+    .fill(
+      "1 Dragapult ex TWM 200\n2 Dragapult ex TWM 130\n1 Dreepy TWM 128\n2 Carta Inexistente XXX 1\n4 Ultra Ball MEG 131",
+    );
   // Vai direto ao deck, sem a conferência da venda.
   await expect(page.getByRole("dialog").getByRole("list")).toHaveCount(0);
   await page.getByRole("button", { name: "Abrir no Deck Builder" }).click();
@@ -83,25 +94,45 @@ test("deck builder: importa, troca pela versão simples e mostra o que não acho
   await expect(page.getByText("Incompleto")).toHaveCount(0);
 
   // Tirar a última cópia leva o foco à vizinha.
-  await inDeck(page).getByRole("button", { name: /^Tirar uma cópia de Dreepy/ }).press("Enter");
+  await inDeck(page)
+    .getByRole("button", { name: /^Tirar uma cópia de Dreepy/ })
+    .press("Enter");
   await expect(inDeck(page).getByRole("listitem")).toHaveCount(1);
   await expect(inDeck(page).getByRole("button", { name: /^Tirar uma cópia de Dragapult ex/ })).toBeFocused();
 
   // A aba do deck leva o catálogo à mesma categoria.
-  await page.getByRole("group", { name: "Categoria do deck" }).getByRole("button", { name: /Treinador/ }).click();
+  await page
+    .getByRole("group", { name: "Categoria do deck" })
+    .getByRole("button", { name: /Treinador/ })
+    .click();
   await expect(page.getByRole("region", { name: "Treinador" }).getByRole("heading")).toBeInViewport();
   // Também quando a busca escondia essa categoria.
   await page.getByLabel(/^Buscar/).fill("dreepy");
-  await page.getByRole("group", { name: "Categoria do deck" }).getByRole("button", { name: /Energia/ }).click();
+  await page
+    .getByRole("group", { name: "Categoria do deck" })
+    .getByRole("button", { name: /Energia/ })
+    .click();
   await expect(page.getByRole("region", { name: "Energia" }).getByRole("heading")).toBeInViewport();
-  await page.getByRole("group", { name: "Categoria do deck" }).getByRole("button", { name: /Treinador/ }).click();
+  await page
+    .getByRole("group", { name: "Categoria do deck" })
+    .getByRole("button", { name: /Treinador/ })
+    .click();
 
-  await inDeck(page).getByRole("button", { name: /^Ampliar Ultra Bola/ }).click();
-  await page.getByRole("dialog").getByRole("button", { name: /^Tirar uma cópia/ }).click();
+  await inDeck(page)
+    .getByRole("button", { name: /^Ampliar Ultra Bola/ })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /^Tirar uma cópia/ })
+    .click();
   await page.waitForTimeout(500);
   expect(await violations(page)).toEqual([]);
   await expect(page.getByRole("dialog").getByRole("status")).toHaveText("Ultra Bola: 3 no deck. Total: 6.");
-  for (let copy = 0; copy < 3; copy++) await page.getByRole("dialog").getByRole("button", { name: /^Tirar uma cópia/ }).click();
+  for (let copy = 0; copy < 3; copy++)
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /^Tirar uma cópia/ })
+      .click();
   await page.keyboard.press("Escape");
   await expect(deckSize(page)).toHaveText("3/60");
   await expect(inDeck(page)).toBeFocused(); // a carta que abriu a janela saiu do deck
@@ -119,7 +150,14 @@ test("deck builder no celular: o catálogo sobe sobre o deck e a página não ro
   const top = async () => (await grip.boundingBox())!.y;
   const drag = async (by: number) => {
     // Com o painel ainda em movimento, o clique cairia fora do cabeçalho.
-    await grip.evaluate((el) => Promise.all(el.closest("[data-snap]")!.getAnimations().map((animation) => animation.finished)));
+    await grip.evaluate((el) =>
+      Promise.all(
+        el
+          .closest("[data-snap]")!
+          .getAnimations()
+          .map((animation) => animation.finished),
+      ),
+    );
     const box = (await grip.boundingBox())!;
     await page.mouse.move(box.x + 20, box.y + 10);
     await page.mouse.down();
@@ -137,7 +175,10 @@ test("deck builder no celular: o catálogo sobe sobre o deck e a página não ro
   // A lista rola por dentro e só monta o que está perto.
   const cards = page.locator("li[aria-posinset]");
   expect(await cards.count()).toBeLessThan(Number(await cards.first().getAttribute("aria-setsize")) + 1);
-  await cards.first().getByRole("button", { name: /^Colocar/ }).click();
+  await cards
+    .first()
+    .getByRole("button", { name: /^Colocar/ })
+    .click();
   await expect(deckSize(page)).toHaveText("1/60");
   await page.screenshot({ path: "test-results/Deck-builder-meio-390.png" });
   await page.getByRole("button", { name: "Opções" }).click();
@@ -174,6 +215,8 @@ test("deck builder no celular: o catálogo sobe sobre o deck e a página não ro
   for (const width of [390, 360]) {
     await page.setViewportSize({ width, height: 740 });
     expect(await overflow(page)).toBe(0);
-    expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(
+      0,
+    );
   }
 });

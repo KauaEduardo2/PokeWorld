@@ -11,14 +11,24 @@ async function openBinder(page: Page, query = "?pagina=1") {
   await expect(place).toContainText(/^Páginas? \d/);
   await settled();
   const last = Number(/de (\d+)/.exec(await place.innerText())![1]);
-  return { stage, settled, place, last, next: page.getByRole("button", { name: "Próxima página" }), previous: page.getByRole("button", { name: "Página anterior" }) };
+  return {
+    stage,
+    settled,
+    place,
+    last,
+    next: page.getByRole("button", { name: "Próxima página" }),
+    previous: page.getByRole("button", { name: "Página anterior" }),
+  };
 }
 
 test("fichário: entra pelo Estoque, a capa abre, vira por botão e teclado e para nas pontas", async ({ page }) => {
   await go(page, "Estoque");
   await page.getByRole("link", { name: "Ver fichário" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Fichário" })).toBeVisible();
-  await expect(page.getByRole("navigation").getByRole("link", { name: "Estoque" })).toHaveAttribute("aria-current", "true");
+  await expect(page.getByRole("navigation").getByRole("link", { name: "Estoque" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
   await expect(page).toHaveURL(/pagina=1$/);
   const { stage, settled, place, last, next, previous } = await openBinder(page);
   expect(last).toBeGreaterThan(6);
@@ -48,7 +58,11 @@ test("fichário: entra pelo Estoque, a capa abre, vira por botão e teclado e pa
 
 test("fichário: organiza, mostra uma expansão só, e o índice leva à página dela", async ({ page }) => {
   const { stage, settled, place, last } = await openBinder(page);
-  const entry = stage.getByRole("listitem").filter({ has: page.getByText("página") }).nth(3).getByRole("button");
+  const entry = stage
+    .getByRole("listitem")
+    .filter({ has: page.getByText("página") })
+    .nth(3)
+    .getByRole("button");
   const [, name, start] = /^(.+?)\s*página\s*(\d+)$/s.exec(await entry.innerText())!;
   await entry.click();
   await expect(place).toContainText(name!);
@@ -109,7 +123,9 @@ test("fichário: a carta sai do bolso, volta, e o foco fica nela", async ({ page
   await expect(stage).toBeFocused();
 });
 
-test("fichário: o mouse arrasta a folha, e soltar fora ou virar pelo teclado no meio não a prende", async ({ page }) => {
+test("fichário: o mouse arrasta a folha, e soltar fora ou virar pelo teclado no meio não a prende", async ({
+  page,
+}) => {
   const { stage, settled, place } = await openBinder(page, "?pagina=2");
   const box = (await stage.boundingBox())!;
   const [x, y] = [box.x + box.width * 0.75, box.y + box.height / 2];
@@ -162,7 +178,9 @@ test("fichário: o mouse arrasta a folha, e soltar fora ou virar pelo teclado no
   });
   await page.mouse.up();
   await settled();
-  expect(await page.evaluate(() => (window as unknown as { widest: { angle: number } }).widest.angle)).toBeLessThan(0.1);
+  expect(await page.evaluate(() => (window as unknown as { widest: { angle: number } }).widest.angle)).toBeLessThan(
+    0.1,
+  );
   await expect(place).toContainText("Páginas 2 e 3");
 
   // O arrasto não engole o Enter que vem depois.
@@ -222,7 +240,10 @@ test.describe(() => {
     const touch = await page.context().newCDPSession(page);
     const swipe = async (from: number, to: number, { hold = 0 } = {}) => {
       const send = (type: "touchStart" | "touchMove" | "touchEnd", x: number) =>
-        touch.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y: box.y + box.height / 2 }] });
+        touch.send("Input.dispatchTouchEvent", {
+          type,
+          touchPoints: type === "touchEnd" ? [] : [{ x, y: box.y + box.height / 2 }],
+        });
       await send("touchStart", from);
       for (let move = 1; move <= 8; move += 1) await send("touchMove", from + ((to - from) * move) / 8);
       await page.waitForTimeout(hold);

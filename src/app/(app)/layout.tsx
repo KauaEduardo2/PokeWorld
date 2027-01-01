@@ -18,7 +18,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const business = await requireBusinessContext();
   const today = businessDay();
   const since = recentSince(today);
-  const [catalog, sales, older, mascot] = await Promise.all([loadCatalog(business), listRecentSales(business, since), countOlderSales(business, since), readMascot(business)]);
+  const [catalog, sales, older, mascot] = await Promise.all([
+    loadCatalog(business),
+    listRecentSales(business, since),
+    countOlderSales(business, since),
+    readMascot(business),
+  ]);
 
   return (
     <WorkspaceProvider data={{ ...catalog, cards: toTable(catalog.cards), sales, older, today }}>
@@ -38,7 +43,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
           </header>
           <main className="p-3 md:pr-6">
-            {catalog.cards.length === 0 && <p className="panel-warning mb-3">O catálogo de cartas está vazio. Rode npm run cards:sync.</p>}
+            {catalog.cards.length === 0 && (
+              <p className="panel-warning mb-3">O catálogo de cartas está vazio. Rode npm run cards:sync.</p>
+            )}
             {children}
           </main>
         </div>

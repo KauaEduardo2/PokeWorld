@@ -57,7 +57,11 @@ export function PurchasesDialog({ onUndo, onClose }: PurchasesDialogProps) {
       {page && page.items.length > 0 && (
         <ul className="mt-4 divide-y divide-line border-y border-line">
           {page.items.map((purchase) => (
-            <PurchaseRow key={purchase.number} purchase={purchase} onUndo={purchase.number === page.undoable ? () => setUndoing(purchase) : undefined} />
+            <PurchaseRow
+              key={purchase.number}
+              purchase={purchase}
+              onUndo={purchase.number === page.undoable ? () => setUndoing(purchase) : undefined}
+            />
           ))}
         </ul>
       )}
@@ -89,14 +93,19 @@ function PurchaseRow({ purchase, onUndo }: { purchase: Purchase; onUndo: (() => 
         <div>
           <h3 className="font-semibold">
             Compra {number}
-            {undone && <span className="ml-2 rounded-full bg-neutral-soft px-2.5 py-0.5 text-sm text-neutral-ink">Desfeita</span>}
+            {undone && (
+              <span className="ml-2 rounded-full bg-neutral-soft px-2.5 py-0.5 text-sm text-neutral-ink">Desfeita</span>
+            )}
           </h3>
           <p className="text-sm text-ink-soft tabular-nums">
-            <time dateTime={createdAt}>{formatDay(businessDay(new Date(createdAt)))}</time>, {countCards(countCopies(cards))}
+            <time dateTime={createdAt}>{formatDay(businessDay(new Date(createdAt)))}</time>,{" "}
+            {countCards(countCopies(cards))}
             {shippingCents > 0 && `, frete de ${formatCents(shippingCents)}`}
           </p>
         </div>
-        <p className={`text-lg font-semibold tabular-nums ${undone ? "text-ink-soft line-through" : ""}`}>{formatCents(cardsCents(cards) + shippingCents)}</p>
+        <p className={`text-lg font-semibold tabular-nums ${undone ? "text-ink-soft line-through" : ""}`}>
+          {formatCents(cardsCents(cards) + shippingCents)}
+        </p>
       </div>
       <details className="mt-2">
         <summary className="flex min-h-14 cursor-pointer items-center gap-4">
@@ -139,7 +148,15 @@ function PurchaseRow({ purchase, onUndo }: { purchase: Purchase; onUndo: (() => 
   );
 }
 
-function UndoDialog({ purchase, onUndo, onClose }: { purchase: Purchase; onUndo: PurchasesDialogProps["onUndo"]; onClose: () => void }) {
+function UndoDialog({
+  purchase,
+  onUndo,
+  onClose,
+}: {
+  purchase: Purchase;
+  onUndo: PurchasesDialogProps["onUndo"];
+  onClose: () => void;
+}) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const count = countCopies(purchase.cards);
@@ -161,7 +178,8 @@ function UndoDialog({ purchase, onUndo, onClose }: { purchase: Purchase; onUndo:
     <Dialog label={`Desfazer a compra ${purchase.number}`} onClose={close}>
       <h2 className="text-2xl font-semibold tracking-tight">Desfazer a compra {purchase.number}?</h2>
       <p className="mt-2">
-        {countCards(count)} {count === 1 ? "sai" : "saem"} do estoque, e o custo volta ao que era antes, menos o que você mudou depois. Vendas entregues não mudam. A compra continua no histórico, como desfeita.
+        {countCards(count)} {count === 1 ? "sai" : "saem"} do estoque, e o custo volta ao que era antes, menos o que
+        você mudou depois. Vendas entregues não mudam. A compra continua no histórico, como desfeita.
       </p>
       {error && (
         <p role="alert" className="panel-danger mt-4">

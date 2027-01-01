@@ -9,7 +9,11 @@ test("formulário de venda: avisa antes de descartar o que foi digitado", async 
   const list = page.getByLabel("Lista do deck");
   await list.fill("4 Dreepy TWM 128");
 
-  for (const link of [cancel, page.getByRole("link", { name: "Todas as vendas" }), page.getByRole("navigation").getByRole("link", { name: "Cartas" })]) {
+  for (const link of [
+    cancel,
+    page.getByRole("link", { name: "Todas as vendas" }),
+    page.getByRole("navigation").getByRole("link", { name: "Cartas" }),
+  ]) {
     await link.click();
     await expect(dialog).toBeVisible();
     await page.keyboard.press("Escape");
@@ -133,13 +137,19 @@ test.describe(() => {
 
 test("importação: acha a impressão pedida e mostra a imagem da energia", async ({ page }) => {
   await page.goto("/vendas/nova");
-  await page.getByLabel("Lista do deck").fill("1 Fezandipiti ex ASC 142\n3 Psychic Energy MEE 13\n3 Psychic Energy MEE 5");
+  await page
+    .getByLabel("Lista do deck")
+    .fill("1 Fezandipiti ex ASC 142\n3 Psychic Energy MEE 13\n3 Psychic Energy MEE 5");
   await expect(page.getByText("7 cartas lidas. Todas definidas.")).toBeVisible();
   const rows = page.getByRole("list", { name: "Cartas da lista" }).locator("li");
   for (const [position, image] of [/me02\.5%2F142/, /MEE_013/, /MEE_005/].entries()) {
     const picture = rows.nth(position).locator("img");
     await expect(picture).toHaveAttribute("src", image);
-    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), { timeout: 20_000 }).toBe(true);
+    await expect
+      .poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), {
+        timeout: 20_000,
+      })
+      .toBe(true);
   }
 });
 
@@ -171,7 +181,9 @@ test.describe(() => {
     await page.getByRole("link", { name: /venda 86$/ }).click();
     await deliver.click();
     await expect(page.getByLabel("Tirar as cartas do estoque")).toBeChecked();
-    await expect(page.getByRole("dialog").getByText(/^Faltam? \d+ cartas? no estoque\. Sai só o que houver\.$/)).toBeVisible();
+    await expect(
+      page.getByRole("dialog").getByText(/^Faltam? \d+ cartas? no estoque\. Sai só o que houver\.$/),
+    ).toBeVisible();
     await page.waitForTimeout(400);
     expect(await violations(page)).toEqual([]);
     await page.screenshot({ path: "test-results/Entrega-estoque.png" });
@@ -197,7 +209,10 @@ test.describe(() => {
     });
     await page.getByRole("button", { name: "Cancelar venda" }).click();
     // Sem a pergunta à vista, ainda não dá para confirmar.
-    await expect(page.getByRole("dialog").getByRole("button", { name: "Cancelar venda" })).toHaveAttribute("aria-disabled", "true");
+    await expect(page.getByRole("dialog").getByRole("button", { name: "Cancelar venda" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
     // As cartas só voltam ao estoque quando a pessoa diz que voltaram.
     const returned = page.getByRole("dialog").getByLabel(/^As cartas voltaram: devolver \d+ ao estoque$/);
     await expect(returned).not.toBeChecked();
@@ -214,7 +229,10 @@ test.describe(() => {
 test.describe(() => {
   test.use({ shop: "duas-abas" });
 
-  test("venda aberta em duas abas: a antiga avisa em vez de apagar, e a falha não perde o que foi digitado", async ({ page, context }) => {
+  test("venda aberta em duas abas: a antiga avisa em vez de apagar, e a falha não perde o que foi digitado", async ({
+    page,
+    context,
+  }) => {
     await page.goto("/vendas/86/editar");
     const customer = page.getByLabel("Cliente", { exact: true });
     await expect(customer).toBeVisible();
@@ -248,7 +266,9 @@ test.describe(() => {
     await other.goto("/vendas/nova");
     await other.getByLabel("Nome do deck").fill("Gholdengo ex");
     await other.getByLabel("Valor da venda, em reais").fill("200");
-    await other.route("**/vendas/nova", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
+    await other.route("**/vendas/nova", (route) =>
+      route.request().method() === "POST" ? route.abort() : route.continue(),
+    );
     await other.getByRole("button", { name: "Salvar orçamento" }).click();
     await expect(other.getByRole("alert").filter({ hasText: "Sem resposta do servidor" })).toBeFocused();
     await expect(other.getByLabel("Nome do deck")).toHaveValue("Gholdengo ex");

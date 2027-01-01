@@ -6,7 +6,15 @@ import type { Card } from "../domain/card";
 import { CardImage } from "./card-image";
 
 /** Janela com a carta ampliada e, ao lado, o que a tela tem a dizer sobre ela. */
-export function CardDialog({ card, onClose, children }: { card: Card; onClose: () => void; children: React.ReactNode }) {
+export function CardDialog({
+  card,
+  onClose,
+  children,
+}: {
+  card: Card;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
   return (
     <Dialog label={card.name} onClose={onClose}>
       <div className="grid gap-7 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -32,7 +40,8 @@ export function SaleRows({ uses }: { uses: readonly CardUse[] }) {
       {uses.map(({ sale, quantity }) => (
         <li key={sale.id}>
           <Link href={`/vendas/${sale.id}`} className="text-link inline-flex min-h-11 items-center">
-            {quantity} em {sale.deckName}{sale.customer && `, para ${sale.customer}`}
+            {quantity} em {sale.deckName}
+            {sale.customer && `, para ${sale.customer}`}
           </Link>
         </li>
       ))}

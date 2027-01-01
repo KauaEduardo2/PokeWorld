@@ -24,8 +24,13 @@ vi.mock("@/modules/identity/server/context", async (original) => ({
 }));
 const signIn = (business: BusinessContext) => void (session.current = { status: "ready", business });
 
-const owned = async (context: BusinessContext): Promise<BadgeId[]> => (await listAwards(context)).map(({ id }) => id).toSorted();
-const purchase = () => ({ key: randomUUID(), shippingCents: 0, cards: [{ cardId: dreepy, quantity: 1, unitCostCents: 100 }] });
+const owned = async (context: BusinessContext): Promise<BadgeId[]> =>
+  (await listAwards(context)).map(({ id }) => id).toSorted();
+const purchase = () => ({
+  key: randomUUID(),
+  shippingCents: 0,
+  cards: [{ cardId: dreepy, quantity: 1, unitCostCents: 100 }],
+});
 
 let shop: BusinessContext;
 beforeEach(async () => {
@@ -56,7 +61,14 @@ describe("ganhar", () => {
   it("tirar da lista de um deck concluído a carta que faltava completa a Oficina", async () => {
     const done = await changeStatus(shop, await assembling(shop, 1), "done", { missing: 1 });
     expect(await awardBadges(shop)).toBe(false);
-    const edited = await editSaleAction(done, { deckName: "Dreepy", customer: "", dueOn: null, priceCents: 1000, notes: "", list: { text: "1 Dreepy TWM 128", choices: {} } });
+    const edited = await editSaleAction(done, {
+      deckName: "Dreepy",
+      customer: "",
+      dueOn: null,
+      priceCents: 1000,
+      notes: "",
+      list: { text: "1 Dreepy TWM 128", choices: {} },
+    });
     expect(edited).toMatchObject({ ok: true, earned: true });
     expect(await owned(shop)).toEqual(["workshop"]);
   });
@@ -69,7 +81,8 @@ describe("ganhar", () => {
     expect(await owned(shop)).toEqual(["buyer"]);
   });
   it("a 500ª carta dá a Coleção, e tirar cartas depois não a toma", async () => {
-    const change = (delta: number) => changeStockAction({ key: randomUUID(), reason: "manual", moves: [{ cardId: dreepy, delta }] });
+    const change = (delta: number) =>
+      changeStockAction({ key: randomUUID(), reason: "manual", moves: [{ cardId: dreepy, delta }] });
     expect(await change(499)).not.toHaveProperty("earned");
     expect(await change(1)).toMatchObject({ earned: true });
     await change(-500);
@@ -80,7 +93,10 @@ describe("ganhar", () => {
     const delivered = await changeStatus(shop, await readyToDeliver(shop), "delivered", { moveStock: true });
     await awardBadges(shop);
     expect(await owned(shop)).toEqual(["journey"]); // no estoque, 498
-    expect(await changeStatusAction(delivered, "cancelled", { moveStock: true })).toMatchObject({ ok: true, earned: true });
+    expect(await changeStatusAction(delivered, "cancelled", { moveStock: true })).toMatchObject({
+      ok: true,
+      earned: true,
+    });
     expect(await owned(shop)).toEqual(["collection", "journey"]);
   });
   it("cancelar a venda mantém a insígnia e só diminui o progresso das outras", async () => {
@@ -129,7 +145,10 @@ describe("uma vez só", () => {
     await changeStatus(shop, await assembling(shop, 2), "done");
     for (let count = 0; count < 10; count++) await registerPurchase(shop, purchase());
     const { fresh, owned: all } = await takePrize(shop);
-    expect([fresh.toSorted(), all.toSorted()]).toEqual([["buyer", "workshop"], ["buyer", "journey", "workshop"]]);
+    expect([fresh.toSorted(), all.toSorted()]).toEqual([
+      ["buyer", "workshop"],
+      ["buyer", "journey", "workshop"],
+    ]);
   });
 });
 

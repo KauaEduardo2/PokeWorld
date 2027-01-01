@@ -1,4 +1,11 @@
-import { categories, matchesCard, trainerTypeLabels, type Card, type CardCategory, type CardIndex } from "@/modules/catalog/domain/card";
+import {
+  categories,
+  matchesCard,
+  trainerTypeLabels,
+  type Card,
+  type CardCategory,
+  type CardIndex,
+} from "@/modules/catalog/domain/card";
 import type { DeckCard, DeckLine, DeckList } from "@/modules/decks/domain/deck";
 import type { ImportedLine } from "@/modules/decks/domain/import-list";
 
@@ -36,7 +43,10 @@ export function draftFrom(lines: readonly ImportedLine[], index: CardIndex): Dra
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 const isDeckCard = (value: unknown): value is DeckCard =>
-  isRecord(value) && typeof value.cardId === "string" && Number.isInteger(value.quantity) && (value.quantity as number) > 0;
+  isRecord(value) &&
+  typeof value.cardId === "string" &&
+  Number.isInteger(value.quantity) &&
+  (value.quantity as number) > 0;
 
 /** Longe de qualquer deck real: só impede que um rascunho alterado trave a página. */
 const MAX_COPIES = 999;
@@ -53,7 +63,10 @@ export function parseDraft(text: string | null): Draft | null {
   const { cards, pendingLines } = value;
   if (!cards.every(isDeckCard) || !pendingLines.every((line) => typeof line === "string")) return null;
   if (new Set(cards.map((card) => card.cardId)).size !== cards.length) return null;
-  return { cards: cards.map(({ cardId, quantity }) => ({ cardId, quantity: Math.min(quantity, MAX_COPIES) })), pendingLines };
+  return {
+    cards: cards.map(({ cardId, quantity }) => ({ cardId, quantity: Math.min(quantity, MAX_COPIES) })),
+    pendingLines,
+  };
 }
 
 const trainerTypes = Object.keys(trainerTypeLabels);
@@ -84,7 +97,10 @@ function byFamily(lines: readonly DraftLine[]): DraftLine[] {
   return families.toSorted((a, b) => entry(a) - entry(b)).flat();
 }
 
-export const orders = [["newest", "Mais novas primeiro"], ["name", "Nome, de A a Z"]] as const;
+export const orders = [
+  ["newest", "Mais novas primeiro"],
+  ["name", "Nome, de A a Z"],
+] as const;
 
 export type LibraryFilters = {
   category: CardCategory | "";
@@ -96,7 +112,15 @@ export type LibraryFilters = {
   kind: string;
   order: (typeof orders)[number][0];
 };
-export const noFilters: LibraryFilters = { category: "", search: "", set: "", energyType: "", stage: "", kind: "", order: "newest" };
+export const noFilters: LibraryFilters = {
+  category: "",
+  search: "",
+  set: "",
+  energyType: "",
+  stage: "",
+  kind: "",
+  order: "newest",
+};
 
 /** Mudar de categoria tira os filtros que só valem para a anterior. */
 export const inCategory = (category: LibraryFilters["category"]) => ({ category, energyType: "", stage: "", kind: "" });
@@ -105,7 +129,13 @@ export const inCategory = (category: LibraryFilters["category"]) => ({ category,
 export const libraryOf = (cards: readonly Card[]) => cards.filter((card) => card.simpleId === card.id);
 
 const matchesKind = (card: Card, kind: string) =>
-  kind === "ace-spec" ? card.aceSpec === true : kind === "basic" ? card.basicEnergy : kind === "special" ? !card.basicEnergy : card.trainerType === kind;
+  kind === "ace-spec"
+    ? card.aceSpec === true
+    : kind === "basic"
+      ? card.basicEnergy
+      : kind === "special"
+        ? !card.basicEnergy
+        : card.trainerType === kind;
 
 /** Cartas a mostrar, por categoria. Sem busca nem filtro, são todas. */
 export function filterLibrary(library: readonly Card[], filters: LibraryFilters): Card[] {
@@ -118,9 +148,16 @@ export function filterLibrary(library: readonly Card[], filters: LibraryFilters)
       (!kind || matchesKind(card, kind)),
   );
   if (order === "name") found.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-  return found.sort((a, b) => categories.indexOf(a.category) - categories.indexOf(b.category) || Number(b.category === "energy" && b.basicEnergy) - Number(a.category === "energy" && a.basicEnergy));
+  return found.sort(
+    (a, b) =>
+      categories.indexOf(a.category) - categories.indexOf(b.category) ||
+      Number(b.category === "energy" && b.basicEnergy) - Number(a.category === "energy" && a.basicEnergy),
+  );
 }
 
 /** O nome que está em uma linha pendente, para procurar no catálogo. */
 export const searchFor = (pendingLine: string) =>
-  pendingLine.replace(/^\d+x?\s+/, "").replace(/\s+PH$/, "").replace(/\s+[A-Z0-9-]{2,8}\s+[A-Z]*\d+[a-z]?$/, "");
+  pendingLine
+    .replace(/^\d+x?\s+/, "")
+    .replace(/\s+PH$/, "")
+    .replace(/\s+[A-Z0-9-]{2,8}\s+[A-Z]*\d+[a-z]?$/, "");

@@ -9,9 +9,21 @@ export function SaleThumb({ cover, className = "" }: { cover: Card | undefined; 
   return (
     <span aria-hidden="true" className={`grid size-14 shrink-0 place-items-center ${className}`}>
       {cover?.pokemonId ? (
-        <Image src={artworkUrl(cover.pokemonId)} alt="" width={112} height={112} className="size-full object-contain drop-shadow-sm" />
+        <Image
+          src={artworkUrl(cover.pokemonId)}
+          alt=""
+          width={112}
+          height={112}
+          className="size-full object-contain drop-shadow-sm"
+        />
       ) : cover?.image ? (
-        <Image src={cardImageUrl(cover.image)} alt="" width={245} height={337} className="h-full w-auto rounded-[3px] outline outline-black/10" />
+        <Image
+          src={cardImageUrl(cover.image)}
+          alt=""
+          width={245}
+          height={337}
+          className="h-full w-auto rounded-[3px] outline outline-black/10"
+        />
       ) : (
         <PokeBall className="size-7 opacity-40 grayscale" />
       )}

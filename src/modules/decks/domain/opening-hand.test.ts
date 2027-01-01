@@ -2,7 +2,16 @@ import { describe, expect, it } from "vitest";
 import type { Card } from "@/modules/catalog/domain/card";
 import { exampleCards } from "@tests/support/example/data";
 import { DECK_SIZE } from "./deck";
-import { dealFrom, HAND_SIZE, noBasicChance, openingOf, PRIZE_COUNT, readHand, roughOdds, shuffle } from "./opening-hand";
+import {
+  dealFrom,
+  HAND_SIZE,
+  noBasicChance,
+  openingOf,
+  PRIZE_COUNT,
+  readHand,
+  roughOdds,
+  shuffle,
+} from "./opening-hand";
 
 const named = (nameEn: string) => exampleCards.find((card) => card.nameEn === nameEn)!;
 const dreepy = named("Dreepy");
@@ -10,7 +19,12 @@ const energy = exampleCards.find((card) => card.basicEnergy)!;
 const trainer = exampleCards.find((card) => card.category === "trainer")!;
 const like = (card: Card, changes: Partial<Card>): Card => ({ ...card, ...changes });
 const cinderace = like(dreepy, { id: "me01-028", name: "Cinderace", nameEn: "Cinderace", stage: "stage2" });
-const fossil = like(trainer, { id: "sv07-130", name: "Fóssil Raiz Arcaico", nameEn: "Antique Root Fossil", trainerType: "item" });
+const fossil = like(trainer, {
+  id: "sv07-130",
+  name: "Fóssil Raiz Arcaico",
+  nameEn: "Antique Root Fossil",
+  trainerType: "item",
+});
 const unknown = like(dreepy, { id: "x-1", name: "Mistério", nameEn: "Mystery", stage: null });
 
 /** Sorteio repetível (mulberry32). */
@@ -30,7 +44,8 @@ describe("embaralhar", () => {
     expect(items[0]).toBe(0);
   });
   it("aceita os extremos do sorteio", () => {
-    for (const random of [() => 0, () => 1 - Number.EPSILON]) expect(new Set(shuffle(items, random)).size).toBe(DECK_SIZE);
+    for (const random of [() => 0, () => 1 - Number.EPSILON])
+      expect(new Set(shuffle(items, random)).size).toBe(DECK_SIZE);
   });
   it("todas as ordens têm a mesma chance", () => {
     const random = seeded(7);
@@ -45,7 +60,11 @@ describe("embaralhar", () => {
 });
 
 describe("dar as cartas", () => {
-  const lines = [{ card: dreepy, quantity: 4 }, { card: trainer, quantity: 20 }, { card: energy, quantity: 36 }];
+  const lines = [
+    { card: dreepy, quantity: 4 },
+    { card: trainer, quantity: 20 },
+    { card: energy, quantity: 36 },
+  ];
   it("separa 7 na mão, 6 prêmios e 47 no deck, com cada cópia uma vez", () => {
     const { hand, prizes, pile } = dealFrom(lines, seeded(1));
     expect([hand.length, prizes.length, pile.length]).toEqual([HAND_SIZE, PRIZE_COUNT, 47]);
@@ -68,7 +87,11 @@ describe("dar as cartas", () => {
 });
 
 describe("chance de sair sem Básico", () => {
-  it.each([[4, 60.05], [8, 34.6], [12, 19.1]])("com %i Básicos, a conta feita à mão", (basics, percent) => {
+  it.each([
+    [4, 60.05],
+    [8, 34.6],
+    [12, 19.1],
+  ])("com %i Básicos, a conta feita à mão", (basics, percent) => {
     expect(noBasicChance(basics) * 100).toBeCloseTo(percent, 1);
   });
   it("é certa sem nenhum e impossível quando os outros não enchem a mão", () => {
@@ -98,15 +121,31 @@ describe("chance de sair sem Básico", () => {
 describe("o que o deck tem para começar", () => {
   it("energia básica e evolução não são Pokémon Básico", () => {
     const evolution = exampleCards.find((card) => card.stage === "stage1")!;
-    expect(openingOf([{ card: energy, quantity: 50 }, { card: evolution, quantity: 4 }, { card: dreepy, quantity: 3 }])).toEqual({ basics: 3, starters: [], fossils: 0, unknown: [] });
+    expect(
+      openingOf([
+        { card: energy, quantity: 50 },
+        { card: evolution, quantity: 4 },
+        { card: dreepy, quantity: 3 },
+      ]),
+    ).toEqual({ basics: 3, starters: [], fossils: 0, unknown: [] });
   });
   it("fóssil não conta como Básico: na mão, é Item", () => {
     const quarry = like(trainer, { nameEn: "Fossil Quarry", trainerType: "stadium" });
-    expect(openingOf([{ card: fossil, quantity: 4 }, { card: quarry, quantity: 2 }])).toMatchObject({ basics: 0, fossils: 4 });
+    expect(
+      openingOf([
+        { card: fossil, quantity: 4 },
+        { card: quarry, quantity: 2 },
+      ]),
+    ).toMatchObject({ basics: 0, fossils: 4 });
   });
   it("Cinderace pode começar, mas não é Básico; o ex não tem a habilidade", () => {
     const ex = like(cinderace, { id: "sv07-028", nameEn: "Cinderace ex" });
-    expect(openingOf([{ card: cinderace, quantity: 4 }, { card: ex, quantity: 2 }])).toMatchObject({ basics: 0, starters: [{ card: cinderace, quantity: 4 }] });
+    expect(
+      openingOf([
+        { card: cinderace, quantity: 4 },
+        { card: ex, quantity: 2 },
+      ]),
+    ).toMatchObject({ basics: 0, starters: [{ card: cinderace, quantity: 4 }] });
   });
   it("Pokémon sem estágio fica à parte, para avisar", () => {
     expect(openingOf([{ card: unknown, quantity: 2 }])).toMatchObject({ basics: 0, unknown: [unknown] });

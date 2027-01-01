@@ -16,11 +16,15 @@ const files = globSync("src/**/*.{ts,tsx}")
 const known = new Set(files);
 
 const imports: Import[] = files.flatMap((from) =>
-  [...readFileSync(from, "utf8").matchAll(/^(?:import|export)\s(type\s)?[^;]*?from\s"([^"]+)"/gm)].flatMap(([, type, target = ""]) => {
-    const base = target.startsWith("@/") ? `src/${target.slice(2)}` : path.posix.join(path.posix.dirname(from), target);
-    const to = [`${base}.ts`, `${base}.tsx`, `${base}/index.ts`].find((file) => known.has(file));
-    return to ? [{ from, to, typeOnly: Boolean(type) }] : [];
-  }),
+  [...readFileSync(from, "utf8").matchAll(/^(?:import|export)\s(type\s)?[^;]*?from\s"([^"]+)"/gm)].flatMap(
+    ([, type, target = ""]) => {
+      const base = target.startsWith("@/")
+        ? `src/${target.slice(2)}`
+        : path.posix.join(path.posix.dirname(from), target);
+      const to = [`${base}.ts`, `${base}.tsx`, `${base}/index.ts`].find((file) => known.has(file));
+      return to ? [{ from, to, typeOnly: Boolean(type) }] : [];
+    },
+  ),
 );
 
 function placeOf(file: string): { module: string; layer: Layer } | null {
@@ -59,12 +63,26 @@ describe("arquitetura", () => {
 
   it("lê as ligações de verdade", () => {
     expect(between.length).toBeGreaterThan(200);
-    expect(findCycle([["a", "b"], ["b", "c"], ["c", "a"]])).toEqual(["a", "b", "c", "a"]);
-    expect(findCycle([["a", "b"], ["a", "c"], ["b", "c"]])).toBeNull();
+    expect(
+      findCycle([
+        ["a", "b"],
+        ["b", "c"],
+        ["c", "a"],
+      ]),
+    ).toEqual(["a", "b", "c", "a"]);
+    expect(
+      findCycle([
+        ["a", "b"],
+        ["a", "c"],
+        ["b", "c"],
+      ]),
+    ).toBeNull();
   });
 
   it("todo arquivo de módulo está em uma camada", () => {
-    expect(files.filter((file) => file.startsWith("src/modules/") && !layers.includes(placeOf(file)?.layer as Layer))).toEqual([]);
+    expect(
+      files.filter((file) => file.startsWith("src/modules/") && !layers.includes(placeOf(file)?.layer as Layer)),
+    ).toEqual([]);
   });
 
   it("nenhum arquivo depende de si mesmo por uma volta", () => {
@@ -77,7 +95,9 @@ describe("arquitetura", () => {
   });
 
   it("a tela só alcança o servidor pelas ações", () => {
-    const direct = between.filter(({ a, b, typeOnly }) => layers.indexOf(a.layer) > 2 && b.layer === "server" && !typeOnly);
+    const direct = between.filter(
+      ({ a, b, typeOnly }) => layers.indexOf(a.layer) > 2 && b.layer === "server" && !typeOnly,
+    );
     expect(direct.map(({ from, to }) => `${from} > ${to}`)).toEqual([]);
   });
 
@@ -87,7 +107,9 @@ describe("arquitetura", () => {
   });
 
   it("o que é compartilhado não conhece nenhum módulo", () => {
-    const shared = imports.filter(({ from, to }) => /^src\/(shared|integrations)\//.test(from) && to.startsWith("src/modules/"));
+    const shared = imports.filter(
+      ({ from, to }) => /^src\/(shared|integrations)\//.test(from) && to.startsWith("src/modules/"),
+    );
     expect(shared.map(({ from, to }) => `${from} > ${to}`)).toEqual([]);
   });
 });

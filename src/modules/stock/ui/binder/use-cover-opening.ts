@@ -15,7 +15,10 @@ async function logoReady(cover: HTMLElement | null) {
 }
 
 /** Abre a capa sozinha, quando a logo já pode ser vista. Outra escolha antes disso (`shown`) recomeça a espera. */
-export function useCoverOpening(binder: React.RefObject<HTMLElement | null>, { closed, shown, onOpen }: { closed: boolean; shown: string; onOpen: () => void }) {
+export function useCoverOpening(
+  binder: React.RefObject<HTMLElement | null>,
+  { closed, shown, onOpen }: { closed: boolean; shown: string; onOpen: () => void },
+) {
   const open = useEffectEvent(onOpen);
   useEffect(() => {
     if (!closed) return;

@@ -29,7 +29,10 @@ export type DraftLine = { quantity: string; price: string };
 export type Draft = ReadonlyMap<string, DraftLine>;
 
 /** `null` no que falta ou não vale. Valor vazio é pendência, nunca zero. */
-export const readLine = ({ quantity, price }: DraftLine) => ({ quantity: readQuantity(quantity) || null, unitCostCents: parseReais(price) });
+export const readLine = ({ quantity, price }: DraftLine) => ({
+  quantity: readQuantity(quantity) || null,
+  unitCostCents: parseReais(price),
+});
 
 /** Quantidade e valor, ou `null` se um dos dois ainda não vale. */
 export function completeLine(line: DraftLine) {
@@ -40,8 +43,14 @@ export function completeLine(line: DraftLine) {
 /** Resumo das marcadas. `pending` conta as que ainda não têm quantidade e valor válidos. */
 export function draftSummary(draft: Draft) {
   const lines = [...draft.values()];
-  const read = lines.map(readLine).map(({ quantity, unitCostCents }) => ({ quantity: quantity ?? 0, unitCostCents: unitCostCents ?? 0 }));
-  return { copies: countCopies(read), cents: cardsCents(read), pending: lines.filter((line) => completeLine(line) === null).length };
+  const read = lines
+    .map(readLine)
+    .map(({ quantity, unitCostCents }) => ({ quantity: quantity ?? 0, unitCostCents: unitCostCents ?? 0 }));
+  return {
+    copies: countCopies(read),
+    cents: cardsCents(read),
+    pending: lines.filter((line) => completeLine(line) === null).length,
+  };
 }
 
 /** As cartas a registrar, ou `null` se alguma ainda está incompleta. */

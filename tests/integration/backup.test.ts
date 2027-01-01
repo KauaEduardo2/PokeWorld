@@ -36,13 +36,22 @@ describe("cópia do banco", () => {
     expect(await db.organization.count(), "sem confirmar, nada muda").toBe(0);
 
     expect(run(["restaurar", wanted, "--confirmar"]).status).toBe(0);
-    expect(await db.organization.findUnique({ where: { id: business.id } })).toMatchObject({ name: "Loja São João ⚡" });
-    expect(copies().some((name) => name.includes("antes-de-restaurar")), "o banco trocado também foi guardado").toBe(true);
+    expect(await db.organization.findUnique({ where: { id: business.id } })).toMatchObject({
+      name: "Loja São João ⚡",
+    });
+    expect(
+      copies().some((name) => name.includes("antes-de-restaurar")),
+      "o banco trocado também foi guardado",
+    ).toBe(true);
   }, 60_000);
 
   it("a diária não repete no mesmo dia, e só as automáticas antigas saem", () => {
     writeFileSync(path.join(folder, "pokeworld-antes-das-compras.sql"), "feita à mão");
-    for (let day = 1; day <= 30; day++) writeFileSync(path.join(folder, `pokeworld_test-auto-202001${String(day).padStart(2, "0")}-120000.sql`), "antiga");
+    for (let day = 1; day <= 30; day++)
+      writeFileSync(
+        path.join(folder, `pokeworld_test-auto-202001${String(day).padStart(2, "0")}-120000.sql`),
+        "antiga",
+      );
     expect(run(["copiar", "--diario"]).status).toBe(0);
     const after = copies();
     expect(after).toHaveLength(31);
@@ -66,6 +75,9 @@ describe("cópia do banco", () => {
   it("não restaura arquivo pela metade", () => {
     const file = path.join(folder, "cortada.sql");
     writeFileSync(file, "DROP TABLE IF EXISTS `users`;");
-    expect(run(["restaurar", file, "--confirmar"])).toMatchObject({ status: 1, output: expect.stringContaining("não é uma cópia completa") });
+    expect(run(["restaurar", file, "--confirmar"])).toMatchObject({
+      status: 1,
+      output: expect.stringContaining("não é uma cópia completa"),
+    });
   });
 });

@@ -10,7 +10,20 @@ import { ShowMore } from "@/shared/ui/show-more";
 import { toneOf, toneStyle } from "@/shared/ui/tone";
 import { useFocusAfter } from "@/shared/ui/use-focus-after";
 import { useUrlFilters } from "@/shared/ui/use-url-filters";
-import { averageTicket, filterSales, isListed, isOpen, needsOlder, netProfit, periodLabels, periodRange, periodTotals, statusLabels, type Period, type Sale } from "../domain/sale";
+import {
+  averageTicket,
+  filterSales,
+  isListed,
+  isOpen,
+  needsOlder,
+  netProfit,
+  periodLabels,
+  periodRange,
+  periodTotals,
+  statusLabels,
+  type Period,
+  type Sale,
+} from "../domain/sale";
 import { CancelSaleDialog } from "./cancel-sale-dialog";
 import { SalesRoute } from "./sales-route";
 import { SalesTable } from "./sales-table";
@@ -69,8 +82,18 @@ export function SalesView() {
         />
       )}
       <div className="mt-8 flex flex-wrap gap-3">
-        <SearchField key={resetCount} label="Buscar cliente ou deck" defaultValue={values.busca} onChange={(value) => set("busca", value)} />
-        <SelectField label="Período" value={period} onChange={(value) => set("periodo", value === "este-mes" ? "" : value)} options={Object.entries(periodLabels)} />
+        <SearchField
+          key={resetCount}
+          label="Buscar cliente ou deck"
+          defaultValue={values.busca}
+          onChange={(value) => set("busca", value)}
+        />
+        <SelectField
+          label="Período"
+          value={period}
+          onChange={(value) => set("periodo", value === "este-mes" ? "" : value)}
+          options={Object.entries(periodLabels)}
+        />
         <SelectField
           label="Situação"
           value={status}
@@ -113,7 +136,15 @@ export function SalesView() {
             )}
           </ShowMore>
         ) : (
-          <NoSales any={sales.length + older.total > 0} anyListed={older.active > 0 || sales.some((sale) => isListed(sale))} status={status} active={active} recover={recover} set={set} clear={clear} />
+          <NoSales
+            any={sales.length + older.total > 0}
+            anyListed={older.active > 0 || sales.some((sale) => isListed(sale))}
+            status={status}
+            active={active}
+            recover={recover}
+            set={set}
+            clear={clear}
+          />
         )}
       </div>
       {cancelling && (

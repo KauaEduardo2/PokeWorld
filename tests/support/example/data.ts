@@ -10,9 +10,21 @@ import lists from "./deck-lists.json";
 export const exampleToday = "2026-12-28";
 export const exampleMarks: readonly string[] = ["H", "I", "J"];
 const setTotals: Record<string, number> = { TWM: 167, MEG: 132, ASC: 217 };
-type RawCard = Omit<Parameters<typeof withCost>[0], "setTotal" | "commonId" | "simpleId"> & { costCents: number | null };
+type RawCard = Omit<Parameters<typeof withCost>[0], "setTotal" | "commonId" | "simpleId"> & {
+  costCents: number | null;
+};
 /** Todas com custo próprio, menos Mega Absol ex, que fica no padrão. Inclui algumas fora da rotação. */
-export const exampleCards = (cards as RawCard[]).map(({ costCents, ...card }) => withCost({ ...card, commonId: null, simpleId: isInRotation(card, exampleMarks) ? card.id : null, setTotal: setTotals[card.setCode] ?? 100 }, costCents));
+export const exampleCards = (cards as RawCard[]).map(({ costCents, ...card }) =>
+  withCost(
+    {
+      ...card,
+      commonId: null,
+      simpleId: isInRotation(card, exampleMarks) ? card.id : null,
+      setTotal: setTotals[card.setCode] ?? 100,
+    },
+    costCents,
+  ),
+);
 
 type Template = { name: string; coverCardId: string; priceCents: number; cards: DeckCard[] };
 
@@ -23,10 +35,25 @@ const templates: Template[] = [
   { name: "Gholdengo ex", coverCardId: "sv04-139", priceCents: 25900, cards: lists.gholdengo },
 ];
 
-const customers = ["Marina", "Caio", "Lívia", "Otávio", "Nina", "Davi", "Joana", "Heitor", "Rafael", "Bia", "Téo", "Sofia", "Igor", null];
+const customers = [
+  "Marina",
+  "Caio",
+  "Lívia",
+  "Otávio",
+  "Nina",
+  "Davi",
+  "Joana",
+  "Heitor",
+  "Rafael",
+  "Bia",
+  "Téo",
+  "Sofia",
+  "Igor",
+  null,
+];
 const deckOrder = [0, 2, 1, 0, 3, 0, 2, 1, 0, 1, 2, 3];
 const cardIndex = new Map(exampleCards.map((card) => [card.id, card]));
-const pick = <T,>(list: readonly T[], position: number) => list[position % list.length]!;
+const pick = <T>(list: readonly T[], position: number) => list[position % list.length]!;
 
 /** Lista como se tivesse sido colada na venda. */
 const pastedList = (cards: DeckCard[]): DeckList => ({
@@ -48,10 +75,19 @@ function buildSale(id: number, templateIndex: number, day: string, status: SaleS
   const soldCards = list.map(({ cardId, quantity }) => {
     const card = cardIndex.get(cardId)!;
     // Uma carta hoje está no custo padrão; quando estas vendas foram entregues, valia R$ 9,00.
-    return { cardId, quantity, name: card.name, setCode: card.setCode, number: card.number, unitCostCents: card.standardCost ? 900 : card.costCents };
+    return {
+      cardId,
+      quantity,
+      name: card.name,
+      setCode: card.setCode,
+      number: card.number,
+      unitCostCents: card.standardCost ? 900 : card.costCents,
+    };
   });
   return {
-    id, status, coverCardId,
+    id,
+    status,
+    coverCardId,
     version: 1,
     deckName: name,
     customer: pick(customers, id),
@@ -76,11 +112,25 @@ export function buildExampleSales(today: string): SaleDetail[] {
     for (let position = 0; position < count; position++) {
       const day = String(1 + Math.floor((position * lastDay) / count)).padStart(2, "0");
       const id = sales.length + 1;
-      sales.push(buildSale(id, pick(deckOrder, id), `${month}-${day}`, monthIndex === 3 && position === 4 ? "cancelled" : "delivered", true));
+      sales.push(
+        buildSale(
+          id,
+          pick(deckOrder, id),
+          `${month}-${day}`,
+          monthIndex === 3 && position === 4 ? "cancelled" : "delivered",
+          true,
+        ),
+      );
     }
   });
-  const open: [number, number, SaleStatus][] = [[2, -2, "assembling"], [0, -1, "done"], [1, -1, "quote"], [0, 0, "quote"]];
-  for (const [templateIndex, days, status] of open) sales.push(buildSale(sales.length + 1, templateIndex, addDays(today, days), status, false));
+  const open: [number, number, SaleStatus][] = [
+    [2, -2, "assembling"],
+    [0, -1, "done"],
+    [1, -1, "quote"],
+    [0, 0, "quote"],
+  ];
+  for (const [templateIndex, days, status] of open)
+    sales.push(buildSale(sales.length + 1, templateIndex, addDays(today, days), status, false));
   return sales;
 }
 

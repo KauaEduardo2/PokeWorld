@@ -7,10 +7,15 @@ test("insígnias: o Painel resume e leva ao estojo, que diz o que falta", async 
   await expect(page.getByRole("heading", { name: "Insígnias: 6 de 8" })).toBeVisible();
   await page.getByRole("link", { name: "Ver estojo" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Insígnias" })).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: "Primeira Jornada" })).toContainText("Conquistada em 15 de jun. de 2026");
+  await expect(page.getByRole("listitem").filter({ hasText: "Primeira Jornada" })).toContainText(
+    "Conquistada em 15 de jun. de 2026",
+  );
   await expect(page.getByRole("listitem").filter({ hasText: "Comprador" })).toContainText("0 de 10");
   await expect(page.getByRole("listitem").filter({ hasText: "Coleção" })).toContainText(/\d+ de 500/);
-  await expect(page.getByRole("navigation").getByRole("link", { name: "Painel" })).toHaveAttribute("aria-current", "true");
+  await expect(page.getByRole("navigation").getByRole("link", { name: "Painel" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
   await page.getByRole("link", { name: "Voltar ao Painel" }).click();
   await expect(page.getByRole("heading", { name: dashboardTitle })).toBeVisible();
 });
@@ -18,7 +23,10 @@ test("insígnias: o Painel resume e leva ao estojo, que diz o que falta", async 
 test.describe(() => {
   test.use({ shop: "insignias" });
 
-  test("insígnias: comemora as de antes de uma vez, e a Oficina ao concluir com tudo separado", async ({ page, context }) => {
+  test("insígnias: comemora as de antes de uma vez, e a Oficina ao concluir com tudo separado", async ({
+    page,
+    context,
+  }) => {
     // Fechou antes de aparecer: continua guardada para a próxima abertura.
     await page.close();
     page = await context.newPage();
@@ -55,7 +63,9 @@ test.describe(() => {
 test.describe(() => {
   test.use({ shop: "insignias-calma" });
 
-  test("insígnias: com menos movimento e no celular, a comemoração espera a digitação e não fecha sozinha", async ({ page }) => {
+  test("insígnias: com menos movimento e no celular, a comemoração espera a digitação e não fecha sozinha", async ({
+    page,
+  }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto("/cartas");
@@ -77,7 +87,12 @@ test.describe(() => {
     await expect(party).toHaveCount(0);
     await search.blur();
     await expect(party).toBeVisible();
-    expect(await party.evaluate((dialog) => [dialog.getAnimations({ subtree: true }).length, dialog.scrollWidth - dialog.clientWidth])).toEqual([0, 0]);
+    expect(
+      await party.evaluate((dialog) => [
+        dialog.getAnimations({ subtree: true }).length,
+        dialog.scrollWidth - dialog.clientWidth,
+      ]),
+    ).toEqual([0, 0]);
     expect(await overflow(page)).toBe(0);
     expect(await violations(page)).toEqual([]);
     await page.screenshot({ path: "test-results/Comemoracao-calma-320.png" });

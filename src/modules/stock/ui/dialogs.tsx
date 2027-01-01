@@ -27,7 +27,17 @@ export function HistoryDialog({ revision, onClose }: { revision: number; onClose
 const panel = "flex min-h-40 flex-col items-center rounded-[22px] bg-white px-1 py-5 md:px-4";
 
 /** A carta no centro, entre quantas há e quantas dá para vender; embaixo, quem a usa e o que entrou e saiu. */
-export function StockCardDialog({ card, stock, demand, onClose }: { card: Card; stock: Stock; demand: DeckDemand; onClose: () => void }) {
+export function StockCardDialog({
+  card,
+  stock,
+  demand,
+  onClose,
+}: {
+  card: Card;
+  stock: Stock;
+  demand: DeckDemand;
+  onClose: () => void;
+}) {
   const { cards } = useWorkspace();
   const quantity = stock.quantityOf(card.id);
   const others = copiesInOtherPrints(card, cards, stock.index);
@@ -44,13 +54,19 @@ export function StockCardDialog({ card, stock, demand, onClose }: { card: Card; 
             </span>
           </p>
           <div className="mt-5 grid grid-cols-2 items-center gap-x-2.5 gap-y-5 md:grid-cols-[minmax(0,1fr)_14rem_minmax(0,1fr)] md:gap-x-8">
-            <CardImage card={card} quality="high" className="col-span-2 mx-auto max-w-44 shadow-xl md:order-1 md:col-span-1 md:max-w-none" />
+            <CardImage
+              card={card}
+              quality="high"
+              className="col-span-2 mx-auto max-w-44 shadow-xl md:order-1 md:col-span-1 md:max-w-none"
+            />
             <div className={`self-stretch md:self-center ${panel}`}>
               <p className="font-semibold">Você tem</p>
               <div className="mt-3 w-full max-w-44">
                 <StockStep card={card} stock={stock} />
               </div>
-              {others > 0 && <p className="mt-2 text-sm text-balance text-ink-soft">Mais {copies(others)} em outra versão</p>}
+              {others > 0 && (
+                <p className="mt-2 text-sm text-balance text-ink-soft">Mais {copies(others)} em outra versão</p>
+              )}
             </div>
             <div role="status" className={`self-stretch md:order-2 md:self-center ${panel}`}>
               <SellPanel quantity={quantity} demand={demand} />
@@ -61,7 +77,11 @@ export function StockCardDialog({ card, stock, demand, onClose }: { card: Card; 
           <div className="space-y-6">
             <section>
               <h3 className="mb-2 font-semibold">Decks que usam</h3>
-              {demand.decks.length > 0 ? <DeckRows uses={demand.decks} /> : <p className="text-ink-soft">Nenhum deck encomendado.</p>}
+              {demand.decks.length > 0 ? (
+                <DeckRows uses={demand.decks} />
+              ) : (
+                <p className="text-ink-soft">Nenhum deck encomendado.</p>
+              )}
             </section>
             {demand.quotes.length > 0 && (
               <section>

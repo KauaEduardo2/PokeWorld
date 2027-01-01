@@ -4,10 +4,12 @@ const TCGDEX = "https://assets.tcgdex.net/";
 const LIMITLESS = "https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/";
 
 /** Só endereços liberados em next.config.ts; outro qualquer quebraria a tela que mostrasse a carta. */
-export const isKnownCardImage = (url: string) => /^https:\/\/assets\.tcgdex\.net\/(pt|en)\//.test(url) || url.startsWith(LIMITLESS);
+export const isKnownCardImage = (url: string) =>
+  /^https:\/\/assets\.tcgdex\.net\/(pt|en)\//.test(url) || url.startsWith(LIMITLESS);
 
 /** Endereço da imagem no tamanho pedido. A TCGdex guarda um endereço base; a Limitless, um arquivo único. */
-export const cardImageUrl = (image: string, quality: "low" | "high" = "low") => (image.startsWith(TCGDEX) ? `${image}/${quality}.webp` : image);
+export const cardImageUrl = (image: string, quality: "low" | "high" = "low") =>
+  image.startsWith(TCGDEX) ? `${image}/${quality}.webp` : image;
 
 /**
  * Endereços onde a logo da expansão pode estar, a partir da imagem de uma carta dela: em português e, na falta, em inglês.

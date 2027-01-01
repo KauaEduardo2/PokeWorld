@@ -13,7 +13,18 @@ import { useWorkspace } from "@/modules/workspace/store";
 import { formatCents } from "@/shared/money";
 import { CopyDialog } from "@/shared/ui/copy-dialog";
 import { toneOf, toneStyle } from "@/shared/ui/tone";
-import { arrangeLines, changeQuantity, draftFrom, emptyDraft, inCategory, libraryOf, noFilters, searchFor, type Draft, type LibraryFilters } from "../domain/builder";
+import {
+  arrangeLines,
+  changeQuantity,
+  draftFrom,
+  emptyDraft,
+  inCategory,
+  libraryOf,
+  noFilters,
+  searchFor,
+  type Draft,
+  type LibraryFilters,
+} from "../domain/builder";
 import styles from "./deck-builder.module.css";
 import { DeckPanel, type PendingLine } from "./deck-panel";
 import { DeckScene } from "./deck-scene";
@@ -33,11 +44,17 @@ import { useSheet } from "./use-sheet";
 const PARTY_MS = 2600;
 
 /** A página ocupa a tela e não rola: quem rola são o catálogo e o deck. Em janela muito baixa ou com muito zoom, volta a rolar. No celular, vai até a borda de baixo. */
-const screenClass = "relative h-(--page) [--page:max(30rem,calc(100dvh-var(--chrome)+0.75rem))] md:[--page:max(30rem,calc(100dvh-var(--chrome)))]";
+const screenClass =
+  "relative h-(--page) [--page:max(30rem,calc(100dvh-var(--chrome)+0.75rem))] md:[--page:max(30rem,calc(100dvh-var(--chrome)))]";
 
 const never = () => () => {};
 /** O rascunho mora no navegador, então a montagem só começa nele. */
-const useInBrowser = () => useSyncExternalStore(never, () => true, () => false);
+const useInBrowser = () =>
+  useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
 
 export function DeckBuilderView({ businessId }: { businessId: string }) {
   if (useInBrowser()) return <Builder key={businessId} businessId={businessId} />;
@@ -48,7 +65,8 @@ export function DeckBuilderView({ businessId }: { businessId: string }) {
   );
 }
 
-type OpenDialog = { kind: "zoom"; cardId: string } | { kind: "copy"; text: string } | { kind: "import" | "reset" | "options" | "hand" };
+type OpenDialog =
+  { kind: "zoom"; cardId: string } | { kind: "copy"; text: string } | { kind: "import" | "reset" | "options" | "hand" };
 
 /** Monta um deck de 60 cartas do zero ou a partir de uma lista. Nada é gravado: o resultado é a lista copiada. */
 function Builder({ businessId }: { businessId: string }) {
@@ -71,18 +89,29 @@ function Builder({ businessId }: { businessId: string }) {
   const isDialogOpen = dialog !== null;
   const wasDialogOpen = useRef(false);
   useEffect(() => {
-    if (wasDialogOpen.current && !isDialogOpen && document.activeElement === document.body) document.getElementById("deck")?.focus();
+    if (wasDialogOpen.current && !isDialogOpen && document.activeElement === document.body)
+      document.getElementById("deck")?.focus();
     wasDialogOpen.current = isDialogOpen;
   }, [isDialogOpen]);
 
   const library = useMemo(() => libraryOf(catalog), [catalog]);
-  const sets = useMemo(() => [["", "Todas as expansões"] as const, ...[...new Set(library.map((card) => card.set))].map((name) => [name, name] as const)], [library]);
+  const sets = useMemo(
+    () => [
+      ["", "Todas as expansões"] as const,
+      ...[...new Set(library.map((card) => card.set))].map((name) => [name, name] as const),
+    ],
+    [library],
+  );
 
   // O catálogo pode ser recarregado com a página aberta e já não ter uma carta do deck.
   const known = draft.cards.filter(({ cardId }) => cardIndex.has(cardId));
   const missing = draft.cards.filter(({ cardId }) => !cardIndex.has(cardId));
   const pending: PendingLine[] = [
-    ...draft.pendingLines.map((text, position) => ({ text, seekable: true, drop: () => setDraft({ ...draft, pendingLines: draft.pendingLines.toSpliced(position, 1) }) })),
+    ...draft.pendingLines.map((text, position) => ({
+      text,
+      seekable: true,
+      drop: () => setDraft({ ...draft, pendingLines: draft.pendingLines.toSpliced(position, 1) }),
+    })),
     ...missing.map(({ cardId, quantity }) => ({
       text: `${quantity} de uma carta que saiu do catálogo (${cardId})`,
       seekable: false,
@@ -116,7 +145,9 @@ function Builder({ businessId }: { businessId: string }) {
       say(`Deck completo: ${DECK_SIZE} cartas!`);
       uncoverDeck();
       window.clearTimeout(partyTimer.current);
-      const types = [...new Set([...lines.map((line) => line.card), card].flatMap(({ energyType }) => energyType ?? []))];
+      const types = [
+        ...new Set([...lines.map((line) => line.card), card].flatMap(({ energyType }) => energyType ?? [])),
+      ];
       setParty((current) => ({ id: (current?.id ?? 0) + 1, types }));
       partyTimer.current = window.setTimeout(() => setParty(null), PARTY_MS);
     } else say(`${card.name}: ${quantityOf(card) + by} no deck. Total: ${next.size}.`, false);
@@ -150,7 +181,9 @@ function Builder({ businessId }: { businessId: string }) {
     setDialog(null);
     uncoverDeck();
     const size = cards.reduce((sum, { quantity }) => sum + quantity, 0);
-    say(`${size === 1 ? "1 carta importada" : `${size} cartas importadas`}${swapped > 0 ? `, ${swapped} ${swapped === 1 ? "trocada" : "trocadas"} pela versão simples` : ""}.`);
+    say(
+      `${size === 1 ? "1 carta importada" : `${size} cartas importadas`}${swapped > 0 ? `, ${swapped} ${swapped === 1 ? "trocada" : "trocadas"} pela versão simples` : ""}.`,
+    );
   }
 
   async function copy() {
@@ -162,7 +195,9 @@ function Builder({ businessId }: { businessId: string }) {
       return setDialog({ kind: "copy", text }); // sem permissão ou fora de HTTPS: a pessoa copia da janela
     }
     setDialog(null);
-    say(`Lista copiada: ${summary.size} cartas${pendingLines.length > 0 ? `. ${pendingLines.length === 1 ? "A linha pendente ficou" : "As linhas pendentes ficaram"} de fora` : ""}.`);
+    say(
+      `Lista copiada: ${summary.size} cartas${pendingLines.length > 0 ? `. ${pendingLines.length === 1 ? "A linha pendente ficou" : "As linhas pendentes ficaram"} de fora` : ""}.`,
+    );
   }
 
   function startOver() {
@@ -182,7 +217,12 @@ function Builder({ businessId }: { businessId: string }) {
     </>
   );
   const copyButton = (
-    <button type="button" onClick={copy} aria-disabled={summary.size === 0} className="btn-primary aria-disabled:bg-ink-soft">
+    <button
+      type="button"
+      onClick={copy}
+      aria-disabled={summary.size === 0}
+      className="btn-primary aria-disabled:bg-ink-soft"
+    >
       Copiar lista
     </button>
   );
@@ -202,7 +242,14 @@ function Builder({ businessId }: { businessId: string }) {
         data-snap={sheet.snap}
         className="group isolate flex min-h-0 min-w-0 flex-col overflow-hidden bg-paper max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:h-(--sheet) max-lg:rounded-t-3xl max-lg:shadow-[0_-1px_0_var(--color-line),0_-14px_36px_-10px_#16181d4d] lg:relative max-lg:transition-[height] max-lg:duration-300 max-lg:ease-out"
       >
-        <svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="5" className={`max-lg:hidden ${styles.watermark}`}>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 100 100"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="5"
+          className={`max-lg:hidden ${styles.watermark}`}
+        >
           <circle cx="50" cy="50" r="46" />
           <path d="M4 50h32M64 50h32" />
           <circle cx="50" cy="50" r="14" />
@@ -250,7 +297,13 @@ function Builder({ businessId }: { businessId: string }) {
         <div className="hidden shrink-0 flex-wrap items-center gap-2 border-t border-line px-4 py-3 lg:flex [&>.btn-primary]:px-4 max-[1399px]:[&>button]:flex-1">
           <dl className="mr-auto leading-tight max-[1399px]:w-full">
             <dt className="text-sm text-ink-soft">Custo das cartas</dt>
-            <dd className="font-semibold tabular-nums">{summary.costCents !== null ? formatCents(summary.costCents) : pendingLines.length > 0 ? "Incompleto" : "Sem cartas"}</dd>
+            <dd className="font-semibold tabular-nums">
+              {summary.costCents !== null
+                ? formatCents(summary.costCents)
+                : pendingLines.length > 0
+                  ? "Incompleto"
+                  : "Sem cartas"}
+            </dd>
           </dl>
           <TestHandButton {...testHand} />
           {copyButton}
@@ -259,15 +312,34 @@ function Builder({ businessId }: { businessId: string }) {
 
       <p
         role="status"
-        className={message.loud ? "fixed bottom-7 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-5 py-3 text-center font-semibold text-white shadow-lg max-lg:top-4 max-lg:bottom-auto max-lg:w-max max-lg:max-w-[calc(100vw-24px)]" : "sr-only"}
+        className={
+          message.loud
+            ? "fixed bottom-7 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-5 py-3 text-center font-semibold text-white shadow-lg max-lg:top-4 max-lg:bottom-auto max-lg:w-max max-lg:max-w-[calc(100vw-24px)]"
+            : "sr-only"
+        }
       >
         {message.text}
       </p>
       <MenuTeam team={team} cover={cover} />
 
-      {zoomed && <ZoomDialog card={zoomed} message={message} quantity={quantityOf(zoomed)} block={blockOf(zoomed)} onChange={change} onClose={closeDialog} />}
+      {zoomed && (
+        <ZoomDialog
+          card={zoomed}
+          message={message}
+          quantity={quantityOf(zoomed)}
+          block={blockOf(zoomed)}
+          onChange={change}
+          onClose={closeDialog}
+        />
+      )}
       {dialog?.kind === "hand" && <HandDialog lines={lines} onClose={closeDialog} />}
-      {dialog?.kind === "import" && <ImportDialog replaces={draft.cards.length + draft.pendingLines.length > 0} onOpen={openList} onClose={closeDialog} />}
+      {dialog?.kind === "import" && (
+        <ImportDialog
+          replaces={draft.cards.length + draft.pendingLines.length > 0}
+          onOpen={openList}
+          onClose={closeDialog}
+        />
+      )}
       {dialog?.kind === "copy" && <CopyDialog label="Lista do deck" text={dialog.text} onClose={closeDialog} />}
       {dialog?.kind === "options" && (
         <OptionsDialog filters={filters} sets={sets} onFilter={filter} onClose={closeDialog}>

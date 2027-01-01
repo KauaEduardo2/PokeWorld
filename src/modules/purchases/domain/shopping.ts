@@ -27,15 +27,27 @@ export function salesToBuyFor(sales: readonly Sale[], withQuotes: boolean) {
  * O que falta comprar. Os decks concluídos ficam com as cópias deles antes das outras encomendas.
  * Cópia separada para um deck está na mão da pessoa, mesmo que o estoque não a conte: não se compra de novo.
  */
-export function shoppingList(sales: readonly Sale[], picks: readonly SalePick[], stock: StockIndex, index: CardIndex, withQuotes: boolean): ShoppingItem[] {
-  const held = usesByCard(sales.filter(({ status }) => status === "done"), (sale) => copiesInDeck(sale, picks));
+export function shoppingList(
+  sales: readonly Sale[],
+  picks: readonly SalePick[],
+  stock: StockIndex,
+  index: CardIndex,
+  withQuotes: boolean,
+): ShoppingItem[] {
+  const held = usesByCard(
+    sales.filter(({ status }) => status === "done"),
+    (sale) => copiesInDeck(sale, picks),
+  );
   const picked = new Map(sales.map(({ id }) => [id, picksOfSale(picks, id)]));
   return [...usesByCard(salesToBuyFor(sales, withQuotes), listedCopies)].flatMap(([cardId, uses]) => {
     const card = index.get(cardId);
     if (!card) throw new Error(`Carta ausente do catálogo: ${cardId}`);
     const reserved = held.get(cardId) ?? [];
     const needed = countCopies(uses);
-    const inHand = uses.reduce((sum, { sale, quantity }) => sum + Math.min(quantity, picked.get(sale.id)?.get(cardId) ?? 0), 0);
+    const inHand = uses.reduce(
+      (sum, { sale, quantity }) => sum + Math.min(quantity, picked.get(sale.id)?.get(cardId) ?? 0),
+      0,
+    );
     const free = Math.max(inHand, copiesOf(stock, cardId) - countCopies(reserved));
     return needed > free ? [{ card, needed, free, missing: needed - free, uses, held: reserved }] : [];
   });
@@ -51,15 +63,27 @@ export function withChosen(items: readonly ShoppingItem[], chosen: Iterable<stri
 export const estimatedCents = ({ card, missing }: Pick<ShoppingItem, "card" | "missing">) => card.costCents * missing;
 
 export function shoppingTotals(items: readonly ShoppingItem[]) {
-  return { copies: items.reduce((sum, { missing }) => sum + missing, 0), estimatedCents: items.reduce((sum, item) => sum + estimatedCents(item), 0) };
+  return {
+    copies: items.reduce((sum, { missing }) => sum + missing, 0),
+    estimatedCents: items.reduce((sum, item) => sum + estimatedCents(item), 0),
+  };
 }
 
-export const shoppingOrders = [["", "Maior valor"], ["mais", "Mais cópias"], ["nome", "Nome"], ["expansao", "Por expansão"]] as const;
+export const shoppingOrders = [
+  ["", "Maior valor"],
+  ["mais", "Mais cópias"],
+  ["nome", "Nome"],
+  ["expansao", "Por expansão"],
+] as const;
 export type ShoppingFilter = BasicFilter & { order: string };
 const byValue = (a: ShoppingItem, b: ShoppingItem) => estimatedCents(b) - estimatedCents(a);
 
 /** `position`: lugar da carta no catálogo, que já vem por expansão e número. */
-export function filterShopping(items: readonly ShoppingItem[], filter: ShoppingFilter, position: ReadonlyMap<string, number>) {
+export function filterShopping(
+  items: readonly ShoppingItem[],
+  filter: ShoppingFilter,
+  position: ReadonlyMap<string, number>,
+) {
   const place = ({ card }: ShoppingItem) => position.get(card.id) ?? 0;
   const compare: Record<string, (a: ShoppingItem, b: ShoppingItem) => number> = {
     mais: (a, b) => b.missing - a.missing,

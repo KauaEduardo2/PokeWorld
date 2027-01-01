@@ -19,7 +19,8 @@ const sprout = "M46 64V36H54V64Z";
 const leftLeaf = "M50 47C29 49 15 37 15 18 36 16 50 28 50 47Z";
 const rightLeaf = "M50 41C50 22 64 9 86 11 86 32 71 43 50 41Z";
 const cup = "M27 11H73V38C73 56 62 65 50 65S27 56 27 38Z";
-const cupHandles = "M29 19H11V28C11 43 20 51 32 51V42C24 41 20 36 20 28H29ZM71 19H89V28C89 43 80 51 68 51V42C76 41 80 36 80 28H71Z";
+const cupHandles =
+  "M29 19H11V28C11 43 20 51 32 51V42C24 41 20 36 20 28H29ZM71 19H89V28C89 43 80 51 68 51V42C76 41 80 36 80 28H71Z";
 const cupStem = "M44 60H56V78H44Z";
 
 const fan = [
@@ -40,7 +41,11 @@ const coins = [
 
 /** Estrela de cinco pontas com a ponta de cima em (x, y - 10 vezes a escala). */
 const Star = ({ x, y, size, fill }: { x: number; y: number; size: number; fill: string }) => (
-  <path fill={fill} transform={`translate(${x} ${y}) scale(${size / 10})`} d="M0-10L2.6-3.6 9.5-3.1 4.3 1.4 5.9 8.1 0 4.5-5.9 8.1-4.3 1.4-9.5-3.1-2.6-3.6Z" />
+  <path
+    fill={fill}
+    transform={`translate(${x} ${y}) scale(${size / 10})`}
+    d="M0-10L2.6-3.6 9.5-3.1 4.3 1.4 5.9 8.1 0 4.5-5.9 8.1-4.3 1.4-9.5-3.1-2.6-3.6Z"
+  />
 );
 
 /** Desenhos próprios, no estilo de broche esmaltado. */
@@ -64,7 +69,14 @@ const arts: Record<BadgeId, Art> = {
         <path fill="#c96520" d="M86 30V70L50 91V50Z" />
         <path fill="#ffb273" d="M50 9L86 30 50 50 14 30Z" />
         <rect x="33" y="25" width="34" height="50" rx="5" fill="#fff" />
-        <path fill="none" stroke="#c96520" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" d="M41 51L48 58 60 42" />
+        <path
+          fill="none"
+          stroke="#c96520"
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M41 51L48 58 60 42"
+        />
       </>
     ),
   },
@@ -80,7 +92,18 @@ const arts: Record<BadgeId, Art> = {
     enamel: (
       <>
         {fan.map(({ turn, y, height, color }) => (
-          <rect key={turn} x="35" y={y} width="30" height={height} rx="5" transform={`rotate(${turn} 50 84)`} fill={color} stroke="#7c2230" strokeWidth="2.5" />
+          <rect
+            key={turn}
+            x="35"
+            y={y}
+            width="30"
+            height={height}
+            rx="5"
+            transform={`rotate(${turn} 50 84)`}
+            fill={color}
+            stroke="#7c2230"
+            strokeWidth="2.5"
+          />
         ))}
         <rect x="40" y="17" width="20" height="22" rx="3" fill="#fff6dc" />
         <Star x={50} y={28.5} size={8} fill="#d9373f" />
@@ -104,7 +127,14 @@ const arts: Record<BadgeId, Art> = {
         <path fill="#c04580" d="M58 37H79L86 88H63Z" />
         <g transform="rotate(-9 50 63)">
           <rect x="38" y="47" width="24" height="33" rx="4" fill="#fff" />
-          <path fill="none" stroke="#e0629a" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" d="M50 54V71M43 64L50 71 57 64" />
+          <path
+            fill="none"
+            stroke="#e0629a"
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M50 54V71M43 64L50 71 57 64"
+          />
         </g>
       </>
     ),
@@ -122,7 +152,14 @@ const arts: Record<BadgeId, Art> = {
         <circle cx="50" cy="57" r="32" fill="#7d62cf" />
         <circle cx="50" cy="57" r="22" fill="#fff" />
         <path fill="#cfc3f2" d="M50 57V35A22 22 0 0 1 72 57Z" />
-        <path fill="none" stroke="#3a2778" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" d="M50 42V57H61" />
+        <path
+          fill="none"
+          stroke="#3a2778"
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M50 42V57H61"
+        />
       </>
     ),
   },
@@ -166,7 +203,12 @@ const arts: Record<BadgeId, Art> = {
         {coins.map(({ x, y, color }) => (
           <g key={y}>
             <rect x={x} y={y} width="62" height="14" rx="6" fill={color} />
-            <path stroke="#7d440a" strokeWidth="3" strokeLinecap="round" d={`M${x + 12} ${y + 4}v6m11-6v6m11-6v6m11-6v6`} />
+            <path
+              stroke="#7d440a"
+              strokeWidth="3"
+              strokeLinecap="round"
+              d={`M${x + 12} ${y + 4}v6m11-6v6m11-6v6m11-6v6`}
+            />
           </g>
         ))}
       </>
@@ -195,7 +237,17 @@ const arts: Record<BadgeId, Art> = {
 };
 
 /** A silhueta com folga em volta. */
-const Rim = ({ color, width = 9, drop = 0, children }: { color: string; width?: number; drop?: number; children: React.ReactNode }) => (
+const Rim = ({
+  color,
+  width = 9,
+  drop = 0,
+  children,
+}: {
+  color: string;
+  width?: number;
+  drop?: number;
+  children: React.ReactNode;
+}) => (
   <g fill={color} stroke={color} strokeWidth={width} strokeLinejoin="round" transform={`translate(0 ${drop})`}>
     {children}
   </g>
@@ -216,25 +268,39 @@ export function BadgeArt({ id, look = "pin", glint, className }: BadgeArtProps) 
   const { outline, enamel } = arts[id];
   return (
     <svg className={className} viewBox="0 0 100 100" aria-hidden="true">
-      {look === "hole" && <Rim color="#ffffff33" drop={1.8}>{outline}</Rim>}
+      {look === "hole" && (
+        <Rim color="#ffffff33" drop={1.8}>
+          {outline}
+        </Rim>
+      )}
       {look === "hole" && <Rim color={HOLE}>{outline}</Rim>}
       {look === "ghost" && <Rim color={GHOST}>{outline}</Rim>}
       {look === "back" && (
         <g transform="matrix(-1 0 0 1 100 0)">
           <Rim color={GOLD_DARK}>{outline}</Rim>
-          <Rim color={GOLD} width={5}>{outline}</Rim>
+          <Rim color={GOLD} width={5}>
+            {outline}
+          </Rim>
         </g>
       )}
       {look === "pin" && (
         <>
-          <Rim color={GOLD_DARK} drop={2}>{outline}</Rim>
+          <Rim color={GOLD_DARK} drop={2}>
+            {outline}
+          </Rim>
           <Rim color={GOLD}>{outline}</Rim>
           {enamel}
           {glint && (
             <>
               <clipPath id={clipId}>{outline}</clipPath>
               <g clipPath={`url(#${clipId})`}>
-                <path data-glint className={glint} fill="#fff" fillOpacity="0.6" d="M-52 100L-12 0H4L-36 100ZM-28 100L12 0H17L-23 100Z" />
+                <path
+                  data-glint
+                  className={glint}
+                  fill="#fff"
+                  fillOpacity="0.6"
+                  d="M-52 100L-12 0H4L-36 100ZM-28 100L12 0H17L-23 100Z"
+                />
               </g>
             </>
           )}

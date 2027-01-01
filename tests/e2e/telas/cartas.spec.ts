@@ -50,8 +50,13 @@ test.describe(() => {
     await enlarge.press("Enter");
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("link", { name: /em Mega Gardevoir ex/ })).toBeVisible();
-    const liga = dialog.getByRole("link", { name: /^Ver preço na Liga Pokémon ?: Mega Absol ex MEG 086 \(abre em outra aba\)$/ });
-    await expect(liga).toHaveAttribute("href", /view=cards\/card&card=Mega%20Absol%20ex%20\(086%2F132\)&ed=MEG&num=086$/);
+    const liga = dialog.getByRole("link", {
+      name: /^Ver preço na Liga Pokémon ?: Mega Absol ex MEG 086 \(abre em outra aba\)$/,
+    });
+    await expect(liga).toHaveAttribute(
+      "href",
+      /view=cards\/card&card=Mega%20Absol%20ex%20\(086%2F132\)&ed=MEG&num=086$/,
+    );
     await expect(liga).toHaveAttribute("target", "_blank");
     await page.waitForTimeout(500);
     expect(await violations(page)).toEqual([]);

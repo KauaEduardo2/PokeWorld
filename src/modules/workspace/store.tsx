@@ -8,7 +8,15 @@ import { setCardCostAction } from "@/modules/catalog/server/actions";
 import { buildCoverIndex } from "@/modules/decks/domain/cover";
 import { summarizeDeck, type DeckList } from "@/modules/decks/domain/deck";
 import { buildListIndex } from "@/modules/decks/domain/import-list";
-import { bestSellers, isOlder, isOpen, saleFigures, type OlderCounts, type Sale, type SaleDetail } from "@/modules/sales/domain/sale";
+import {
+  bestSellers,
+  isOlder,
+  isOpen,
+  saleFigures,
+  type OlderCounts,
+  type Sale,
+  type SaleDetail,
+} from "@/modules/sales/domain/sale";
 import { neededCopies } from "@/modules/stock/domain/stock";
 import { monthRange } from "@/shared/date";
 import type { ActionResult } from "@/shared/errors";
@@ -91,7 +99,9 @@ function useWorkspaceState({ cards: cardTable, marks, sales: loadedSales, older,
       const saved = details.get(sale.id);
       return saved && saved.version > sale.version ? toListed(saved) : sale;
     };
-    const created = [...details.values()].map(toListed).filter((sale) => !loadedVersions.has(sale.id) && !isOlder(sale, today));
+    const created = [...details.values()]
+      .map(toListed)
+      .filter((sale) => !loadedVersions.has(sale.id) && !isOlder(sale, today));
     const sales: Sale[] = [...loadedSales.map(current), ...created];
     const cardIndex = new Map(cards.map((card) => [card.id, card]));
     const openSales = sales.filter(isOpen);
@@ -100,7 +110,10 @@ function useWorkspaceState({ cards: cardTable, marks, sales: loadedSales, older,
     const needed = neededCopies(openSales.map(linesOf));
     /** Mostra custos que o servidor acabou de gravar. */
     const keepCosts = (costs: readonly OwnCost[], savedAt: number) =>
-      setSavedCosts((current) => new Map([...current, ...costs.map(({ cardId, costCents }) => [cardId, { costCents, savedAt }] as const)]));
+      setSavedCosts(
+        (current) =>
+          new Map([...current, ...costs.map(({ cardId, costCents }) => [cardId, { costCents, savedAt }] as const)]),
+      );
 
     return {
       cards,

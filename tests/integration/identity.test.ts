@@ -22,7 +22,10 @@ function post(path: string, body: unknown, headers: Record<string, string> = {})
 async function signIn() {
   const response = await post("sign-in/email", { email: admin.email, password: admin.password });
   expect(response.status).toBe(200);
-  const cookie = response.headers.getSetCookie().map((value) => value.split(";")[0]).join("; ");
+  const cookie = response.headers
+    .getSetCookie()
+    .map((value) => value.split(";")[0])
+    .join("; ");
   return { response, cookie, headers: new Headers({ cookie }) };
 }
 
@@ -158,7 +161,9 @@ describe("isolamento entre negócios", () => {
   it("um negócio não lê os registros do outro", async () => {
     const context = await signedInContext();
     const other = await createBusinessWithOwner("Loja B");
-    await db.auditLog.create({ data: { businessId: other.business.id, entity: "deck", entityId: "secreto", action: "criou" } });
+    await db.auditLog.create({
+      data: { businessId: other.business.id, entity: "deck", entityId: "secreto", action: "criou" },
+    });
 
     const { items } = await listAudit(context);
     expect(items).toHaveLength(1);
@@ -168,7 +173,9 @@ describe("isolamento entre negócios", () => {
   it("não aceita o cursor de um registro alheio como atalho", async () => {
     const context = await signedInContext();
     const other = await createBusinessWithOwner("Loja B");
-    const foreign = await db.auditLog.create({ data: { businessId: other.business.id, entity: "deck", entityId: "secreto", action: "criou" } });
+    const foreign = await db.auditLog.create({
+      data: { businessId: other.business.id, entity: "deck", entityId: "secreto", action: "criou" },
+    });
     const { items } = await listAudit(context, { before: String(foreign.id + 1n) });
     expect(items.some((item) => item.entityId === "secreto")).toBe(false);
   });

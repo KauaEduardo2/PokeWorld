@@ -1,7 +1,14 @@
 import { normalizeText } from "@/shared/text";
 
 const CODES: Record<string, string> = {
-  g: "grass", r: "fire", w: "water", l: "lightning", p: "psychic", f: "fighting", d: "darkness", m: "metal",
+  g: "grass",
+  r: "fire",
+  w: "water",
+  l: "lightning",
+  p: "psychic",
+  f: "fighting",
+  d: "darkness",
+  m: "metal",
 };
 const BASIC = new RegExp(`^(${Object.values(CODES).join("|")}) energy$`);
 
