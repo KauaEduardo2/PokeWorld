@@ -1,7 +1,7 @@
 import { printName, type Card } from "@/modules/catalog/domain/card";
 import { CardImage } from "@/modules/catalog/ui/card-image";
 import { copies } from "@/shared/text";
-import type { SparePrint } from "../domain/stock";
+import type { SparePrint } from "@/modules/stock/domain/stock";
 
 /** Aviso de que a pessoa já tem a mesma carta em outra versão. */
 export function SpareHint({ card, spares, onClick }: { card: Card; spares: readonly SparePrint[]; onClick: () => void }) {

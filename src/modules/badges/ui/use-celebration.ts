@@ -2,7 +2,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { takeCelebrationAction } from "../server/actions";
 import type { Celebration } from "../server/celebration";
-import { onEarned } from "./announce";
+import { onEarned } from "@/modules/workspace/announce";
 
 /** Sem tocar em nada por este tempo, a pessoa não está no meio de uma sequência, como somar cartas. */
 const QUIET_MS = 900;

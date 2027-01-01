@@ -9,7 +9,7 @@ import { CardLayers } from "@/modules/catalog/ui/card-layers";
 import { LigaLink } from "@/modules/catalog/ui/liga-link";
 import type { SparePrint } from "@/modules/stock/domain/stock";
 import { MissingTag } from "@/modules/stock/ui/card-demand";
-import { SpareHint } from "@/modules/stock/ui/spare-hint";
+import { SpareHint } from "@/modules/sales/ui/spare-hint";
 import { formatCents } from "@/shared/money";
 import { copies } from "@/shared/text";
 import { Tag } from "@/shared/ui/tag";

@@ -7,7 +7,7 @@ import { useWorkspace } from "@/modules/workspace/store";
 import { Dialog } from "@/shared/ui/dialog";
 import { readStockList } from "../domain/read-stock";
 import { MAX_MOVES, MAX_STOCK, tooManyCopies } from "../domain/stock";
-import type { Stock } from "./use-stock";
+import type { Stock } from "@/modules/workspace/use-stock";
 
 const texts = { label: "Cartas para somar", hint: "Uma por linha, com sigla e número, como 4 TWM 128. A lista de um deck também serve." };
 

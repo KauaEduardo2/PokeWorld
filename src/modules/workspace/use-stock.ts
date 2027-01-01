@@ -2,13 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
-import { send } from "@/modules/workspace/store";
+import { send } from "./store";
 import { without } from "@/shared/map";
 import { useRefreshIfStale } from "@/shared/ui/use-refresh-if-stale";
 import { useSaveOnLeave } from "@/shared/ui/use-save-on-leave";
-import { copiesOf, type Balance, type StockIndex, type StockItem } from "../domain/stock";
-import type { StockChange } from "../domain/stock-input";
-import { changeStockAction } from "../server/actions";
+import { copiesOf, type Balance, type StockIndex, type StockItem } from "@/modules/stock/domain/stock";
+import type { StockChange } from "@/modules/stock/domain/stock-input";
+import { changeStockAction } from "@/modules/stock/server/actions";
 
 /** `loadedAt`: hora do servidor antes da leitura; o que foi gravado aqui depois dela ainda não está nos dados. */
 export type StockData = { items: StockItem[]; loadedAt: number };

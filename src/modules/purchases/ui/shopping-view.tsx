@@ -10,7 +10,7 @@ import type { SalePick } from "@/modules/sales/domain/picking";
 import type { Sale } from "@/modules/sales/domain/sale";
 import { copiesOf, sparePrints } from "@/modules/stock/domain/stock";
 import { StockTabs } from "@/modules/stock/ui/stock-tabs";
-import { useSavedStock, type StockData } from "@/modules/stock/ui/use-stock";
+import { useSavedStock, type StockData } from "@/modules/workspace/use-stock";
 import type { WishlistCard } from "@/modules/wishlist/domain/wishlist";
 import { useWorkspace } from "@/modules/workspace/store";
 import { CopyDialog } from "@/shared/ui/copy-dialog";

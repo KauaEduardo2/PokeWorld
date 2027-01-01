@@ -11,7 +11,7 @@ import { toneOf, toneStyle } from "@/shared/ui/tone";
 import { useUrlFilters } from "@/shared/ui/use-url-filters";
 import { buildBinder, nearestPage, turnFrom, visiblePages, type OwnedCard } from "../../domain/binder";
 import { stockTotals } from "../../domain/stock";
-import { useSavedStock, type StockData } from "../use-stock";
+import { useSavedStock, type StockData } from "@/modules/workspace/use-stock";
 import { BinderBook } from "./binder-book";
 import { BinderCard } from "./binder-card";
 import { BinderHeader } from "./binder-header";

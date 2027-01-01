@@ -7,7 +7,7 @@ import type { ImportedLine } from "@/modules/decks/domain/import-list";
 import { useWorkspace } from "@/modules/workspace/store";
 import { readStockList } from "../domain/read-stock";
 import { PasteDialog } from "./paste-dialog";
-import type { Stock } from "./use-stock";
+import type { Stock } from "@/modules/workspace/use-stock";
 
 type Added = ReadonlyMap<string, number>;
 /** Uma lista colada pode somar centenas de cartas: a faixa mostra só as últimas. */

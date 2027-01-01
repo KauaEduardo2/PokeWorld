@@ -6,7 +6,7 @@ import type { DeckDemand } from "@/modules/sales/domain/demand";
 import { copies } from "@/shared/text";
 import { QuoteNote, SellTag, shortageText } from "./card-demand";
 import { StockStep } from "./stock-step";
-import type { Stock } from "./use-stock";
+import type { Stock } from "@/modules/workspace/use-stock";
 
 type StockCardProps = {
   card: Card;

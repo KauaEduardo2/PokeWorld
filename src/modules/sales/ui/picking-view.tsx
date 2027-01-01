@@ -7,10 +7,11 @@ import { categories, type CardCategory } from "@/modules/catalog/domain/card";
 import { tabClass } from "@/modules/catalog/ui/category-tabs";
 import type { DeckCard } from "@/modules/decks/domain/deck";
 import { sparePrints } from "@/modules/stock/domain/stock";
-import { useSavedStock, type StockData } from "@/modules/stock/ui/use-stock";
+import { useSavedStock, type StockData } from "@/modules/workspace/use-stock";
 import { send, useWorkspace } from "@/modules/workspace/store";
 import { BackLink, EmptyState, pageClass } from "@/shared/ui/page";
 import { toneOf, toneStyle } from "@/shared/ui/tone";
+import { useFocusAfter } from "@/shared/ui/use-focus-after";
 import { useSpoken } from "@/shared/ui/use-spoken";
 import { matchesFilter, pickingFilters, pickingItems, pickingProgress, swappableCards, type PickingFilter, type PickingItem, type SalePick } from "../domain/picking";
 import type { SaleDetail } from "../domain/sale";
@@ -49,6 +50,7 @@ function Picking({ sale, picks: loadedPicks, stock: stockData }: PickingViewProp
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [spoken, say] = useSpoken();
+  const focusAfter = useFocusAfter();
   const listTop = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const failureBox = useRef<HTMLParagraphElement>(null);
@@ -129,7 +131,7 @@ function Picking({ sale, picks: loadedPicks, stock: stockData }: PickingViewProp
     keepSale(result.value);
     setDialog(null);
     // O botão que abriu a janela pode ter sumido com a troca.
-    requestAnimationFrame(focusBar);
+    focusAfter(focusBar);
     say("Versão trocada na lista");
     return null;
   }

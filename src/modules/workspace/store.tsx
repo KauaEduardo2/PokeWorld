@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, use, useEffect, useMemo, useRef, useState } from "react";
-import { announceEarned } from "@/modules/badges/ui/announce";
+import { announceEarned } from "./announce";
 import { withCost, type Card, type OwnCost } from "@/modules/catalog/domain/card";
 import { setCardCostAction } from "@/modules/catalog/server/actions";
 import { buildCoverIndex } from "@/modules/decks/domain/cover";

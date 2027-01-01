@@ -17,7 +17,7 @@ import { HistoryDialog, StockCardDialog } from "./dialogs";
 import { StockCard } from "./stock-card";
 import { StockScene } from "./stock-scene";
 import { StockTabs } from "./stock-tabs";
-import { useStock, type StockData } from "./use-stock";
+import { useStock, type StockData } from "@/modules/workspace/use-stock";
 
 const keys = ["modo", "busca", "expansao", "categoria", "situacao", "ordem"] as const;
 /** No catálogo inteiro, a ordem natural é a das expansões. */

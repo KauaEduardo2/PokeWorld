@@ -10,7 +10,7 @@ import { copiesInOtherPrints } from "../domain/stock";
 import { DeckRows, SellPanel } from "./card-demand";
 import { Movements } from "./movements";
 import { StockStep } from "./stock-step";
-import type { Stock } from "./use-stock";
+import type { Stock } from "@/modules/workspace/use-stock";
 
 export function HistoryDialog({ revision, onClose }: { revision: number; onClose: () => void }) {
   return (

@@ -3,7 +3,7 @@ import { printName } from "@/modules/catalog/domain/card";
 import { CardImage } from "@/modules/catalog/ui/card-image";
 import { countCopies } from "@/modules/decks/domain/deck";
 import type { SparePrint } from "@/modules/stock/domain/stock";
-import { SpareHint } from "@/modules/stock/ui/spare-hint";
+import { SpareHint } from "./spare-hint";
 import { copies, shortList } from "@/shared/text";
 import { PokeBall } from "@/shared/ui/poke-ball";
 import { Tag } from "@/shared/ui/tag";
