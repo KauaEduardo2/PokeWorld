@@ -4,6 +4,21 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 038. Tela de entrar: equipe no campo, sem tocar no login
+
+2027-01-01 · Aceita pelo usuário, entre três protótipos
+
+- **Contexto:** o usuário quis a tela de entrar temática e viva, com um grupo de Pokémon. As outras direções eram uma fogueira à noite e uma Poké Bola que se abre.
+- **Decisão:** seis Pokémon em um campo que muda de manhã, tarde ou noite, e o formulário sobre o papel, ao lado. A autenticação não mudou.
+- **O que a tela pode saber:** nada do banco. O grupo é uma lista fixa em `identity/ui/team.tsx`, sem relação com o parceiro. Ele reage ao campo da senha estar em uso e ao resultado, nunca ao que foi digitado.
+- **Hora:** o servidor desenha a manhã e o navegador troca pela hora local logo depois. À noite, há uma passagem curta do claro para o escuro ao abrir.
+- **Imagens:** cada Pokémon só aparece com a imagem carregada, e a chegada começa em até 1,2 s, mesmo que uma demore. Sem elas, fica o campo.
+- **Entrada:** o Painel é pedido assim que o login é aceito; a Poké Bola só cobre a espera.
+- **"Sem negócio":** o mesmo campo, parado e sem o grupo.
+- **Alternativas:** escolher a hora no servidor, que não sabe o fuso de quem abre; biblioteca de animação, desnecessária.
+- **Limite conhecido:** nuvens, grama e respiração não param sozinhas nem têm botão de pausa, como nas outras cenas do site; só a preferência por menos movimento as para. A rigor, a WCAG 2.2.2 pede um controle.
+- **Consequência:** as nuvens e as energias do Deck Builder viraram peças comuns (`Sky`, `EnergyMotes` e `EnergyBurst`).
+
 ## 037. Fichário: página própria, só para ver, sem custo
 
 2026-12-31 · Aceita pelo usuário, depois de ver o protótipo

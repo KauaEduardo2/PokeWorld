@@ -15,6 +15,7 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Alterado
 
+- 2027-01-01: novo visual da tela de entrar: seis Pokémon chegam a um campo que muda com a hora, viram-se enquanto a senha é digitada e pulam ao toque; a tela "Sem negócio" usa o mesmo campo, parado (038).
 - 2026-12-31: o Pokémon do canto do menu deixa de mudar com o deck mais vendido e passa a ser o parceiro escolhido (035).
 - 2026-12-31: a janela da carta no Estoque foi redesenhada: carta no centro, quantas há e quantas dá para vender dos lados, decks, orçamentos e histórico embaixo.
 - 2026-12-31: os nomes do sistema e do negócio no menu dão lugar à logo do PokéWorld, desenhada para o projeto; em janela baixa, o filhote do menu some para "Sair" caber.
