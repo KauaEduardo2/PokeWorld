@@ -7,15 +7,13 @@ import type { BusinessContext } from "@/modules/identity/server/context";
 import { isOlder, periodTotals, recentSince } from "@/modules/sales/domain/sale";
 import { saleContentSchema, type SaleContent } from "@/modules/sales/domain/sale-input";
 import {
-  changeStatus,
   countOlderSales,
-  createSale,
-  editSale,
   getSale,
   listOlderSales,
   listRecentSales,
   listSales,
-} from "@/modules/sales/server/sales";
+} from "@/modules/sales/server/read-sales";
+import { changeStatus, createSale, editSale } from "@/modules/sales/server/sales";
 import { businessDay, dayToDate } from "@/shared/date";
 import { db } from "@/shared/db";
 import { testCatalog } from "../support/catalog";

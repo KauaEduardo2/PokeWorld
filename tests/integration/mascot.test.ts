@@ -8,7 +8,7 @@ import type { BusinessContext } from "@/modules/identity/server/context";
 import { chooseMascotAction } from "@/modules/mascot/server/actions";
 import { chooseMascot, evolveMascot, readMascot, takeEvolution } from "@/modules/mascot/server/mascot";
 import { changeStatusAction } from "@/modules/sales/server/actions";
-import { getSale } from "@/modules/sales/server/sales";
+import { getSale } from "@/modules/sales/server/read-sales";
 import { businessDay, dayToDate } from "@/shared/date";
 import { db } from "@/shared/db";
 import { testCatalog } from "../support/catalog";
