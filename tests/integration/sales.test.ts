@@ -4,9 +4,9 @@ import { loadCatalog } from "@/modules/catalog/server/catalog";
 import { setCardCost } from "@/modules/catalog/server/costs";
 import { saveCatalog } from "@/modules/catalog/server/sync";
 import type { BusinessContext } from "@/modules/identity/server/context";
-import { periodTotals } from "@/modules/sales/domain/sale";
+import { isOlder, periodTotals, recentSince } from "@/modules/sales/domain/sale";
 import { saleContentSchema, type SaleContent } from "@/modules/sales/domain/sale-input";
-import { changeStatus, createSale, editSale, getSale, listSales } from "@/modules/sales/server/sales";
+import { changeStatus, countOlderSales, createSale, editSale, getSale, listOlderSales, listRecentSales, listSales } from "@/modules/sales/server/sales";
 import { businessDay, dayToDate } from "@/shared/date";
 import { db } from "@/shared/db";
 import { testCatalog } from "../support/catalog";
@@ -243,5 +243,38 @@ describe("regras do próprio banco", () => {
     const other = await createContext("Loja B");
     await expect(db.saleCard.create({ data: line({ businessId: other.businessId, position: 99 }) })).rejects.toThrow();
     await expect(db.sale.delete({ where: { businessId_number: { businessId: shop.businessId, number: 1 } } })).rejects.toThrow();
+  });
+});
+
+describe("vendas recentes e antigas", () => {
+  const today = "2027-01-15";
+  const since = recentSince(today);
+
+  it("toda venda cai em uma parte só, e a aberta nunca é antiga", async () => {
+    const other = await createContext("Loja B");
+    const cases = [
+      { status: "quote", quotedOn: "2025-01-01", deliveredOn: null },
+      { status: "delivered", quotedOn: "2026-07-20", deliveredOn: "2026-08-01" },
+      { status: "delivered", quotedOn: "2026-07-20", deliveredOn: "2026-07-31" },
+      // Cancelada sem entrega vale pelo dia do orçamento.
+      { status: "cancelled", quotedOn: "2026-08-01", deliveredOn: null },
+      { status: "cancelled", quotedOn: "2026-07-31", deliveredOn: null },
+      { status: "cancelled", quotedOn: "2026-07-01", deliveredOn: "2026-08-02" },
+    ];
+    for (const shopOf of [shop, other]) {
+      for (const { status, quotedOn, deliveredOn } of cases) {
+        const { id } = await create(shopOf);
+        await db.sale.update({
+          where: { businessId_number: { businessId: shopOf.businessId, number: id } },
+          data: { status, quotedOn: dayToDate(quotedOn), deliveredOn: deliveredOn && dayToDate(deliveredOn) },
+        });
+      }
+    }
+    const [all, recent, older] = await Promise.all([listSales(shop), listRecentSales(shop, since), listOlderSales(shop, since)]);
+    expect(recent.map(({ id }) => id)).toEqual([1, 2, 4, 6]);
+    expect(older.map(({ id }) => id)).toEqual([3, 5]);
+    // A regra da tela e a do banco precisam separar do mesmo jeito.
+    expect(all.filter((sale) => isOlder(sale, today)).map(({ id }) => id)).toEqual([3, 5]);
+    expect(await countOlderSales(shop, since)).toEqual({ total: 2, active: 1, delivered: 1 });
   });
 });

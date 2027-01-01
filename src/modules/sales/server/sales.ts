@@ -1,5 +1,5 @@
 import "server-only";
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { isInRotation, otherPrints } from "@/modules/catalog/domain/card";
 import { currentMarks, loadCards, loadCatalog } from "@/modules/catalog/server/catalog";
 import { buildCoverIndex, findCover } from "@/modules/decks/domain/cover";
@@ -15,7 +15,7 @@ import { db } from "@/shared/db";
 import { BusinessError } from "@/shared/errors";
 import { missingCards } from "@/shared/text";
 import { pickingProgress } from "../domain/picking";
-import { canEdit, deliverSale, moveSale, soldCost, type Sale, type SaleDetail, type SaleStatus, type SoldCard } from "../domain/sale";
+import { canEdit, deliverSale, moveSale, soldCost, type OlderCounts, type Sale, type SaleDetail, type SaleStatus, type SoldCard } from "../domain/sale";
 import { saleKeySchema, type PrintSwap, type SaleContent, type SaleKey } from "../domain/sale-input";
 import { clearPicks, readPicks } from "./picking";
 
@@ -44,21 +44,51 @@ const fromRow = (row: SummaryRow) => ({
   priceCents: row.priceCents,
 });
 
-/** Todas as vendas do negócio, sem o que só a página de cada uma usa. Venda já entregue vem com o custo somado. */
-export async function listSales({ businessId }: BusinessContext): Promise<Sale[]> {
-  // Juntas, para as três verem o mesmo momento do banco.
-  const [rows, costs, openLines] = await db.$transaction([
-    db.sale.findMany({ where: { businessId }, orderBy: { number: "asc" }, select: summary }),
-    db.$queryRaw<{ number: number; cost: unknown }[]>`
-      SELECT sale_number AS number, SUM(quantity * unit_cost_cents) AS cost
-      FROM sale_cards WHERE business_id = ${businessId} AND unit_cost_cents IS NOT NULL
-      GROUP BY sale_number`,
-    db.saleCard.findMany({
-      where: { businessId, sale: { deliveredOn: null } },
+const closed = ["delivered", "cancelled"] satisfies SaleStatus[];
+/** A mesma divisão de `isOlder`, feita pelo banco: o dia da venda é o da entrega ou, sem ela, o do orçamento. */
+const closedOn = (range: Prisma.DateTimeFilter): Prisma.SaleWhereInput => ({
+  status: { in: closed },
+  OR: [{ deliveredOn: range }, { deliveredOn: null, quotedOn: range }],
+});
+const olderThan = (day: string) => closedOn({ lt: dayToDate(day) });
+const openOrSince = (day: string): Prisma.SaleWhereInput => ({ OR: [{ status: { notIn: closed } }, closedOn({ gte: dayToDate(day) })] });
+
+/** Todas as vendas. Cresce com o negócio: só para o servidor, em contas que dependem do histórico inteiro. */
+export const listSales = (context: BusinessContext) => readSales(context, {});
+
+/** Encomendas abertas e o que foi encerrado de `since` em diante: o que toda página carrega. */
+export const listRecentSales = (context: BusinessContext, since: string) => readSales(context, openOrSince(since));
+
+/** O que `listRecentSales` deixa de fora. */
+export const listOlderSales = (context: BusinessContext, since: string) => readSales(context, olderThan(since));
+
+export async function countOlderSales({ businessId }: BusinessContext, since: string): Promise<OlderCounts> {
+  const groups = await db.sale.groupBy({ by: ["status"], where: { AND: [olderThan(since), { businessId }] }, _count: true });
+  const delivered = groups.find(({ status }) => status === "delivered")?._count ?? 0;
+  return { total: groups.reduce((sum, { _count }) => sum + _count, 0), active: delivered, delivered };
+}
+
+/** Vendas do negócio, sem o que só a página de cada uma usa. Venda já entregue vem com o custo somado. */
+async function readSales({ businessId }: BusinessContext, where: Prisma.SaleWhereInput): Promise<Sale[]> {
+  // Na mesma transação, para as três consultas verem o mesmo momento do banco.
+  const { rows, costs, openLines } = await db.$transaction(async (tx) => {
+    const rows = await tx.sale.findMany({ where: { AND: [where, { businessId }] }, orderBy: { number: "asc" }, select: summary });
+    const sold = rows.filter((row) => row.deliveredOn !== null).map((row) => row.number);
+    const unsold = rows.filter((row) => row.deliveredOn === null).map((row) => row.number);
+    const costs =
+      sold.length === 0
+        ? []
+        : await tx.$queryRaw<{ number: number; cost: unknown }[]>`
+            SELECT sale_number AS number, SUM(quantity * unit_cost_cents) AS cost
+            FROM sale_cards WHERE business_id = ${businessId} AND sale_number IN (${Prisma.join(sold)}) AND unit_cost_cents IS NOT NULL
+            GROUP BY sale_number`;
+    const openLines = await tx.saleCard.findMany({
+      where: { businessId, saleNumber: { in: unsold } },
       orderBy: [{ saleNumber: "asc" }, { position: "asc" }],
       select: { saleNumber: true, ...lineFields },
-    }),
-  ]);
+    });
+    return { rows, costs, openLines };
+  });
   const soldCosts = new Map(costs.map((row) => [Number(row.number), Number(row.cost)]));
   const lines = Map.groupBy(openLines, (line) => line.saleNumber);
   return rows.map((row) => ({

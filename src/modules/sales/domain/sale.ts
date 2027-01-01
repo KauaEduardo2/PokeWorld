@@ -141,6 +141,20 @@ export function periodRange(period: string, today: string): [from: string, to: s
   return monthRange((period === "mes-passado" ? previous : current)!);
 }
 
+/** Meses que toda página carrega, contando o atual. É o que o Painel mostra; o resto só vem quando Vendas pede. */
+export const RECENT_MONTHS = 6;
+/** Primeiro dia desses meses. */
+export const recentSince = (today: string) => monthRange(lastMonths(today, RECENT_MONTHS)[0]!)[0];
+
+/** Quantas vendas ficaram de fora do que foi carregado. */
+export type OlderCounts = { total: number; active: number; delivered: number };
+
+/** Venda encerrada antes dos meses recentes. Encomenda aberta nunca é antiga. */
+export const isOlder = (sale: Sale, today: string) => !isOpen(sale) && saleDay(sale) < recentSince(today);
+
+/** Se a lista pedida pode ter vendas que ainda não foram carregadas. */
+export const needsOlder = (filter: Pick<SaleFilter, "period" | "status">) => filter.period === "tudo" || filter.status === "cancelled";
+
 type SaleFilter = { search: string; period: string; status: string };
 
 /** A venda pertence ao dia da entrega; antes dela, ao dia em que foi feita. */

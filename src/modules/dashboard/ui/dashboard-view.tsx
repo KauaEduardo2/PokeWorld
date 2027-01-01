@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useWorkspace } from "@/modules/workspace/store";
-import { averageTicket, isListed, isOpen, netProfit, newestFirst, periodTotals } from "@/modules/sales/domain/sale";
+import { averageTicket, isListed, isOpen, netProfit, newestFirst, periodTotals, RECENT_MONTHS } from "@/modules/sales/domain/sale";
 import { SalesTable } from "@/modules/sales/ui/sales-table";
 import { lastMonths, monthRange } from "@/shared/date";
 import { formatCents } from "@/shared/money";
@@ -13,16 +13,15 @@ import { Orders } from "./orders";
 import { ResultsChart } from "./results-chart";
 import { Trail } from "./trail";
 
-const MONTHS = 6;
-
 export function DashboardView({ partner, badges }: { partner: React.ReactNode; badges: React.ReactNode }) {
-  const { sales, today } = useWorkspace();
-  const months = lastMonths(today, MONTHS).map((month) => ({ month, ...periodTotals(sales, ...monthRange(month)) }));
+  const { sales, older, today } = useWorkspace();
+  const months = lastMonths(today, RECENT_MONTHS).map((month) => ({ month, ...periodTotals(sales, ...monthRange(month)) }));
   const [previous, current] = months.slice(-2);
   if (!previous || !current) throw new Error("O painel precisa de dois meses de dados.");
   const profit = netProfit(current);
   const ticket = averageTicket(current);
   const latest = sales.filter((sale) => isListed(sale)).toSorted(newestFirst).slice(0, 5);
+  const hasSales = sales.length + older.total > 0;
 
   return (
     <>
@@ -63,9 +62,9 @@ export function DashboardView({ partner, badges }: { partner: React.ReactNode; b
         {latest.length > 0 ? (
           <SalesTable sales={latest} />
         ) : (
-          <EmptyState title={sales.length === 0 ? "Nenhuma venda ainda" : "Nenhuma venda ativa"}>
+          <EmptyState title={hasSales ? (older.active > 0 ? `Nenhuma venda nos últimos ${RECENT_MONTHS} meses` : "Nenhuma venda ativa") : "Nenhuma venda ainda"}>
             <Link href="/vendas/nova" className="btn-secondary">
-              {sales.length === 0 ? "Criar a primeira venda" : "Criar uma venda"}
+              {hasSales ? "Criar uma venda" : "Criar a primeira venda"}
             </Link>
           </EmptyState>
         )}

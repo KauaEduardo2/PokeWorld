@@ -8,23 +8,28 @@ import { ResultCount, SearchField, SelectField } from "@/shared/ui/filters";
 import { EmptyState, Figures, pageClass } from "@/shared/ui/page";
 import { ShowMore } from "@/shared/ui/show-more";
 import { toneOf, toneStyle } from "@/shared/ui/tone";
+import { useFocusAfter } from "@/shared/ui/use-focus-after";
 import { useUrlFilters } from "@/shared/ui/use-url-filters";
-import { averageTicket, filterSales, isListed, isOpen, netProfit, periodLabels, periodRange, periodTotals, statusLabels, type Period, type Sale } from "../domain/sale";
+import { averageTicket, filterSales, isListed, isOpen, needsOlder, netProfit, periodLabels, periodRange, periodTotals, statusLabels, type Period, type Sale } from "../domain/sale";
 import { CancelSaleDialog } from "./cancel-sale-dialog";
 import { SalesRoute } from "./sales-route";
 import { SalesTable } from "./sales-table";
+import { useOlderSales } from "./use-older-sales";
 
 const keys = ["busca", "periodo", "situacao"] as const;
 
 export function SalesView() {
-  const { sales, today, cardIndex, knows } = useWorkspace();
+  const { sales: recent, older, today, cardIndex, knows } = useWorkspace();
   const { values, set, clear, active, query, resetCount } = useUrlFilters(keys);
   // O endereço é digitável: só vale o que é opção de verdade, não qualquer propriedade do objeto.
   const period: Period = Object.hasOwn(periodLabels, values.periodo) ? (values.periodo as Period) : "este-mes";
   const status = Object.hasOwn(statusLabels, values.situacao) ? values.situacao : "";
   const filter = { search: values.busca, period, status };
+  const past = useOlderSales(needsOlder(filter));
+  const sales = past.sales.length > 0 ? [...past.sales, ...recent] : recent;
   const found = filterSales(sales, filter, today);
   // Os números resumem a lista mostrada; só as encomendas abertas ignoram o período.
+  const complete = !past.loading && !past.error;
   const totals = periodTotals(found, ...periodRange(period, today));
   const ticket = averageTicket(totals);
   const openCount = filterSales(sales, { ...filter, period: "tudo" }, today).filter(isOpen).length;
@@ -35,6 +40,7 @@ export function SalesView() {
   const results = useRef<HTMLDivElement>(null);
   const [cancelling, setCancelling] = useState<Sale | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const focusAfter = useFocusAfter();
   const failureMessage = useRef<HTMLParagraphElement>(null);
   // O aviso fica acima da lista: o foco o traz para a tela de quem cancelou lá embaixo.
   useEffect(() => {
@@ -44,21 +50,24 @@ export function SalesView() {
   /** O botão usado some junto com a lista vazia; os resultados são um lugar estável para o foco. */
   function recover(change: () => void) {
     change();
-    results.current?.focus();
+    focusAfter(() => results.current?.focus());
   }
 
   return (
     <section className={pageClass} style={toneStyle(tone)}>
       <SalesRoute sales={onRoute} cardIndex={cardIndex} status={status} onChoose={(value) => set("situacao", value)} />
-      <Figures
-        items={[
-          ["Total vendido", formatCents(totals.revenueCents)],
-          ["Lucro", formatCents(netProfit(totals))],
-          ["Vendas entregues", String(totals.salesCount)],
-          ["Ticket médio", ticket === null ? "Sem vendas" : formatCents(ticket)],
-          ["Encomendas abertas", String(openCount), "de qualquer período"],
-        ]}
-      />
+      {/* Sem as vendas antigas, os números seriam parciais e pareceriam certos. */}
+      {complete && (
+        <Figures
+          items={[
+            ["Total vendido", formatCents(totals.revenueCents)],
+            ["Lucro", formatCents(netProfit(totals))],
+            ["Vendas entregues", String(totals.salesCount)],
+            ["Ticket médio", ticket === null ? "Sem vendas" : formatCents(ticket)],
+            ["Encomendas abertas", String(openCount), "de qualquer período"],
+          ]}
+        />
+      )}
       <div className="mt-8 flex flex-wrap gap-3">
         <SearchField key={resetCount} label="Buscar cliente ou deck" defaultValue={values.busca} onChange={(value) => set("busca", value)} />
         <SelectField label="Período" value={period} onChange={(value) => set("periodo", value === "este-mes" ? "" : value)} options={Object.entries(periodLabels)} />
@@ -70,7 +79,13 @@ export function SalesView() {
         />
       </div>
       <div className="mt-3 mb-4">
-        <ResultCount count={found.length} one="venda" many="vendas" onClear={active ? clear : undefined} />
+        {complete ? (
+          <ResultCount count={found.length} one="venda" many="vendas" onClear={active ? clear : undefined} />
+        ) : (
+          <p role="status" className="flex min-h-11 items-center text-sm text-ink-soft">
+            {past.loading && "Buscando as vendas antigas"}
+          </p>
+        )}
       </div>
       {failure && (
         <p ref={failureMessage} tabIndex={-1} role="alert" className="panel-danger mb-4">
@@ -78,7 +93,14 @@ export function SalesView() {
         </p>
       )}
       <div ref={results} tabIndex={-1} role="group" aria-label="Lista de vendas">
-        {found.length > 0 ? (
+        {past.error ? (
+          <div role="alert" className="panel-danger">
+            <p>As vendas antigas não carregaram. {past.error}</p>
+            <button type="button" className="btn-secondary mt-3" onClick={() => recover(past.retry)}>
+              Tentar de novo
+            </button>
+          </div>
+        ) : past.loading ? null : found.length > 0 ? (
           <ShowMore key={query} items={found} step={20}>
             {(visible) => (
               <SalesTable
@@ -91,7 +113,7 @@ export function SalesView() {
             )}
           </ShowMore>
         ) : (
-          <NoSales sales={sales} status={status} active={active} recover={recover} set={set} clear={clear} />
+          <NoSales any={sales.length + older.total > 0} anyListed={older.active > 0 || sales.some((sale) => isListed(sale))} status={status} active={active} recover={recover} set={set} clear={clear} />
         )}
       </div>
       {cancelling && (
@@ -103,7 +125,7 @@ export function SalesView() {
             // Carta que esta aba não conhece: só a página inteira mostra a venda como ficou.
             if (!knows(saved)) window.location.reload();
             // A linha cancelada sai da lista, junto com o botão que tinha o foco.
-            else requestAnimationFrame(() => results.current?.focus());
+            else focusAfter(() => results.current?.focus());
           }}
         />
       )}
@@ -112,7 +134,9 @@ export function SalesView() {
 }
 
 type NoSalesProps = {
-  sales: readonly Sale[];
+  any: boolean;
+  /** Há venda que não seja cancelada, em qualquer período. */
+  anyListed: boolean;
   status: string;
   active: boolean;
   /** Muda os filtros sem perder o foco. */
@@ -122,8 +146,8 @@ type NoSalesProps = {
 };
 
 /** Por que a lista está vazia, e a saída. */
-function NoSales({ sales, status, active, recover, set, clear }: NoSalesProps) {
-  if (sales.length === 0) {
+function NoSales({ any, anyListed, status, active, recover, set, clear }: NoSalesProps) {
+  if (!any) {
     return (
       <EmptyState title="Nenhuma venda ainda">
         <Link href="/vendas/nova" className="btn-secondary">
@@ -133,7 +157,7 @@ function NoSales({ sales, status, active, recover, set, clear }: NoSalesProps) {
     );
   }
   const [title, label, change] =
-    status !== "cancelled" && !sales.some((sale) => isListed(sale))
+    status !== "cancelled" && !anyListed
       ? ["Nenhuma venda ativa", "Ver canceladas", () => set("situacao", "cancelled")]
       : active
         ? ["Nenhuma venda com esses filtros", "Ver as vendas deste mês", clear]
