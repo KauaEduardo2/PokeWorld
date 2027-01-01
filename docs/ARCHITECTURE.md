@@ -53,7 +53,7 @@ src/
     mascot/            Pokémon parceiro: linhas evolutivas, estágios, escolha e evolução
     wishlist/          imagem PNG de uma lista curta, sem gravar nada
     deck-builder/      montagem de um deck, sem gravar nada
-    workspace/         cartas, custos e vendas carregados, compartilhados pelas telas
+    workspace/         estado do negócio no navegador: cartas, custos, vendas e estoque
       domain/          regras puras, sem banco nem React
       server/          casos de uso e consultas
       ui/              componentes do módulo
@@ -62,11 +62,12 @@ src/
 prisma/  tests/
 ```
 
-- Dependência em um só sentido: Painel → Compras → Vendas → Estoque → Decks → Catálogo. Compras também usa a imagem da Wishlist. As telas do Estoque são a exceção: mostram o que os decks seguram, com a conta de `sales/domain/demand.ts` e duas peças de `sales/ui`. `stock/domain` e `stock/server` nunca importam de Vendas; recebem a conta pronta. Insígnias lê Vendas, Estoque e Compras; só as `actions.ts` deles a chamam, por `runRewardedAction`, depois da gravação. Insígnias chama o Parceiro, que nunca importa dela: ele conta as entregas direto no banco e, na tela, usa as vendas do `workspace`. A tela de entrar (`identity/ui`) usa só as energias de `catalog/ui`. Os módulos importam arquivos uns dos outros direto, e o sentido depende de revisão. O lint só impede que `app/` e `ui/` acessem o banco.
+- Cada camada só usa as de baixo: `domain` < `server` < `actions.ts` < `workspace` < `ui`. Na mesma camada, dois módulos não dependem um do outro, nem por uma volta. A tela só alcança o servidor pelas ações. `src/architecture.test.ts` confere tudo isso (040); o lint impede que `app/` e `ui/` acessem o banco.
+- Nas regras, o sentido é Compras → Vendas → Estoque → Decks → Catálogo. Nas telas, o Estoque usa duas peças de Vendas, para mostrar os decks que seguram cada carta; `stock/domain` e `stock/server` nunca importam de Vendas. Insígnias lê Vendas, Estoque e Compras; só as `actions.ts` deles a chamam, por `runRewardedAction`, depois da gravação. Insígnias chama o Parceiro, que nunca importa dela. Os módulos importam arquivos uns dos outros direto.
 - Toda alteração passa por: sessão → negócio e permissão → validação → caso de uso → transação.
 - Dinheiro é inteiro em centavos. O servidor recalcula tudo.
 - As telas gravam por *server actions* (`server/actions.ts` de cada módulo), sempre dentro de `runAction`: sessão, validação com Zod e resposta `{ ok, value | error }`. Só recusa prevista (`BusinessError`) chega à tela; o resto vai para o log.
-- O layout carrega cartas, custos e vendas de uma vez; o estoque é carregado só nas páginas dele. A de quantidades junta cliques seguidos em uma gravação; a de montagem também, com as cartas separadas lidas em cada página que as usa, fora do layout; a de compras calcula no navegador o que falta e grava só a compra; a do fichário só lê. Depois de gravar, a tela usa a venda devolvida pelo servidor. Outra aba busca a mudança ao voltar a ser usada, menos no formulário, e a versão da venda impede que ela sobrescreva algo.
+- O layout carrega cartas, custos, encomendas abertas e vendas dos últimos 6 meses; Vendas busca as antigas quando o filtro pede (039). O estoque é carregado só nas páginas dele. A de quantidades junta cliques seguidos em uma gravação; a de montagem também, com as cartas separadas lidas em cada página que as usa, fora do layout; a de compras calcula no navegador o que falta e grava só a compra; a do fichário só lê. Depois de gravar, a tela usa a venda devolvida pelo servidor. Outra aba busca a mudança ao voltar a ser usada, menos no formulário, e a versão da venda impede que ela sobrescreva algo.
 
 ## Vários negócios
 
@@ -122,7 +123,7 @@ O código `pt-br` da TCGdex traz só 11 expansões, do jogo digital Pocket. **As
 - Carta que sai da rotação é marcada como inativa, nunca apagada: vendas antigas dependem dela.
 - Resposta da API é validada. Falha no meio, ou resposta com menos da metade das cartas, mantém o catálogo anterior.
 - **Imagens:** conferidas uma a uma na primeira vez, porque a TCGdex anuncia algumas que não existem. Ordem: português da TCGdex, português da Limitless, inglês da TCGdex, inglês da Limitless. A Limitless cobre as energias básicas e quase todas as promocionais. Só 10 cartas ficam sem imagem: 7 promocionais e as 3 Mew de letra da 30C.
-- O catálogo inteiro vai para o navegador no primeiro carregamento: 3.421 cartas, 1,1 MB antes da compressão. Medido em 2026-12-29: ler uma lista leva menos de 1 ms e buscar, 9 ms. Rever se for para a internet.
+- O catálogo inteiro vai para o navegador no primeiro carregamento: 3.421 cartas, 675 KB, ou 87 KB comprimidas (medido em 2027-01-01). Medido em 2026-12-29: ler uma lista leva menos de 1 ms e buscar, 9 ms. Rever se for para a internet.
 
 ### Wishlist
 
@@ -204,7 +205,7 @@ Conferido em 2026-12-29 com 12 listas públicas de torneio: das 296 linhas, 294 
 
 ## Uso local e publicação
 
-Backup automático com restauração testada é obrigatório antes de lançar dados reais, inclusive localmente. Para publicar depois: hospedagem com Node e MySQL 8 ou MariaDB em versão com suporte, HTTPS, revisão de segurança do isolamento e revisão de propriedade intelectual.
+O banco é copiado uma vez por dia ao abrir o sistema, e cada cópia é restaurada e comparada antes de ser guardada (041). Ela fica no mesmo disco enquanto `BACKUP_DIR` não apontar para outro lugar. Para publicar depois: hospedagem com Node e MySQL 8 ou MariaDB em versão com suporte, HTTPS, revisão de segurança do isolamento e revisão de propriedade intelectual.
 
 ## Fontes
 

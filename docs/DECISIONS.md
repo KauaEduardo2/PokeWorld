@@ -4,6 +4,44 @@ Mais recente primeiro. Não apague decisões antigas: marque como substituída e
 
 Formato: contexto, decisão, alternativas e consequências.
 
+## 042. README público com imagens das telas
+
+2027-01-01 · Aceita pelo usuário
+
+- **Contexto:** o repositório é público, e a regra é não enviar imagens de terceiros (023). O README de portfólio precisa mostrar as telas, que têm cartas e Pokémon.
+- **Decisão:** exceção só para `docs/images`, com prints feitos com dados fictícios e o aviso de autoria no README.
+- **Consequência:** a regra continua para o resto. Se algum dono das imagens pedir, os prints saem.
+
+## 041. Cópia do banco ao abrir o sistema, conferida por restauração
+
+2027-01-01 · Aceita pelo usuário, que pediu para resolver o backup
+
+- **Contexto:** só havia cópias feitas à mão, e uma cópia nunca restaurada não dá garantia.
+- **Decisão:** `scripts/backup.mjs` copia o banco, restaura em `pokeworld_shadow`, compara a soma de cada tabela e só então guarda o arquivo. O `npm run dev` faz uma por dia; se falhar, avisa e abre o sistema. Ficam as 30 automáticas mais novas; as feitas à mão nunca são apagadas.
+- **Restauração:** `npm run backup:restore` só troca os dados com `--confirmar`, e antes guarda o que havia.
+- **Alternativa:** tarefa agendada do Windows. Descartada por ora: mexe no computador do usuário e falharia com o XAMPP desligado.
+- **Limite:** a cópia fica no mesmo disco. `BACKUP_DIR` aponta para outro lugar, como uma pasta sincronizada com a nuvem; escolher essa pasta é do usuário. Dia sem abrir o sistema não tem cópia, e também não tem dado novo.
+
+## 040. Camadas conferidas por teste, formatação automática e verificação no GitHub
+
+2027-01-01 · Aceita pelo usuário, que pediu qualidade de portfólio
+
+- **Contexto:** o sentido das dependências (003) dependia de revisão. Estoque e Vendas se importavam, e havia linhas com mais de 160 caracteres.
+- **Decisão:** `src/architecture.test.ts` confere as camadas `domain` < `server` < `actions.ts` < `workspace` < `ui` e recusa volta entre módulos da mesma camada. O estado do estoque no navegador e o aviso de conquista foram para `workspace`. O Prettier formata o código com 120 colunas, e o lint limita os arquivos de `src` a 300 linhas de código.
+- **GitHub:** `ci.yml` roda a cada envio. Os testes de navegador ficam em `navegador.yml`, só nos pedidos para a `main` e à mão, porque mostram imagens de sites de terceiros.
+- **Alternativa:** regra de lint por pasta. Descartada: não enxerga voltas que passam por mais de um arquivo.
+- **Limite:** uma tela pode usar a regra (`domain`) de qualquer módulo.
+
+## 039. Vendas antigas só quando pedidas
+
+2027-01-01 · Aceita pelo usuário, que pediu para reduzir o carregamento
+
+- **Contexto:** toda página trazia todas as vendas, e a lista cresce para sempre.
+- **Decisão:** o layout traz as encomendas abertas e o que foi encerrado nos últimos 6 meses, o mesmo período do gráfico do Painel, mais a contagem do resto. Vendas busca as antigas em "Todo o período" e em "Cancelada". Enquanto não chegam, os números não aparecem: parciais, pareceriam certos.
+- **Catálogo:** continua indo inteiro, porque a busca roda no navegador. Passou a viajar em tabela, com os nomes dos campos uma vez só: de 1.353 KB para 675 KB, e de 103 KB para 87 KB comprimido, medido com 3.421 cartas.
+- **Alternativa:** paginar Vendas no servidor. Adiada: a busca, a rota e os totais teriam de ser refeitos em SQL, sem volume que justifique.
+- **Limite:** as insígnias ainda leem todo o histórico, no servidor, a cada entrega ou conclusão. "Todo o período" traz todas as antigas de uma vez.
+
 ## 038. Tela de entrar: equipe no campo, sem tocar no login
 
 2027-01-01 · Aceita pelo usuário, entre três protótipos
