@@ -34,6 +34,7 @@ for (const shop of shops) {
   if (shop === "cartas-livres" || shop === "janela-da-carta") await seedPicks(business.id);
   if (shop.startsWith("insignias")) await pickWholeDeck(business.id);
   else if (shop !== "vazia") await seedAwards(business.id);
+  if (shop === "antigas") await ageFirstSales(business.id);
   // Nas demais, o canto do menu mostra o convite.
   if (shop === "leitura") await db.mascot.create({ data: { businessId: business.id, pokemon: "dreepy", stage: 3, celebratedStage: 3 } });
   if (shop === "parceiro") await keepDelivered(business.id, 7);
@@ -120,6 +121,13 @@ async function keepDelivered(businessId: string, count: number) {
   const sales = await db.sale.findMany({ where: { businessId, status: "delivered" }, orderBy: { number: "asc" }, select: { number: true } });
   if (sales.length < count) throw new Error(`O exemplo só tem ${sales.length} entregas.`);
   await db.sale.updateMany({ where: { businessId, number: { in: sales.slice(count).map(({ number }) => number) } }, data: { status: "cancelled" } });
+}
+
+/** Leva para dois anos atrás as vendas 1 (entregue) e 2 (cancelada): ficam fora do que toda página carrega. */
+async function ageFirstSales(businessId: string) {
+  const old = dayToDate(`${Number(businessDay().slice(0, 4)) - 2}-03-10`);
+  await db.sale.updateMany({ where: { businessId, number: { in: [1, 2] } }, data: { quotedOn: old, deliveredOn: old } });
+  await db.sale.update({ where: { businessId_number: { businessId, number: 2 } }, data: { status: "cancelled" } });
 }
 
 /** A venda 84, em montagem, com tudo separado: falta só concluir. */

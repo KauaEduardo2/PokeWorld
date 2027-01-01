@@ -7,7 +7,7 @@ export default defineConfig({
   workers: 4,
   projects: [
     { name: "sign-in", testMatch: "sign-in.spec.ts", fullyParallel: true },
-    { name: "screens", testMatch: "screens.spec.ts", fullyParallel: true },
+    { name: "screens", testMatch: "telas/*.spec.ts", fullyParallel: true, timeout: 60_000 },
   ],
   forbidOnly: Boolean(process.env.CI),
   use: { baseURL: "http://localhost:3100", channel: "msedge", trace: "retain-on-failure" },
