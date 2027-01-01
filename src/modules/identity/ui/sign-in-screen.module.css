@@ -1,0 +1,47 @@
+/* Sem movimento, nada cobre a tela: o botão já diz "Entrando". */
+.opening {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  &::before {
+    content: "";
+    position: absolute;
+    top: calc(50% - 125vmax / 2);
+    left: calc(50% - 125vmax / 2);
+    width: 125vmax;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-paper);
+    transform: scale(0);
+    animation: open 0.42s 0.16s cubic-bezier(0.5, 0, 0.7, 0.4) forwards;
+  }
+}
+.ball {
+  position: relative;
+  width: 72px;
+  opacity: 0;
+  animation:
+    show 0.3s 0.5s forwards,
+    rock 1.1s 0.5s ease-in-out infinite;
+}
+@keyframes open {
+  to {
+    transform: none;
+  }
+}
+@keyframes show {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rock {
+  25% {
+    rotate: -16deg;
+  }
+  75% {
+    rotate: 16deg;
+  }
+}
