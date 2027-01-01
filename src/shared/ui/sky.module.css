@@ -1,0 +1,24 @@
+/* As nuvens medem a travessia pela largura dele. */
+.sky {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  pointer-events: none;
+}
+/* Parada, para quem prefere menos movimento, cada nuvem fica em --rest. */
+.cloud {
+  position: absolute;
+  left: 0;
+  translate: var(--rest);
+  color: #fff;
+  overflow: visible;
+  animation: drift linear infinite;
+}
+@keyframes drift {
+  from {
+    translate: min(-100px, -110%);
+  }
+  to {
+    translate: 100cqw;
+  }
+}

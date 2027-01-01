@@ -1,21 +1,12 @@
+import { BallOutline } from "./poke-ball";
+
 const hill = "transition-[fill] duration-500";
 
 /** Paisagem no tom do deck, com a Poké Bola como sol, que sai quando o conteúdo a cobriria. Só decoração. */
 export function Scene({ className = "", ball = true, children }: { className?: string; ball?: boolean; children?: React.ReactNode }) {
   return (
     <div className={`relative isolate overflow-hidden rounded-[28px] bg-sky transition-colors duration-500 ${className}`}>
-      {ball && (
-        <svg
-          data-ball
-          className="absolute top-[42%] right-[9%] -z-10 aspect-square h-[46%] text-sky md:top-[8%] md:h-[74%]"
-          viewBox="0 0 100 100"
-          aria-hidden="true"
-        >
-          <circle cx="50" cy="50" r="50" fill="#fff" fillOpacity="0.6" />
-          <path d="M0 50h100" stroke="currentColor" strokeWidth="4" />
-          <circle cx="50" cy="50" r="13" fill="#fff" stroke="currentColor" strokeWidth="4" />
-        </svg>
-      )}
+      {ball && <BallOutline data-ball className="absolute top-[42%] right-[9%] -z-10 aspect-square h-[46%] text-sky md:top-[8%] md:h-[74%]" />}
       <svg
         className="absolute inset-x-0 bottom-0 -z-10 h-[62%] w-full"
         viewBox="0 0 1200 280"

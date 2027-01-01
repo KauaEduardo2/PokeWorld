@@ -1,0 +1,42 @@
+/* Sem movimento, estas energias não aparecem. */
+.mote {
+  bottom: -20px;
+  opacity: 0;
+  pointer-events: none;
+  animation: rise 7s ease-in infinite;
+}
+.spark {
+  z-index: 20;
+  top: 60%;
+  left: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: burst 1.7s ease-out;
+}
+@keyframes rise {
+  15% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--sway), var(--rise)) scale(0.5);
+  }
+}
+@keyframes burst {
+  0% {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(calc(var(--x) * 0.6), var(--up)) rotate(160deg);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), var(--fall)) scale(0.8) rotate(420deg);
+  }
+}

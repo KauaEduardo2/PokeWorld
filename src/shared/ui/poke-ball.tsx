@@ -10,3 +10,14 @@ export function PokeBall({ className = "" }: { className?: string }) {
     </svg>
   );
 }
+
+/** A mesma bola só em contorno, grande e clara: o sol das paisagens. O traço segue a cor do texto. */
+export function BallOutline(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true" {...props}>
+      <circle cx="50" cy="50" r="50" fill="#fff" fillOpacity="0.6" />
+      <path d="M0 50h100" stroke="currentColor" strokeWidth="4" />
+      <circle cx="50" cy="50" r="13" fill="#fff" stroke="currentColor" strokeWidth="4" />
+    </svg>
+  );
+}
