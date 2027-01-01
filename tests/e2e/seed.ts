@@ -53,6 +53,8 @@ for (const shop of shops) {
   }
   writeFileSync(sessionFile(shop), JSON.stringify(await signInAt(business.id)));
 }
+const stranger = await db.organization.create({ data: { id: "shop-sem-negocio", name: testAdmin.businessName, slug: "sem-negocio" } });
+writeFileSync(sessionFile("sem-negocio"), JSON.stringify(await signInAt(stranger.id)));
 await db.$disconnect();
 
 /** Sessão já aberta no negócio, no formato do Playwright. Chamada direta: não conta no limite de tentativas. */

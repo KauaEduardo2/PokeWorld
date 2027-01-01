@@ -45,6 +45,9 @@
   }
 }
 
+/* Telas de entrada com o campo e o papel lado a lado. Igual em scenery, entry-screen e team.module.css. */
+@custom-variant beside (@media (min-width: 640px) and (min-aspect-ratio: 1/1));
+
 /* Janela alta o bastante para enfeites no menu. */
 @custom-variant tall (@media (min-height: 641px));
 

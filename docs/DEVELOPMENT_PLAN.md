@@ -2,6 +2,8 @@
 
 ## Onde paramos
 
+2027-01-01: **tela de entrar (038)** pronta, vinda da branch `feature/tela-de-entrar` e reunida na `develop`; o usuário já viu a tela, falta usar no celular. Sem migração e sem mudança no login. Os três protótipos estão em `docs/design/previas/tela-de-entrar.html`, só no disco. O teclado do celular foi testado só por simulação no navegador.
+
 2026-12-31: **fichário (037)** pronto, vindo da branch `feature/fichario` e reunido na `develop`; falta o usuário conferir com as cartas dele. Sem migração. O protótipo está em `docs/design/previas/fichario.html`, só no disco. Segunda etapa, se ele quiser: página de favoritas, que pede tabela nova. A fluidez da virada não foi medida em um celular de verdade.
 
 2026-12-31: **Testar mão (036)** pronto, vindo da branch `feature/mao-inicial` e reunido na `develop`; falta o usuário conferir com os decks dele. Sem migração. O protótipo está em `docs/design/previas/mao-inicial.html`, só no disco. Ideias para depois: a chance de abrir com uma carta escolhida e a página "Treino", que reaproveitaria as mesmas regras.

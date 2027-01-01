@@ -6,7 +6,7 @@ export default defineConfig({
   // Só há 5 tentativas de login por minuto: as telas usam sessões abertas em tests/e2e/seed.ts.
   workers: 4,
   projects: [
-    { name: "sign-in", testMatch: "sign-in.spec.ts" },
+    { name: "sign-in", testMatch: "sign-in.spec.ts", fullyParallel: true },
     { name: "screens", testMatch: "screens.spec.ts", fullyParallel: true },
   ],
   forbidOnly: Boolean(process.env.CI),
