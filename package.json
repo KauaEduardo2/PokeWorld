@@ -7,6 +7,7 @@
     "node": ">=24.11"
   },
   "scripts": {
+    "predev": "node --env-file-if-exists=.env.migrate scripts/backup.mjs copiar --diario",
     "dev": "next dev -H 127.0.0.1",
     "build": "next build",
     "start": "next start -H 127.0.0.1",
@@ -20,6 +21,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:deploy:test": "node --env-file=.env.migrate.test node_modules/prisma/build/index.js migrate deploy",
     "db:setup": "node scripts/setup-database.mjs",
+    "backup": "node --env-file=.env.migrate scripts/backup.mjs copiar",
+    "backup:restore": "node --env-file=.env.migrate scripts/backup.mjs restaurar",
     "admin:create": "node --env-file=.env --conditions=react-server --import tsx scripts/create-admin.ts",
     "cards:sync": "node --env-file=.env --conditions=react-server --import tsx scripts/sync-cards.ts",
     "postinstall": "prisma generate"
