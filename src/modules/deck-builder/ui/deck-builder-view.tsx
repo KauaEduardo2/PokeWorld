@@ -3,14 +3,10 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import type { Card, CardCategory } from "@/modules/catalog/domain/card";
-import { findCover } from "@/modules/decks/domain/cover";
 import { DECK_SIZE } from "@/modules/decks/domain/deck";
-import { addBlock } from "@/modules/decks/domain/deck-rules";
 import { exportDeckList } from "@/modules/decks/domain/export-list";
 import type { ImportedLine } from "@/modules/decks/domain/import-list";
-import { teamOf } from "@/modules/decks/domain/team";
 import { useWorkspace } from "@/modules/workspace/store";
-import { formatCents } from "@/shared/money";
 import { CopyDialog } from "@/shared/ui/copy-dialog";
 import { toneOf, toneStyle } from "@/shared/ui/tone";
 import {
@@ -22,14 +18,12 @@ import {
   libraryOf,
   noFilters,
   searchFor,
-  type Draft,
   type LibraryFilters,
 } from "../domain/builder";
-import styles from "./deck-builder.module.css";
-import { DeckPanel, type PendingLine } from "./deck-panel";
+import { DeckCost, Watermark } from "./deck-details";
+import { DeckPanel } from "./deck-panel";
 import { DeckScene } from "./deck-scene";
 import { ImportDialog, OptionsDialog, ResetDialog, ZoomDialog } from "./dialogs";
-import { keepDraft, readDraft } from "./draft-storage";
 import { flyToBall } from "./effects";
 import { HandDialog } from "./hand-dialog";
 import { Library } from "./library";
@@ -38,6 +32,7 @@ import { MenuTeam } from "./menu-team";
 import { blockTexts } from "./quantity-step";
 import { SheetHeader } from "./sheet-header";
 import { TestHandButton } from "./test-hand-button";
+import { useDeckDraft } from "./use-deck-draft";
 import { useMessage } from "./use-message";
 import { useSheet } from "./use-sheet";
 
@@ -70,8 +65,9 @@ type OpenDialog =
 
 /** Monta um deck de 60 cartas do zero ou a partir de uma lista. Nada é gravado: o resultado é a lista copiada. */
 function Builder({ businessId }: { businessId: string }) {
-  const { cards: catalog, cardIndex, coverIndex, summaryOf } = useWorkspace();
-  const [draft, setDraft] = useState<Draft>(() => readDraft(businessId));
+  const { cards: catalog, cardIndex, summaryOf } = useWorkspace();
+  const { draft, setDraft, pending, pendingLines, summary, lines, quantityOf, blockOf, cover, team } =
+    useDeckDraft(businessId);
   const [filters, setFilters] = useState<LibraryFilters>(noFilters);
   const [tab, setTab] = useState<CardCategory>("pokemon");
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
@@ -82,8 +78,6 @@ function Builder({ businessId }: { businessId: string }) {
   const grid = useRef<LibraryGridHandle>(null);
   const libraryScroller = useRef<HTMLDivElement>(null);
   const partyTimer = useRef<number>(undefined);
-
-  useEffect(() => keepDraft(businessId, draft), [businessId, draft]);
 
   // A janela devolve o foco a quem a abriu, que pode ter saído da página: a carta removida, o botão do deck vazio.
   const isDialogOpen = dialog !== null;
@@ -102,30 +96,6 @@ function Builder({ businessId }: { businessId: string }) {
     ],
     [library],
   );
-
-  // O catálogo pode ser recarregado com a página aberta e já não ter uma carta do deck.
-  const known = draft.cards.filter(({ cardId }) => cardIndex.has(cardId));
-  const missing = draft.cards.filter(({ cardId }) => !cardIndex.has(cardId));
-  const pending: PendingLine[] = [
-    ...draft.pendingLines.map((text, position) => ({
-      text,
-      seekable: true,
-      drop: () => setDraft({ ...draft, pendingLines: draft.pendingLines.toSpliced(position, 1) }),
-    })),
-    ...missing.map(({ cardId, quantity }) => ({
-      text: `${quantity} de uma carta que saiu do catálogo (${cardId})`,
-      seekable: false,
-      drop: () => setDraft({ ...draft, cards: draft.cards.filter((card) => card.cardId !== cardId) }),
-    })),
-  ];
-  const pendingLines = pending.map(({ text }) => text);
-  const summary = summaryOf({ cards: known, pendingLines });
-  const lines = known.map(({ cardId, quantity }) => ({ card: cardIndex.get(cardId)!, quantity }));
-  const quantities = new Map(known.map(({ cardId, quantity }) => [cardId, quantity]));
-  const quantityOf = (card: Card) => quantities.get(card.id) ?? 0;
-  const blockOf = (card: Card) => addBlock(summary, card, quantityOf(card));
-  const cover = findCover("", known, coverIndex);
-  const team = teamOf(lines.toSorted((a, b) => b.quantity - a.quantity));
 
   /** No celular, o catálogo aberto por inteiro cobre o deck. */
   function uncoverDeck() {
@@ -242,18 +212,7 @@ function Builder({ businessId }: { businessId: string }) {
         data-snap={sheet.snap}
         className="group isolate flex min-h-0 min-w-0 flex-col overflow-hidden bg-paper max-lg:absolute max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:h-(--sheet) max-lg:rounded-t-3xl max-lg:shadow-[0_-1px_0_var(--color-line),0_-14px_36px_-10px_#16181d4d] lg:relative max-lg:transition-[height] max-lg:duration-300 max-lg:ease-out"
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 100 100"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="5"
-          className={`max-lg:hidden ${styles.watermark}`}
-        >
-          <circle cx="50" cy="50" r="46" />
-          <path d="M4 50h32M64 50h32" />
-          <circle cx="50" cy="50" r="14" />
-        </svg>
+        <Watermark />
         <div className="hidden items-center gap-2 px-2 pt-3 pb-3 lg:flex">
           <h1 className="mr-auto text-3xl font-semibold tracking-tight">Deck Builder</h1>
           {actions}
@@ -295,16 +254,7 @@ function Builder({ businessId }: { businessId: string }) {
           onImport={() => setDialog({ kind: "import" })}
         />
         <div className="hidden shrink-0 flex-wrap items-center gap-2 border-t border-line px-4 py-3 lg:flex [&>.btn-primary]:px-4 max-[1399px]:[&>button]:flex-1">
-          <dl className="mr-auto leading-tight max-[1399px]:w-full">
-            <dt className="text-sm text-ink-soft">Custo das cartas</dt>
-            <dd className="font-semibold tabular-nums">
-              {summary.costCents !== null
-                ? formatCents(summary.costCents)
-                : pendingLines.length > 0
-                  ? "Incompleto"
-                  : "Sem cartas"}
-            </dd>
-          </dl>
+          <DeckCost costCents={summary.costCents} incomplete={pendingLines.length > 0} />
           <TestHandButton {...testHand} />
           {copyButton}
         </div>

@@ -17,7 +17,7 @@ import { UnsavedGuard } from "@/shared/ui/unsaved-guard";
 import { useFocusAfter } from "@/shared/ui/use-focus-after";
 import { canEdit, isPlausibleDay, type SaleDetail } from "../domain/sale";
 import { createSaleAction, editSaleAction } from "../server/actions";
-import { ReloadPage, SaleNotFound } from "./sale-view";
+import { ReloadPage, SaleNotFound } from "./sale-missing";
 
 /** Cria um orçamento ou altera uma encomenda que ainda não foi entregue. */
 export function SaleForm({ sale: loaded }: { sale?: SaleDetail }) {

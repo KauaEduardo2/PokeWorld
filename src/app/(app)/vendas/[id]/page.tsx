@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { requireBusinessContext } from "@/modules/identity/server/context";
 import { listPicks } from "@/modules/sales/server/picking";
-import { findSale } from "@/modules/sales/server/sales";
-import { SaleNotFound, SaleView } from "@/modules/sales/ui/sale-view";
+import { findSale } from "@/modules/sales/server/read-sales";
+import { SaleNotFound } from "@/modules/sales/ui/sale-missing";
+import { SaleView } from "@/modules/sales/ui/sale-view";
 
 export const metadata: Metadata = { title: "Venda" };
 

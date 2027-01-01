@@ -19,7 +19,8 @@ import {
 import { setPick } from "./picking";
 import { businessDay } from "@/shared/date";
 import { recentSince } from "../domain/sale";
-import { changeStatus, createSale, editSale, listOlderSales, swapSalePrint } from "./sales";
+import { listOlderSales } from "./read-sales";
+import { changeStatus, createSale, editSale, swapSalePrint } from "./sales";
 
 export async function createSaleAction(creationKey: string, content: SaleContentInput) {
   return runAction(async (context) =>

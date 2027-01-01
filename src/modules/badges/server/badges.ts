@@ -2,7 +2,7 @@ import "server-only";
 import type { BusinessContext } from "@/modules/identity/server/context";
 import { writeInBusiness } from "@/modules/identity/server/write";
 import { listPicks } from "@/modules/sales/server/picking";
-import { listSales } from "@/modules/sales/server/sales";
+import { listSales } from "@/modules/sales/server/read-sales";
 import { businessDay } from "@/shared/date";
 import { db } from "@/shared/db";
 import {

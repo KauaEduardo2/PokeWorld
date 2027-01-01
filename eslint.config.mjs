@@ -35,6 +35,11 @@ export default defineConfig([
       ],
     },
   },
+  {
+    // Passou disto, o arquivo tem mais de um assunto: divida.
+    files: ["src/**/*.{ts,tsx}"],
+    rules: { "max-lines": ["error", { max: 300, skipBlankLines: true, skipComments: true }] },
+  },
   globalIgnores([
     ".next/**",
     "next-env.d.ts",

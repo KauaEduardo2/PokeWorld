@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireBusinessContext } from "@/modules/identity/server/context";
 import { listPicks } from "@/modules/sales/server/picking";
-import { findSale } from "@/modules/sales/server/sales";
+import { findSale } from "@/modules/sales/server/read-sales";
 import { PickingView } from "@/modules/sales/ui/picking-view";
-import { SaleNotFound } from "@/modules/sales/ui/sale-view";
+import { SaleNotFound } from "@/modules/sales/ui/sale-missing";
 import { listStock } from "@/modules/stock/server/stock";
 
 export const metadata: Metadata = { title: "Montagem" };

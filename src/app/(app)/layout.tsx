@@ -6,7 +6,7 @@ import { SignOutButton } from "@/modules/identity/ui/sign-out-button";
 import { readMascot } from "@/modules/mascot/server/mascot";
 import { MenuPartner } from "@/modules/mascot/ui/partner";
 import { recentSince } from "@/modules/sales/domain/sale";
-import { countOlderSales, listRecentSales } from "@/modules/sales/server/sales";
+import { countOlderSales, listRecentSales } from "@/modules/sales/server/read-sales";
 import { WorkspaceProvider } from "@/modules/workspace/store";
 import { businessDay } from "@/shared/date";
 import { toTable } from "@/shared/table";

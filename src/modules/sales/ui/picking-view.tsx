@@ -30,7 +30,7 @@ import { PickingCard } from "./picking-card";
 import { LeftoversNotice, PendingNotice } from "./picking-notices";
 import { PickingBar } from "./picking-progress";
 import { PickingScene } from "./picking-scene";
-import { ReloadPage } from "./sale-view";
+import { ReloadPage } from "./sale-missing";
 import { SparesDialog } from "./spares-dialog";
 import { usePicks } from "./use-picks";
 
