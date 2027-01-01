@@ -10,7 +10,9 @@ export async function signIn(page: Page, password = testAdmin.password) {
 }
 
 export const violations = async (page: Page) =>
-  (await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`);
+  (await new AxeBuilder({ page }).analyze()).violations.map(
+    (v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`,
+  );
 
 /** Quanto o conteúdo passa da largura, em pixels. */
 export const overflowOf = (box: Locator) => box.evaluate((element) => element.scrollWidth - element.clientWidth);
@@ -29,7 +31,9 @@ export async function checkScreen(page: Page, name: string) {
       window.scrollTo(0, 0);
     });
     const broken = () =>
-      page.evaluate(() => [...document.images].filter((i) => i.offsetParent && !(i.complete && i.naturalWidth)).map((i) => i.src));
+      page.evaluate(() =>
+        [...document.images].filter((i) => i.offsetParent && !(i.complete && i.naturalWidth)).map((i) => i.src),
+      );
     await expect.poll(broken, { timeout: 20_000 }).toEqual([]);
     expect(await overflow(page), `${name} em ${width}`).toBe(0);
     await page.waitForTimeout(900); // fim da animação de entrada, para medir contraste
@@ -48,3 +52,17 @@ export async function loseResponses(page: Page, path: string) {
   });
   return () => page.unroute(path);
 }
+
+/** As cartas do deck aberto no Deck Builder e a contagem delas. */
+export const inDeck = (page: Page) => page.locator("#deck");
+export const deckSize = (page: Page) => page.getByText(/^\d+\/60$/);
+
+const opaquePixel = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNwaDgAAAKEAYEml6crAAAAAElFTkSuQmCC",
+  "base64",
+);
+/** As cartas grandes, que só o desenho da imagem pede, saem daqui: o site de origem lento não reprova um teste nosso. */
+export const serveLargeCards = (page: Page) =>
+  page.route("https://assets.tcgdex.net/**", (route) =>
+    route.fulfill({ contentType: "image/png", headers: { "access-control-allow-origin": "*" }, body: opaquePixel }),
+  );

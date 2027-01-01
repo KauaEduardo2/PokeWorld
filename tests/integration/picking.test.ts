@@ -7,7 +7,8 @@ import type { SaleDetail } from "@/modules/sales/domain/sale";
 import type { SaleContent } from "@/modules/sales/domain/sale-input";
 import { setPickAction, swapPrintAction } from "@/modules/sales/server/actions";
 import { listPicks, setPick } from "@/modules/sales/server/picking";
-import { changeStatus, createSale, editSale, getSale, swapSalePrint } from "@/modules/sales/server/sales";
+import { getSale } from "@/modules/sales/server/read-sales";
+import { changeStatus, createSale, editSale, swapSalePrint } from "@/modules/sales/server/sales";
 import { changeStock, stockOf } from "@/modules/stock/server/stock";
 import { db } from "@/shared/db";
 import { testCatalog } from "../support/catalog";
@@ -25,12 +26,22 @@ const dragapultFull = "sv06-200";
 const dreepy = "sv06-128";
 // A Dreepy está em duas linhas: a lista pede 4.
 const text = "2 Dragapult ex TWM 130\n3 Dreepy TWM 128\n1 Dreepy TWM 128";
-const content = (list = text): SaleContent => ({ deckName: "Dragapult ex", customer: null, dueOn: null, priceCents: 100, notes: "", list: { text: list, choices: {} } });
+const content = (list = text): SaleContent => ({
+  deckName: "Dragapult ex",
+  customer: null,
+  dueOn: null,
+  priceCents: 100,
+  notes: "",
+  list: { text: list, choices: {} },
+});
 async function assemble(context: BusinessContext, list = text) {
   return changeStatus(context, await createSale(context, randomUUID(), content(list)), "assembling");
 }
 const pick = (saleId: number, cardId: string, from: number, to: number) => ({ saleId, cardId, from, to });
-const picked = async (context: BusinessContext) => Object.fromEntries((await listPicks(context)).map(({ saleId, cardId, quantity }) => [`${saleId} ${cardId}`, quantity]));
+const picked = async (context: BusinessContext) =>
+  Object.fromEntries(
+    (await listPicks(context)).map(({ saleId, cardId, quantity }) => [`${saleId} ${cardId}`, quantity]),
+  );
 
 let shop: BusinessContext;
 let sale: SaleDetail;
@@ -52,7 +63,11 @@ describe("separar", () => {
     expect(await setPick(shop, pick(1, dragapult, 0, 1))).toBe(1);
     expect(await setPick(shop, pick(1, dragapult, 1, 0))).toBe(0);
     expect(await picked(shop)).toEqual({ [`1 ${dreepy}`]: 3 });
-    expect([await getSale(shop, 1), await stockOf(shop, [dreepy]), await db.stockMovement.count()]).toEqual([sale, { [dreepy]: 1 }, 1]);
+    expect([await getSale(shop, 1), await stockOf(shop, [dreepy]), await db.stockMovement.count()]).toEqual([
+      sale,
+      { [dreepy]: 1 },
+      1,
+    ]);
   });
   it("recusa mais do que a lista pede e carta que não está nela", async () => {
     await expect(setPick(shop, pick(1, dreepy, 0, 5))).rejects.toThrow(/agora pede 4/);
@@ -74,7 +89,9 @@ describe("separar", () => {
 
 describe("repetição e simultaneidade", () => {
   it("o mesmo envio repetido, até ao mesmo tempo, vale uma vez", async () => {
-    expect(await Promise.all(Array.from({ length: 5 }, () => setPick(shop, pick(1, dreepy, 0, 1))))).toEqual([1, 1, 1, 1, 1]);
+    expect(await Promise.all(Array.from({ length: 5 }, () => setPick(shop, pick(1, dreepy, 0, 1))))).toEqual([
+      1, 1, 1, 1, 1,
+    ]);
     expect(await picked(shop)).toEqual({ [`1 ${dreepy}`]: 1 });
   });
   it("outro aparelho mudou a carta: nada é gravado e volta o número atual", async () => {
@@ -133,23 +150,46 @@ describe("andamento", () => {
 });
 
 describe("troca de versão", () => {
-  const swap = (quantity: number, changes: object = {}) => ({ from: dragapult, to: dragapultFull, quantity, ...changes });
+  const swap = (quantity: number, changes: object = {}) => ({
+    from: dragapult,
+    to: dragapultFull,
+    quantity,
+    ...changes,
+  });
 
   it("divide a linha, mantém o que foi separado e guarda o texto de acordo", async () => {
     await setPick(shop, pick(1, dragapult, 0, 1));
     const swapped = await swapSalePrint(shop, sale, swap(1));
     expect(swapped).toMatchObject({
-      version: sale.version + 1, status: "assembling",
-      list: { text: "1 Dragapult ex TWM 130\n1 Dragapult ex TWM 200\n3 Dreepy TWM 128\n1 Dreepy TWM 128", pendingLines: [], cards: [{ cardId: dragapult, quantity: 1 }, { cardId: dragapultFull, quantity: 1 }, { cardId: dreepy, quantity: 4 }] },
+      version: sale.version + 1,
+      status: "assembling",
+      list: {
+        text: "1 Dragapult ex TWM 130\n1 Dragapult ex TWM 200\n3 Dreepy TWM 128\n1 Dreepy TWM 128",
+        pendingLines: [],
+        cards: [
+          { cardId: dragapult, quantity: 1 },
+          { cardId: dragapultFull, quantity: 1 },
+          { cardId: dreepy, quantity: 4 },
+        ],
+      },
     });
     expect(await picked(shop)).toEqual({ [`1 ${dragapult}`]: 1 });
     // Salvar sem mudar a lista não pode refazê-la.
     expect((await editSale(shop, swapped, content(swapped.list.text))).list).toEqual(swapped.list);
   });
   it("a entrega baixa do estoque a versão trocada", async () => {
-    await changeStock(shop, { key: randomUUID(), reason: "manual", moves: [{ cardId: dragapult, delta: 2 }, { cardId: dragapultFull, delta: 2 }] });
+    await changeStock(shop, {
+      key: randomUUID(),
+      reason: "manual",
+      moves: [
+        { cardId: dragapult, delta: 2 },
+        { cardId: dragapultFull, delta: 2 },
+      ],
+    });
     const swapped = await swapSalePrint(shop, sale, swap(1));
-    await changeStatus(shop, await changeStatus(shop, swapped, "done", { missing: 6 }), "delivered", { moveStock: true });
+    await changeStatus(shop, await changeStatus(shop, swapped, "done", { missing: 6 }), "delivered", {
+      moveStock: true,
+    });
     expect(await stockOf(shop, [dragapult, dragapultFull])).toEqual({ [dragapult]: 1, [dragapultFull]: 1 });
   });
   it("recusa a troca que faria a lista passar do tamanho permitido", async () => {
@@ -175,15 +215,25 @@ describe("isolamento e permissão", () => {
     const other = await createContext("Loja B");
     expect(await listPicks(other)).toEqual([]);
     await expect(setPick(other, pick(1, dreepy, 2, 0))).rejects.toThrow(/não existe/);
-    await expect(swapSalePrint(other, sale, { from: dragapult, to: dragapultFull, quantity: 1 })).rejects.toThrow(/não existe/);
+    await expect(swapSalePrint(other, sale, { from: dragapult, to: dragapultFull, quantity: 1 })).rejects.toThrow(
+      /não existe/,
+    );
     // Com uma venda de mesmo número, cada um mexe só na própria.
     await assemble(other);
     await setPick(other, pick(1, dreepy, 0, 4));
     expect([await picked(shop), await picked(other)]).toEqual([{ [`1 ${dreepy}`]: 2 }, { [`1 ${dreepy}`]: 4 }]);
   });
   it("sem sessão, fora do negócio ou só com leitura, nada é gravado", async () => {
-    const attempt = () => Promise.all([setPickAction(pick(1, dreepy, 0, 1)), swapPrintAction({ id: 1, version: sale.version }, { from: dragapult, to: dragapultFull, quantity: 1 })]);
-    for (const current of [{ status: "signed-out" }, { status: "no-business" }, { status: "ready", business: { ...shop, role: "member" } }]) {
+    const attempt = () =>
+      Promise.all([
+        setPickAction(pick(1, dreepy, 0, 1)),
+        swapPrintAction({ id: 1, version: sale.version }, { from: dragapult, to: dragapultFull, quantity: 1 }),
+      ]);
+    for (const current of [
+      { status: "signed-out" },
+      { status: "no-business" },
+      { status: "ready", business: { ...shop, role: "member" } },
+    ]) {
       session.current = current;
       expect((await attempt()).map((result) => result.ok)).toEqual([false, false]);
     }
@@ -193,8 +243,19 @@ describe("isolamento e permissão", () => {
   });
   it("recusa entrada inválida sem gravar", async () => {
     signIn(shop);
-    for (const wrong of [{ to: -1 }, { to: 1.5 }, { to: 10_000 }, { saleId: 0 }, { cardId: "" }, { cardId: { contains: "" } }, { from: "0" }]) {
-      expect(await setPickAction({ ...pick(1, dreepy, 0, 1), ...wrong } as Parameters<typeof setPickAction>[0]), JSON.stringify(wrong)).toMatchObject({ ok: false });
+    for (const wrong of [
+      { to: -1 },
+      { to: 1.5 },
+      { to: 10_000 },
+      { saleId: 0 },
+      { cardId: "" },
+      { cardId: { contains: "" } },
+      { from: "0" },
+    ]) {
+      expect(
+        await setPickAction({ ...pick(1, dreepy, 0, 1), ...wrong } as Parameters<typeof setPickAction>[0]),
+        JSON.stringify(wrong),
+      ).toMatchObject({ ok: false });
     }
     expect(await picked(shop)).toEqual({});
   });
@@ -204,7 +265,12 @@ describe("regras do próprio banco", () => {
   it("recusa quantidade zero, venda de outro negócio e venda apagada com marcações", async () => {
     const other = await createContext("Loja B");
     const row = { businessId: shop.businessId, saleNumber: 1, cardId: dreepy, quantity: 1 };
-    for (const wrong of [{ quantity: 0 }, { quantity: 10_000 }, { businessId: other.businessId }, { cardId: "nao-existe" }]) {
+    for (const wrong of [
+      { quantity: 0 },
+      { quantity: 10_000 },
+      { businessId: other.businessId },
+      { cardId: "nao-existe" },
+    ]) {
       await expect(db.salePick.create({ data: { ...row, ...wrong } }), JSON.stringify(wrong)).rejects.toThrow();
     }
     await db.salePick.create({ data: row });

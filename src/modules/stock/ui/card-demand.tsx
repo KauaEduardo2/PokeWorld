@@ -47,15 +47,29 @@ export function QuoteNote({ quantity, demand }: DemandProps) {
 export function shortageText(quantity: number, demand: DeckDemand) {
   const { missing } = availability(quantity, demand);
   if (missing === 0) return null;
-  const decks = shortDecks(demand).map(({ sale }) => (sale.customer ? `${sale.deckName} de ${sale.customer}` : sale.deckName));
+  const decks = shortDecks(demand).map(({ sale }) =>
+    sale.customer ? `${sale.deckName} de ${sale.customer}` : sale.deckName,
+  );
   return `${missing === 1 ? "Falta" : "Faltam"} ${copies(missing)} para ${shortList(decks, 2)}.`;
 }
 
 function sellResult(quantity: number, demand: DeckDemand) {
   const { free, missing, miscounted } = availability(quantity, demand);
   const { reserved, packed } = demand;
-  if (miscounted) return { title: "Confira a contagem", figure: "?", detail: `Os decks já levaram ${packed}, e o estoque conta ${quantity}`, color: "text-warning-ink" };
-  if (missing > 0) return { title: missing === 1 ? "Falta" : "Faltam", figure: missing, detail: `Os decks pedem ${reserved}`, color: "text-warning-ink" };
+  if (miscounted)
+    return {
+      title: "Confira a contagem",
+      figure: "?",
+      detail: `Os decks já levaram ${packed}, e o estoque conta ${quantity}`,
+      color: "text-warning-ink",
+    };
+  if (missing > 0)
+    return {
+      title: missing === 1 ? "Falta" : "Faltam",
+      figure: missing,
+      detail: `Os decks pedem ${reserved}`,
+      color: "text-warning-ink",
+    };
   const sell = { title: "Pode vender", figure: free, color: free > 0 ? "text-success-ink" : "" };
   if (reserved === 0) return { ...sell, detail: "Nenhum deck usa" };
   if (free === 0) return { ...sell, detail: "Todas vão para os decks" };
@@ -85,7 +99,9 @@ export function DeckRows({ uses }: { uses: readonly (CardUse & { picked?: number
             <SaleThumb cover={cardIndex.get(sale.coverCardId ?? "")} />
             <span className="min-w-0 flex-1">
               <span className="block leading-tight font-semibold group-hover:underline">{sale.deckName}</span>
-              <span className="mb-1 block text-sm text-ink-soft">{sale.customer ? `para ${sale.customer}` : "Sem cliente"}</span>
+              <span className="mb-1 block text-sm text-ink-soft">
+                {sale.customer ? `para ${sale.customer}` : "Sem cliente"}
+              </span>
               <StatusBadge status={sale.status} />
             </span>
             <span className="text-right tabular-nums">

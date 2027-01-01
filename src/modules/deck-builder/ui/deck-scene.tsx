@@ -22,7 +22,12 @@ function progress(size: number) {
 }
 
 /** `children`: a ação que, no celular, fica na parte de baixo da cena. */
-type DeckSceneProps = { size: number; cover: Card | null; party: { id: number; types: readonly string[] } | null; children?: React.ReactNode };
+type DeckSceneProps = {
+  size: number;
+  cover: Card | null;
+  party: { id: number; types: readonly string[] } | null;
+  children?: React.ReactNode;
+};
 
 /** Topo do deck: o Pokémon principal, quantas cartas já tem e quantas faltam ou sobram. */
 export function DeckScene({ size, cover, party, children }: DeckSceneProps) {
@@ -32,7 +37,12 @@ export function DeckScene({ size, cover, party, children }: DeckSceneProps) {
         <Sky clouds={clouds} className="-z-1" />
         {cover?.energyType && <EnergyMotes key={cover.energyType} types={[cover.energyType]} className="-z-1" />}
         <div className="pointer-events-none absolute inset-y-0 right-0 w-3/5">
-          <DeckArt cover={cover} quality="low" cardClass="top-3 right-4 w-16 rotate-8 lg:top-5 lg:right-6 lg:w-24" pokemonClass={`right-13 bottom-8 size-22 lg:right-20 lg:bottom-2 lg:size-36 ${styles.pokemon}`} />
+          <DeckArt
+            cover={cover}
+            quality="low"
+            cardClass="top-3 right-4 w-16 rotate-8 lg:top-5 lg:right-6 lg:w-24"
+            pokemonClass={`right-13 bottom-8 size-22 lg:right-20 lg:bottom-2 lg:size-36 ${styles.pokemon}`}
+          />
         </div>
         <div className="absolute top-2.5 left-4 text-tone transition-colors duration-500 lg:top-4 lg:left-5.5">
           <p className="text-4xl leading-none font-semibold tracking-[-0.045em] tabular-nums lg:text-6xl">
@@ -41,7 +51,11 @@ export function DeckScene({ size, cover, party, children }: DeckSceneProps) {
             </span>
             <span className="text-xl font-medium lg:text-2xl">/{DECK_SIZE}</span>
           </p>
-          <p className={`mt-0.5 w-max text-sm font-semibold lg:mt-2.5 lg:text-base ${size > DECK_SIZE ? "-ml-1 rounded-full bg-warning-soft px-3 py-1 text-warning-ink" : ""}`}>{progress(size)}</p>
+          <p
+            className={`mt-0.5 w-max text-sm font-semibold lg:mt-2.5 lg:text-base ${size > DECK_SIZE ? "-ml-1 rounded-full bg-warning-soft px-3 py-1 text-warning-ink" : ""}`}
+          >
+            {progress(size)}
+          </p>
         </div>
         {children}
       </Scene>

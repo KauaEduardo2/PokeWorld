@@ -12,7 +12,12 @@ type StockOptionProps = { checked: boolean; onChange: (checked: boolean) => void
 
 const StockOption = ({ checked, onChange, children }: StockOptionProps) => (
   <label className="mt-4 flex min-h-11 cursor-pointer items-center gap-3 font-medium">
-    <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="size-5 shrink-0 accent-ink" />
+    <input
+      type="checkbox"
+      checked={checked}
+      onChange={(event) => onChange(event.target.checked)}
+      className="size-5 shrink-0 accent-ink"
+    />
     {children}
   </label>
 );
@@ -45,7 +50,11 @@ export function TakeFromStock({ cards, checked, onChange }: TakeFromStockProps) 
       <StockOption checked={checked} onChange={onChange}>
         Tirar as cartas do estoque
       </StockOption>
-      {error && <p role="alert" className="text-sm text-danger">Não consegui conferir o estoque. {error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          Não consegui conferir o estoque. {error}
+        </p>
+      )}
       {checked && missing.length > 0 && (
         <div className="panel-warning mt-2">
           <p>{missingCards(missingCopies)} no estoque. Sai só o que houver.</p>
@@ -54,7 +63,11 @@ export function TakeFromStock({ cards, checked, onChange }: TakeFromStockProps) 
             <ul>
               {missing.map((line) => {
                 const card = cardIndex.get(line.cardId);
-                return <li key={line.cardId}>{line.missing} {card ? printName(card) : line.cardId}</li>;
+                return (
+                  <li key={line.cardId}>
+                    {line.missing} {card ? printName(card) : line.cardId}
+                  </li>
+                );
               })}
             </ul>
           </details>
@@ -85,11 +98,17 @@ export function useTakenBySale(saleId: number, delivered: boolean) {
   return { taken: taken ?? 0, error, loading: taken === null && error === null };
 }
 
-type ReturnToStockProps = Omit<StockOptionProps, "children"> & Pick<ReturnType<typeof useTakenBySale>, "taken" | "error">;
+type ReturnToStockProps = Omit<StockOptionProps, "children"> &
+  Pick<ReturnType<typeof useTakenBySale>, "taken" | "error">;
 
 /** Ao cancelar uma venda entregue: as cartas só voltam ao estoque se a pessoa disser que voltaram. */
 export function ReturnToStock({ taken, error, checked, onChange }: ReturnToStockProps) {
-  if (error) return <p role="alert" className="mt-4 text-sm text-danger">Não consegui conferir o estoque. Se cancelar agora, nenhuma carta volta para ele. {error}</p>;
+  if (error)
+    return (
+      <p role="alert" className="mt-4 text-sm text-danger">
+        Não consegui conferir o estoque. Se cancelar agora, nenhuma carta volta para ele. {error}
+      </p>
+    );
   if (taken === 0) return null;
   return (
     <StockOption checked={checked} onChange={onChange}>

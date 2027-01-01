@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { requireBusinessContext } from "@/modules/identity/server/context";
-import { findSale } from "@/modules/sales/server/sales";
+import { findSale } from "@/modules/sales/server/read-sales";
 import { SaleForm } from "@/modules/sales/ui/sale-form";
-import { SaleNotFound } from "@/modules/sales/ui/sale-view";
+import { SaleNotFound } from "@/modules/sales/ui/sale-missing";
 
 export const metadata: Metadata = { title: "Editar venda" };
 

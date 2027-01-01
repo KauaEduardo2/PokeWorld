@@ -26,7 +26,11 @@ export async function requestJson(url: string): Promise<unknown> {
 }
 
 /** Processa a lista com poucos pedidos ao mesmo tempo, mantendo a ordem. */
-export async function mapLimited<Item, Result>(items: readonly Item[], limit: number, run: (item: Item) => Promise<Result>) {
+export async function mapLimited<Item, Result>(
+  items: readonly Item[],
+  limit: number,
+  run: (item: Item) => Promise<Result>,
+) {
   const results = new Array<Result>(items.length);
   let next = 0;
   await Promise.all(

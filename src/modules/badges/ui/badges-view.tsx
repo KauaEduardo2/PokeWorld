@@ -38,8 +38,15 @@ export function BadgesView({ awards, progress }: { awards: readonly Award[]; pro
                   {day ? formatDay(day) : progressText(badge, value)}
                 </p>
                 {!day && badge.goal > 1 && (
-                  <span aria-hidden="true" className="mt-2 h-1.5 w-30 max-w-4/5 overflow-hidden rounded-full" style={{ background: HOLE }}>
-                    <span className="block h-full rounded-full" style={{ background: GOLD, width: `${(value / badge.goal) * 100}%` }} />
+                  <span
+                    aria-hidden="true"
+                    className="mt-2 h-1.5 w-30 max-w-4/5 overflow-hidden rounded-full"
+                    style={{ background: HOLE }}
+                  >
+                    <span
+                      className="block h-full rounded-full"
+                      style={{ background: GOLD, width: `${(value / badge.goal) * 100}%` }}
+                    />
                   </span>
                 )}
               </li>

@@ -23,7 +23,13 @@ export const FlipCard = ({ card, onZoom, faceDown = false }: FlipCardProps) => (
 );
 
 /** `note`: o que dizer embaixo da carta que não ajuda a começar o jogo. */
-type HandCardProps = FlipCardProps & { note?: string; className?: string; style?: React.CSSProperties; "data-hand"?: boolean; "data-drawn"?: boolean };
+type HandCardProps = FlipCardProps & {
+  note?: string;
+  className?: string;
+  style?: React.CSSProperties;
+  "data-hand"?: boolean;
+  "data-drawn"?: boolean;
+};
 
 /** Carta da mão ou comprada, com a etiqueta das que começam o jogo. */
 export function HandCard({ card, onZoom, faceDown, note, className = "", ...item }: HandCardProps) {
@@ -32,8 +38,18 @@ export function HandCard({ card, onZoom, faceDown, note, className = "", ...item
   return (
     <li {...item} className={`relative ${styles.card} ${isBasic ? styles.basic : ""} ${className}`}>
       <FlipCard card={card} onZoom={onZoom} faceDown={faceDown} />
-      <p className={`mt-1.5 min-h-6 text-center text-[13px] leading-6 text-ink-soft lg:mt-2 lg:text-sm ${faceDown ? "invisible" : ""}`}>
-        {label ? <span className={`rounded-full px-2.5 py-0.5 font-semibold text-warning-ink ${isBasic ? "bg-(--gold)" : "bg-warning-soft"}`}>{label}</span> : note}
+      <p
+        className={`mt-1.5 min-h-6 text-center text-[13px] leading-6 text-ink-soft lg:mt-2 lg:text-sm ${faceDown ? "invisible" : ""}`}
+      >
+        {label ? (
+          <span
+            className={`rounded-full px-2.5 py-0.5 font-semibold text-warning-ink ${isBasic ? "bg-(--gold)" : "bg-warning-soft"}`}
+          >
+            {label}
+          </span>
+        ) : (
+          note
+        )}
       </p>
     </li>
   );

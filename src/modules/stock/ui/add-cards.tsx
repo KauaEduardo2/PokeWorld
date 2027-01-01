@@ -7,7 +7,7 @@ import type { ImportedLine } from "@/modules/decks/domain/import-list";
 import { useWorkspace } from "@/modules/workspace/store";
 import { readStockList } from "../domain/read-stock";
 import { PasteDialog } from "./paste-dialog";
-import type { Stock } from "./use-stock";
+import type { Stock } from "@/modules/workspace/use-stock";
 
 type Added = ReadonlyMap<string, number>;
 /** Uma lista colada pode somar centenas de cartas: a faixa mostra só as últimas. */
@@ -121,10 +121,16 @@ export function AddCards({ stock, focused }: { stock: Stock; focused: boolean })
               return (
                 card && (
                   <li key={id} className="w-24">
-                    <button type="button" onClick={() => void add(id, doubt.quantity, text)} className="w-full cursor-pointer rounded-lg text-center text-sm">
+                    <button
+                      type="button"
+                      onClick={() => void add(id, doubt.quantity, text)}
+                      className="w-full cursor-pointer rounded-lg text-center text-sm"
+                    >
                       <CardImage card={card} className="shadow-md" />
                       <span className="mt-1 block">
-                        <span className="sr-only">Somar {doubt.quantity} {card.name} </span>
+                        <span className="sr-only">
+                          Somar {doubt.quantity} {card.name}{" "}
+                        </span>
                         {card.setCode} {card.number}
                       </span>
                     </button>
@@ -147,18 +153,23 @@ function AddedStrip({ added }: { added: Added }) {
   if (added.size === 0) return null;
   return (
     <ul className="mt-3 flex gap-2.5 overflow-x-auto p-1 pb-2" aria-label="Somadas agora" tabIndex={0}>
-      {[...added].reverse().slice(0, SHOWN_ADDED).map(([id, quantity]) => {
-        const card = cardIndex.get(id);
-        return (
-          card && (
-            <li key={id} className="relative w-15 shrink-0">
-              <CardImage card={card} className="shadow-md" />
-              <span className="sr-only">{printName(card)}: </span>
-              <span className="absolute -right-1 -bottom-1 rounded-full bg-ink px-1.5 text-xs font-bold text-white tabular-nums">+{quantity}</span>
-            </li>
-          )
-        );
-      })}
+      {[...added]
+        .reverse()
+        .slice(0, SHOWN_ADDED)
+        .map(([id, quantity]) => {
+          const card = cardIndex.get(id);
+          return (
+            card && (
+              <li key={id} className="relative w-15 shrink-0">
+                <CardImage card={card} className="shadow-md" />
+                <span className="sr-only">{printName(card)}: </span>
+                <span className="absolute -right-1 -bottom-1 rounded-full bg-ink px-1.5 text-xs font-bold text-white tabular-nums">
+                  +{quantity}
+                </span>
+              </li>
+            )
+          );
+        })}
     </ul>
   );
 }

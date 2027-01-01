@@ -7,7 +7,11 @@ const saoPauloDay = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Pa
 /** O dia de hoje para o negócio, no fuso de São Paulo. */
 export const businessDay = (now = new Date()) => saoPauloDay.format(now);
 
-const saoPauloTime = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
+const saoPauloTime = new Intl.DateTimeFormat("pt-BR", {
+  timeZone: "America/Sao_Paulo",
+  hour: "2-digit",
+  minute: "2-digit",
+});
 export const formatTime = (moment: Date) => saoPauloTime.format(moment);
 
 /** Colunas DATE chegam do banco como meia-noite em UTC. */
@@ -20,7 +24,9 @@ export const previousDay = (day: string) => toDay(new Date(dayToDate(day).getTim
 /** Os últimos meses até o de hoje, do mais antigo para o atual, como "2026-12". */
 export function lastMonths(today: string, count: number) {
   const [year = 0, month = 1] = today.split("-").map(Number);
-  return Array.from({ length: count }, (_, index) => new Date(Date.UTC(year, month - count + index, 1)).toISOString().slice(0, 7));
+  return Array.from({ length: count }, (_, index) =>
+    new Date(Date.UTC(year, month - count + index, 1)).toISOString().slice(0, 7),
+  );
 }
 
 /** Primeiro e último dia de um mês, para comparar com dias. O dia 31 serve de teto em qualquer mês. */

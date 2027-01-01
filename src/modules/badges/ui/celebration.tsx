@@ -30,13 +30,27 @@ function describePrize({ fresh: ids }: Prize) {
   const [only] = fresh;
   return fresh.length === 1
     ? { title: `Insígnia ${only!.name}`, text: only!.achieved }
-    : { title: `${fresh.length} insígnias novas`, text: new Intl.ListFormat("pt-BR").format(fresh.map(({ name }) => name)) };
+    : {
+        title: `${fresh.length} insígnias novas`,
+        text: new Intl.ListFormat("pt-BR").format(fresh.map(({ name }) => name)),
+      };
 }
 
-const describeEvolution = (evolution: Evolution) => ({ title: evolutionTitle(evolution), text: `Você já entregou ${deliveriesFor[evolution.to]} decks.` });
+const describeEvolution = (evolution: Evolution) => ({
+  title: evolutionTitle(evolution),
+  text: `Você já entregou ${deliveriesFor[evolution.to]} decks.`,
+});
 
 /** Uma janela só: primeiro as insígnias, depois a evolução. */
-function CelebrationDialog({ occasion, mascot, onClose }: { occasion: Occasion; mascot: Mascot | null; onClose: () => void }) {
+function CelebrationDialog({
+  occasion,
+  mascot,
+  onClose,
+}: {
+  occasion: Occasion;
+  mascot: Mascot | null;
+  onClose: () => void;
+}) {
   const { evolution, fresh } = occasion;
   const [evolving, setEvolving] = useState(fresh.length === 0);
   const [staying, setStaying] = useState(false);
@@ -75,8 +89,22 @@ function CelebrationDialog({ occasion, mascot, onClose }: { occasion: Occasion; 
   return (
     // A chave abre outra janela nativa em cada passo: leva o foco ao botão, e o leitor de tela ouve o que mudou.
     <Dialog key={String(evolving)} label={`${title}. ${text}`} onClose={next} size="narrow">
-      <div className="p-3.5 pb-6 text-center" onKeyDown={stay} onPointerDown={stay} onPointerMove={(event) => (event.movementX || event.movementY) && stay()}>
-        {shown ? <EvolutionParty evolution={shown} text={text} onStart={() => setStarted(true)} /> : <BadgeParty prize={occasion} cheering={evolution ? { id: evolution.id, stage: evolution.from } : mascot} title={title} text={text} />}
+      <div
+        className="p-3.5 pb-6 text-center"
+        onKeyDown={stay}
+        onPointerDown={stay}
+        onPointerMove={(event) => (event.movementX || event.movementY) && stay()}
+      >
+        {shown ? (
+          <EvolutionParty evolution={shown} text={text} onStart={() => setStarted(true)} />
+        ) : (
+          <BadgeParty
+            prize={occasion}
+            cheering={evolution ? { id: evolution.id, stage: evolution.from } : mascot}
+            title={title}
+            text={text}
+          />
+        )}
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           <button type="button" className="btn-primary min-h-12" onClick={next}>
             Continuar
@@ -92,7 +120,17 @@ function CelebrationDialog({ occasion, mascot, onClose }: { occasion: Occasion; 
   );
 }
 
-function BadgeParty({ prize, cheering, title, text }: { prize: Prize; cheering: Mascot | null; title: string; text: string }) {
+function BadgeParty({
+  prize,
+  cheering,
+  title,
+  text,
+}: {
+  prize: Prize;
+  cheering: Mascot | null;
+  title: string;
+  text: string;
+}) {
   const felt = useRef<HTMLUListElement>(null);
   useEffect(() => (felt.current && !prefersCalm() ? animateCelebration(felt.current) : undefined), []);
   return (
@@ -128,7 +166,9 @@ function BadgeParty({ prize, cheering, title, text }: { prize: Prize; cheering: 
         </BadgeCase>
       </div>
       <h2 className="mt-8 text-[27px] leading-tight font-semibold tracking-tight">{title}</h2>
-      <p className={`mt-1.5 px-2 text-balance ${prize.fresh.length === 1 ? "text-ink-soft" : "font-semibold"}`}>{text}</p>
+      <p className={`mt-1.5 px-2 text-balance ${prize.fresh.length === 1 ? "text-ink-soft" : "font-semibold"}`}>
+        {text}
+      </p>
     </>
   );
 }

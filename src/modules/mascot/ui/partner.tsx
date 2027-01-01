@@ -23,11 +23,19 @@ function PartnerButton({ mascot, place, className, children }: PartnerButtonProp
   return (
     <>
       <div className={place}>
-        <button type="button" aria-haspopup="dialog" style={mascot ? partnerTone(mascot.id) : undefined} className={className} onClick={() => setOpen(mascot ? "progress" : "picker")}>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          style={mascot ? partnerTone(mascot.id) : undefined}
+          className={className}
+          onClick={() => setOpen(mascot ? "progress" : "picker")}
+        >
           {children}
         </button>
       </div>
-      {open === "progress" && mascot && <PartnerDialog mascot={mascot} onChange={() => setOpen("picker")} onClose={close} />}
+      {open === "progress" && mascot && (
+        <PartnerDialog mascot={mascot} onChange={() => setOpen("picker")} onClose={close} />
+      )}
       {open === "picker" && <PartnerPicker mascot={mascot} onClose={close} />}
     </>
   );
@@ -75,7 +83,9 @@ export function DashboardPartner({ mascot }: { mascot: Mascot | null }) {
           {mascot && <span className="sr-only">Seu parceiro: </span>}
           {mascot ? formAt(mascot.id, mascot.stage).name : "Escolha seu parceiro"}
         </span>
-        <span className="mt-0.5 block text-[15px] leading-snug text-tone">{mascot ? progressText(mascot, delivered) : "Ele evolui conforme você entrega decks."}</span>
+        <span className="mt-0.5 block text-[15px] leading-snug text-tone">
+          {mascot ? progressText(mascot, delivered) : "Ele evolui conforme você entrega decks."}
+        </span>
         {ratio !== null && (
           <span aria-hidden="true" className="mt-2 block h-[7px] overflow-hidden rounded-full bg-white/75">
             <span className="block h-full rounded-full bg-tone" style={{ width: `${ratio * 100}%` }} />

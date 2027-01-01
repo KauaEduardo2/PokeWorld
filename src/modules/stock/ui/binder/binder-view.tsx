@@ -11,7 +11,7 @@ import { toneOf, toneStyle } from "@/shared/ui/tone";
 import { useUrlFilters } from "@/shared/ui/use-url-filters";
 import { buildBinder, nearestPage, turnFrom, visiblePages, type OwnedCard } from "../../domain/binder";
 import { stockTotals } from "../../domain/stock";
-import { useSavedStock, type StockData } from "../use-stock";
+import { useSavedStock, type StockData } from "@/modules/workspace/use-stock";
 import { BinderBook } from "./binder-book";
 import { BinderCard } from "./binder-card";
 import { BinderHeader } from "./binder-header";
@@ -29,7 +29,10 @@ export function BinderView({ data, releases }: { data: StockData; releases: Read
   const { cards, cardIndex } = useWorkspace();
   const { index } = useSavedStock(data);
   const { values, set, remove } = useUrlFilters(keys);
-  const binder = useMemo(() => buildBinder(cards, index, { order: values.ordem, only: values.mostrar }), [cards, index, values.ordem, values.mostrar]);
+  const binder = useMemo(
+    () => buildBinder(cards, index, { order: values.ordem, only: values.mostrar }),
+    [cards, index, values.ordem, values.mostrar],
+  );
   const { pages, sections, only } = binder;
   const last = pages.length;
   const empty = last === 0;
@@ -39,15 +42,34 @@ export function BinderView({ data, releases }: { data: StockData; releases: Read
   const measured = useTwoPages();
   const two = measured ?? true;
   const stage = useRef<HTMLDivElement>(null);
-  const { binder: book, page, turn, go, jump, step, hold, follow, letGo } = usePageTurn({
+  const {
+    binder: book,
+    page,
+    turn,
+    go,
+    jump,
+    step,
+    hold,
+    follow,
+    letGo,
+  } = usePageTurn({
     // Sem página no endereço, a pessoa acabou de chegar: começa pela capa.
     start: empty || values.pagina ? nearestPage(values.pagina, last) : 0,
     last,
     two,
     onArrive: (arrived) => set("pagina", String(arrived)),
   });
-  const drag = useLeafDrag({ reach: () => book.current!.querySelector<HTMLElement>("[data-side=right]")!.offsetWidth * (two ? 1.7 : 1), hold, follow, letGo });
-  useCoverOpening(book, { closed: page === 0 && turn === null && measured !== null, shown: values.mostrar, onOpen: () => go(1) });
+  const drag = useLeafDrag({
+    reach: () => book.current!.querySelector<HTMLElement>("[data-side=right]")!.offsetWidth * (two ? 1.7 : 1),
+    hold,
+    follow,
+    letGo,
+  });
+  useCoverOpening(book, {
+    closed: page === 0 && turn === null && measured !== null,
+    shown: values.mostrar,
+    onOpen: () => go(1),
+  });
   const [out, setOut] = useState<{ owned: OwnedCard; pocket: HTMLElement } | null>(null);
 
   const seen = visiblePages(page, two, last);
@@ -67,7 +89,11 @@ export function BinderView({ data, releases }: { data: StockData; releases: Read
   const onKey = useEffectEvent((event: KeyboardEvent) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
-    if (document.querySelector("dialog[open]") || (event.target instanceof Element && event.target.closest("select, input"))) return;
+    if (
+      document.querySelector("dialog[open]") ||
+      (event.target instanceof Element && event.target.closest("select, input"))
+    )
+      return;
     event.preventDefault();
     move(event.key === "ArrowRight" ? 1 : -1);
   });
@@ -95,10 +121,30 @@ export function BinderView({ data, releases }: { data: StockData; releases: Read
   return (
     <section style={toneStyle(toneOf(star))}>
       <Scene ball={false} className="flex h-[max(35rem,calc(100dvh-var(--chrome)))] flex-col">
-        <BinderHeader totals={stockTotals(index)} order={values.ordem} sections={sections} only={only} onArrange={arrange} onChoose={choose} />
-        {unknown > 0 && <p className="panel-warning mx-3.5 mt-2 py-2! md:mx-7">{unknown === 1 ? "1 carta ainda não aparece" : `${unknown} cartas ainda não aparecem`} aqui. Recarregue a página.</p>}
+        <BinderHeader
+          totals={stockTotals(index)}
+          order={values.ordem}
+          sections={sections}
+          only={only}
+          onArrange={arrange}
+          onChoose={choose}
+        />
+        {unknown > 0 && (
+          <p className="panel-warning mx-3.5 mt-2 py-2! md:mx-7">
+            {unknown === 1 ? "1 carta ainda não aparece" : `${unknown} cartas ainda não aparecem`} aqui. Recarregue a
+            página.
+          </p>
+        )}
 
-        <div ref={stage} tabIndex={-1} role="group" aria-label="Fichário" data-two={two} className={`${styles.stage} relative min-h-0 flex-1 -outline-offset-4`} {...drag}>
+        <div
+          ref={stage}
+          tabIndex={-1}
+          role="group"
+          aria-label="Fichário"
+          data-two={two}
+          className={`${styles.stage} relative min-h-0 flex-1 -outline-offset-4`}
+          {...drag}
+        >
           {measured !== null && (
             <BinderBook
               ref={book}

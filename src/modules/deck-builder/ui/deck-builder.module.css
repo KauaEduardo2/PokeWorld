@@ -25,7 +25,8 @@
   position: absolute;
   inset: 0;
   border-radius: 4.6% / 3.4%;
-  background: linear-gradient(115deg, transparent 38%, #ffffff8c 48%, #fff6c873 52%, transparent 62%) 130% 0 / 260% 100% no-repeat;
+  background: linear-gradient(115deg, transparent 38%, #ffffff8c 48%, #fff6c873 52%, transparent 62%) 130% 0 / 260% 100%
+    no-repeat;
   pointer-events: none;
 }
 .face:hover::after {

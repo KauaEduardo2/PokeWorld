@@ -9,7 +9,7 @@ import { CardLayers } from "@/modules/catalog/ui/card-layers";
 import { LigaLink } from "@/modules/catalog/ui/liga-link";
 import type { SparePrint } from "@/modules/stock/domain/stock";
 import { MissingTag } from "@/modules/stock/ui/card-demand";
-import { SpareHint } from "@/modules/stock/ui/spare-hint";
+import { SpareHint } from "@/modules/sales/ui/spare-hint";
 import { formatCents } from "@/shared/money";
 import { copies } from "@/shared/text";
 import { Tag } from "@/shared/ui/tag";
@@ -54,17 +54,16 @@ export function ShoppingCard({ item, spares, marks, line, onChange, onOpen }: Sh
         <CardLayers card={card} quantity={missing} />
         <CardImage card={card} className="shadow-md" />
         {line && (
-          <span aria-hidden="true" className="absolute -top-2 -right-2 grid size-8 place-items-center rounded-full bg-tone font-bold text-white">
+          <span
+            aria-hidden="true"
+            className="absolute -top-2 -right-2 grid size-8 place-items-center rounded-full bg-tone font-bold text-white"
+          >
             ✓
           </span>
         )}
       </button>
       <CardCaption card={card} marks={marks} />
-      {missing > 0 ? (
-        <MissingTag missing={missing} needed={needed} />
-      ) : (
-        <Tag tone="success">Não falta mais</Tag>
-      )}
+      {missing > 0 ? <MissingTag missing={missing} needed={needed} /> : <Tag tone="success">Não falta mais</Tag>}
       {missing > 0 && (
         <p className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2 tabular-nums">
           <span className="font-semibold">{formatCents(estimatedCents(item))}</span>
@@ -99,7 +98,12 @@ export function ShoppingCard({ item, spares, marks, line, onChange, onOpen }: Sh
             </button>
           </div>
         ) : (
-          <button type="button" data-buy onClick={() => toggle({ quantity: String(missing), price: "" })} className="btn-secondary w-full">
+          <button
+            type="button"
+            data-buy
+            onClick={() => toggle({ quantity: String(missing), price: "" })}
+            className="btn-secondary w-full"
+          >
             Comprei<span className="sr-only"> {printName(card)}</span>
           </button>
         )}
@@ -109,7 +113,15 @@ export function ShoppingCard({ item, spares, marks, line, onChange, onOpen }: Sh
 }
 
 /** A carta ampliada, com a conta do que falta e as outras versões que a pessoa já tem. */
-export function ShoppingCardDialog({ item, spares, onClose }: { item: ShoppingItem; spares: readonly SparePrint[]; onClose: () => void }) {
+export function ShoppingCardDialog({
+  item,
+  spares,
+  onClose,
+}: {
+  item: ShoppingItem;
+  spares: readonly SparePrint[];
+  onClose: () => void;
+}) {
   const { card, needed, free, missing, uses, held } = item;
   return (
     <CardDialog card={card} onClose={onClose}>
@@ -119,7 +131,8 @@ export function ShoppingCardDialog({ item, spares, onClose }: { item: ShoppingIt
       {uses.length > 0 && (
         <>
           <p className="mt-4">
-            As encomendas pedem {needed}, e você tem {free === 0 ? "nenhuma livre" : free === 1 ? "1 livre" : `${free} livres`}.{" "}
+            As encomendas pedem {needed}, e você tem{" "}
+            {free === 0 ? "nenhuma livre" : free === 1 ? "1 livre" : `${free} livres`}.{" "}
             <strong className="font-semibold">{missing === 1 ? "Falta 1." : `Faltam ${missing}.`}</strong>
           </p>
           <h3 className="mt-5 font-semibold">Quem precisa</h3>
@@ -146,7 +159,10 @@ export function ShoppingCardDialog({ item, spares, onClose }: { item: ShoppingIt
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-sm text-ink-soft">Valem o mesmo no jogo. Para usar, troque a carta na lista da venda: ela sai daqui, e a entrega baixa a carta certa.</p>
+          <p className="mt-2 text-sm text-ink-soft">
+            Valem o mesmo no jogo. Para usar, troque a carta na lista da venda: ela sai daqui, e a entrega baixa a carta
+            certa.
+          </p>
         </>
       )}
       <LigaLink card={card} className="btn-secondary mt-5 self-start" />

@@ -3,7 +3,12 @@ import { exampleCards } from "@tests/support/example/data";
 import { buildCoverIndex, findCover } from "./cover";
 
 const covers = buildCoverIndex(exampleCards);
-const cover = (name: string, cardIds: string[] = []) => findCover(name, cardIds.map((cardId) => ({ cardId, quantity: 1 })), covers)?.nameEn ?? null;
+const cover = (name: string, cardIds: string[] = []) =>
+  findCover(
+    name,
+    cardIds.map((cardId) => ({ cardId, quantity: 1 })),
+    covers,
+  )?.nameEn ?? null;
 
 describe("Pokémon do deck", () => {
   it.each([
@@ -20,10 +25,20 @@ describe("Pokémon do deck", () => {
   });
   it("distingue mega, versões e donos em um catálogo grande", () => {
     const base = exampleCards.find((card) => card.id === "sv06-130")!;
-    const catalog = ["Charizard ex", "Mega Charizard X ex", "Mega Charizard Y ex", "Team Rocket's Mewtwo ex", "Teal Mask Ogerpon ex"].map((nameEn) => ({ ...base, id: nameEn, name: nameEn, nameEn }));
+    const catalog = [
+      "Charizard ex",
+      "Mega Charizard X ex",
+      "Mega Charizard Y ex",
+      "Team Rocket's Mewtwo ex",
+      "Teal Mask Ogerpon ex",
+    ].map((nameEn) => ({ ...base, id: nameEn, name: nameEn, nameEn }));
     const found = (name: string) => findCover(name, [], buildCoverIndex(catalog))?.id;
     expect(["Charizard", "Mega Charizard", "Mega Charizard Y ex", "Mewtwo", "Ogerpon box"].map(found)).toEqual([
-      "Charizard ex", "Mega Charizard X ex", "Mega Charizard Y ex", "Team Rocket's Mewtwo ex", "Teal Mask Ogerpon ex",
+      "Charizard ex",
+      "Mega Charizard X ex",
+      "Mega Charizard Y ex",
+      "Team Rocket's Mewtwo ex",
+      "Teal Mask Ogerpon ex",
     ]);
   });
   it("com dois Pokémon no nome, vale o primeiro", () => {

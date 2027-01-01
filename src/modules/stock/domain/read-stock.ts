@@ -1,6 +1,14 @@
 import type { Card } from "@/modules/catalog/domain/card";
 import { energyKey } from "@/modules/catalog/domain/basic-energy";
-import { isIgnoredLine, isNamed, printKey, SET_CODE, textLines, type ImportedLine, type ListIndex } from "@/modules/decks/domain/import-list";
+import {
+  isIgnoredLine,
+  isNamed,
+  printKey,
+  SET_CODE,
+  textLines,
+  type ImportedLine,
+  type ListIndex,
+} from "@/modules/decks/domain/import-list";
 import { normalizeText } from "@/shared/text";
 
 const QUANTITY = /^(\d{1,3})x?\s+(.+)$/i;
@@ -21,7 +29,15 @@ export const readStockList = (list: string, index: ListIndex): ImportedLine[] =>
 function readStockLine(text: string, index: ListIndex): Omit<ImportedLine, "line" | "raw"> {
   const [, amount, rest = text] = QUANTITY.exec(text) ?? [];
   const quantity = amount === undefined ? 1 : Number(amount);
-  if (quantity === 0) return { quantity: 0, status: "unread", cardId: null, reason: "A quantidade não pode ser zero.", options: [], nameMatches: false };
+  if (quantity === 0)
+    return {
+      quantity: 0,
+      status: "unread",
+      cardId: null,
+      reason: "A quantidade não pode ser zero.",
+      options: [],
+      nameMatches: false,
+    };
 
   const [, name, code = "", number = ""] = PRINT.exec(rest) ?? LETTER_PRINT.exec(rest) ?? [];
   const printed = index.byPrint.get(printKey(code.toUpperCase(), number));
@@ -32,12 +48,34 @@ function readStockLine(text: string, index: ListIndex): Omit<ImportedLine, "line
   const named = cardsNamed(name ?? rest, index);
   if (printed) {
     const reason = `O nome não bate: ${printed.setCode} ${printed.number} é ${printed.name}.`;
-    return { quantity, status: "choose", cardId: null, reason, options: [...new Set([printed, ...named])].map((card) => card.id), nameMatches: false };
+    return {
+      quantity,
+      status: "choose",
+      cardId: null,
+      reason,
+      options: [...new Set([printed, ...named])].map((card) => card.id),
+      nameMatches: false,
+    };
   }
   if (named.length === 0) {
-    return { quantity, status: "not-found", cardId: null, reason: "Não achei esta carta. Confira a sigla e o número no rodapé dela, como TWM 128.", options: [], nameMatches: false };
+    return {
+      quantity,
+      status: "not-found",
+      cardId: null,
+      reason: "Não achei esta carta. Confira a sigla e o número no rodapé dela, como TWM 128.",
+      options: [],
+      nameMatches: false,
+    };
   }
-  return { quantity, status: "choose", cardId: null, reason: "Escolha a versão que você tem.", options: named.map((card) => card.id), nameMatches: true };
+  return {
+    quantity,
+    status: "choose",
+    cardId: null,
+    reason: "Escolha a versão que você tem.",
+    options: named.map((card) => card.id),
+    nameMatches: true,
+  };
 }
 
-const cardsNamed = (name: string, index: ListIndex): readonly Card[] => index.byName.get(normalizeText(name)) ?? index.energies.get(energyKey(name)) ?? [];
+const cardsNamed = (name: string, index: ListIndex): readonly Card[] =>
+  index.byName.get(normalizeText(name)) ?? index.energies.get(energyKey(name)) ?? [];

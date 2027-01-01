@@ -27,7 +27,17 @@ export function TurnBar({ pages, last, sections, canGoBack, canGoOn, onMove }: T
 }
 
 /** Nas pontas continua no caminho do teclado, sem virar: o foco não se perde na última página. */
-function TurnButton({ label, path, disabled, onClick }: { label: string; path: string; disabled: boolean; onClick: () => void }) {
+function TurnButton({
+  label,
+  path,
+  disabled,
+  onClick,
+}: {
+  label: string;
+  path: string;
+  disabled: boolean;
+  onClick: () => void;
+}) {
   return (
     <button
       type="button"
@@ -36,7 +46,16 @@ function TurnButton({ label, path, disabled, onClick }: { label: string; path: s
       onClick={onClick}
       className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full border-[1.5px] border-control bg-white transition-[scale,border-color] duration-150 hover:border-ink active:scale-95 aria-disabled:cursor-default aria-disabled:opacity-45"
     >
-      <svg viewBox="0 0 16 16" className="size-4.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg
+        viewBox="0 0 16 16"
+        className="size-4.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
         <path d={path} />
       </svg>
     </button>

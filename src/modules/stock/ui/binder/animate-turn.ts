@@ -33,7 +33,11 @@ export function animateTurn(binder: HTMLElement, { cover, two, forward }: Turn, 
   const part = (name: string) => binder.querySelector(`[data-${name}]`);
 
   const leaf = binder.querySelector("[data-leaf]")!;
-  add(leaf, [{ transform: "rotateY(0deg)" }, { transform: `rotateY(${end / 2}deg) rotateX(1.2deg)`, offset: 0.5 }, { transform: `rotateY(${end}deg)` }]);
+  add(leaf, [
+    { transform: "rotateY(0deg)" },
+    { transform: `rotateY(${end / 2}deg) rotateX(1.2deg)`, offset: 0.5 },
+    { transform: `rotateY(${end}deg)` },
+  ]);
   add(part("front-shade"), [{ opacity: 0 }, { opacity: 0.75, offset: 0.5 }, { opacity: 0.75 }]);
   add(part("back-shade"), [{ opacity: 0.75 }, { opacity: 0.75, offset: 0.5 }, { opacity: 0 }]);
   add(part("sheen"), [{ opacity: 0 }, { opacity: 1, offset: 0.28 }, { opacity: 0, offset: 0.5 }, { opacity: 0 }]);

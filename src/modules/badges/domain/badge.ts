@@ -18,7 +18,8 @@ export type BadgeFacts = {
 type Measure = { now: number; best: number };
 const same = (value: number): Measure => ({ now: value, best: value });
 
-const deliveredOnly = (sales: readonly Sale[]) => sales.filter((sale): sale is Sale & { deliveredOn: string } => isDelivered(sale) && sale.deliveredOn !== null);
+const deliveredOnly = (sales: readonly Sale[]) =>
+  sales.filter((sale): sale is Sale & { deliveredOn: string } => isDelivered(sale) && sale.deliveredOn !== null);
 const countDelivered = ({ sales }: BadgeFacts) => same(deliveredOnly(sales).length);
 
 const isFullyPicked = (sale: Sale, picks: readonly SalePick[]) =>
@@ -47,21 +48,74 @@ function monthlyProfit({ sales, today }: BadgeFacts): Measure {
 
 const goals = { collection: 500, buyer: 10, punctual: 5, variety: 10, profit: 50_000, champion: 50 };
 
-type Rule = { name: string; how: string; achieved: string; goal: number; money?: true; measure: (facts: BadgeFacts) => Measure };
+type Rule = {
+  name: string;
+  how: string;
+  achieved: string;
+  goal: number;
+  money?: true;
+  measure: (facts: BadgeFacts) => Measure;
+};
 
 /** Na ordem do estojo. A chave vai para o banco: mudar nome ou número não tira insígnia ganha, mas mudar a chave, sim. */
 const rules = {
-  journey: { name: "Primeira Jornada", how: "Entregar o 1º deck", achieved: "Você entregou o 1º deck.", goal: 1, measure: countDelivered },
+  journey: {
+    name: "Primeira Jornada",
+    how: "Entregar o 1º deck",
+    achieved: "Você entregou o 1º deck.",
+    goal: 1,
+    measure: countDelivered,
+  },
   workshop: {
-    name: "Oficina", how: "Concluir um deck com todas as cartas separadas", achieved: "Você concluiu um deck com todas as cartas separadas.", goal: 1,
+    name: "Oficina",
+    how: "Concluir um deck com todas as cartas separadas",
+    achieved: "Você concluiu um deck com todas as cartas separadas.",
+    goal: 1,
     measure: ({ sales, picks }) => same(sales.filter((sale) => isFullyPicked(sale, picks)).length),
   },
-  collection: { name: "Coleção", how: `Ter ${goals.collection} cartas no estoque`, achieved: `Você tem ${goals.collection} cartas no estoque.`, goal: goals.collection, measure: ({ stockCopies }) => same(stockCopies) },
-  buyer: { name: "Comprador", how: `Registrar ${goals.buyer} compras`, achieved: `Você registrou ${goals.buyer} compras.`, goal: goals.buyer, measure: ({ purchases }) => same(purchases) },
-  punctual: { name: "Pontual", how: `Entregar ${goals.punctual} decks seguidos dentro do prazo`, achieved: `Você entregou ${goals.punctual} decks seguidos dentro do prazo.`, goal: goals.punctual, measure: punctuality },
-  variety: { name: "Variedade", how: `Vender ${goals.variety} decks diferentes`, achieved: `Você vendeu ${goals.variety} decks diferentes.`, goal: goals.variety, measure: ({ sales }) => same(bestSellers(sales, "").length) },
-  profit: { name: "Lucro", how: `Lucrar ${formatCents(goals.profit)} em um mês`, achieved: `Você lucrou ${formatCents(goals.profit)} em um mês.`, goal: goals.profit, money: true, measure: monthlyProfit },
-  champion: { name: "Campeão", how: `Entregar ${goals.champion} decks`, achieved: `Você entregou ${goals.champion} decks.`, goal: goals.champion, measure: countDelivered },
+  collection: {
+    name: "Coleção",
+    how: `Ter ${goals.collection} cartas no estoque`,
+    achieved: `Você tem ${goals.collection} cartas no estoque.`,
+    goal: goals.collection,
+    measure: ({ stockCopies }) => same(stockCopies),
+  },
+  buyer: {
+    name: "Comprador",
+    how: `Registrar ${goals.buyer} compras`,
+    achieved: `Você registrou ${goals.buyer} compras.`,
+    goal: goals.buyer,
+    measure: ({ purchases }) => same(purchases),
+  },
+  punctual: {
+    name: "Pontual",
+    how: `Entregar ${goals.punctual} decks seguidos dentro do prazo`,
+    achieved: `Você entregou ${goals.punctual} decks seguidos dentro do prazo.`,
+    goal: goals.punctual,
+    measure: punctuality,
+  },
+  variety: {
+    name: "Variedade",
+    how: `Vender ${goals.variety} decks diferentes`,
+    achieved: `Você vendeu ${goals.variety} decks diferentes.`,
+    goal: goals.variety,
+    measure: ({ sales }) => same(bestSellers(sales, "").length),
+  },
+  profit: {
+    name: "Lucro",
+    how: `Lucrar ${formatCents(goals.profit)} em um mês`,
+    achieved: `Você lucrou ${formatCents(goals.profit)} em um mês.`,
+    goal: goals.profit,
+    money: true,
+    measure: monthlyProfit,
+  },
+  champion: {
+    name: "Campeão",
+    how: `Entregar ${goals.champion} decks`,
+    achieved: `Você entregou ${goals.champion} decks.`,
+    goal: goals.champion,
+    measure: countDelivered,
+  },
 } satisfies Record<string, Rule>;
 
 export type BadgeId = keyof typeof rules;
@@ -69,7 +123,8 @@ export type Badge = Rule & { id: BadgeId };
 export const badges: readonly Badge[] = Object.entries(rules).map(([id, rule]) => ({ ...rule, id: id as BadgeId }));
 export const isBadgeId = (id: string): id is BadgeId => Object.hasOwn(rules, id);
 
-export const earnedBadges = (facts: BadgeFacts): BadgeId[] => badges.filter(({ measure, goal }) => measure(facts).best >= goal).map(({ id }) => id);
+export const earnedBadges = (facts: BadgeFacts): BadgeId[] =>
+  badges.filter(({ measure, goal }) => measure(facts).best >= goal).map(({ id }) => id);
 
 /** Quanto já foi feito de cada uma, sem passar do marco. */
 export type BadgeProgress = Record<BadgeId, number>;

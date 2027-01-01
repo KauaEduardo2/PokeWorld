@@ -32,7 +32,8 @@ export function SparesDialog({ item: { card, needed, picked }, spares, onSwap, o
     <Dialog label="Usar outra versão" onClose={() => !saving && onClose()}>
       <h2 className="text-2xl font-semibold tracking-tight">Usar a versão que você tem?</h2>
       <p className="mt-2 text-ink-soft">
-        {left === 1 ? "Falta" : "Faltam"} {left} de {printName(card)}. A outra versão vale o mesmo no jogo: a lista desta venda passa a pedir a versão escolhida, e a entrega baixa do estoque a carta certa.
+        {left === 1 ? "Falta" : "Faltam"} {left} de {printName(card)}. A outra versão vale o mesmo no jogo: a lista
+        desta venda passa a pedir a versão escolhida, e a entrega baixa do estoque a carta certa.
       </p>
       <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
         {spares.map((spare) => {
@@ -43,7 +44,12 @@ export function SparesDialog({ item: { card, needed, picked }, spares, onSwap, o
               <span className="mt-2 text-sm text-ink-soft">
                 {spare.card.setCode} {spare.card.number}
               </span>
-              <button type="button" aria-disabled={saving} onClick={() => swap(spare.card.id, quantity)} className="btn-primary mt-2 min-h-12 px-3">
+              <button
+                type="button"
+                aria-disabled={saving}
+                onClick={() => swap(spare.card.id, quantity)}
+                className="btn-primary mt-2 min-h-12 px-3"
+              >
                 {saving ? "Salvando" : `Usar ${quantity}`}
                 <span className="sr-only"> de {printName(spare.card)}</span>
               </button>

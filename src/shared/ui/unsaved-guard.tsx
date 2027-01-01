@@ -21,7 +21,8 @@ export function UnsavedGuard({ active }: { active: boolean }) {
     function holdClick(event: MouseEvent) {
       if (!event.isTrusted) return; // clique repetido por este componente, depois da confirmação
       confirmed.current = false;
-      const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("button[data-leaves-page]") : null;
+      const button =
+        event.target instanceof Element ? event.target.closest<HTMLButtonElement>("button[data-leaves-page]") : null;
       if (button) {
         event.preventDefault();
         event.stopPropagation();
@@ -30,7 +31,13 @@ export function UnsavedGuard({ active }: { active: boolean }) {
       }
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const link = event.target instanceof Element ? event.target.closest("a") : null;
-      if (!link || link.target === "_blank" || link.origin !== window.location.origin || link.pathname === window.location.pathname) return;
+      if (
+        !link ||
+        link.target === "_blank" ||
+        link.origin !== window.location.origin ||
+        link.pathname === window.location.pathname
+      )
+        return;
       event.preventDefault(); // o Link do Next desiste de navegar quando o clique já foi impedido
       setDestination(link.pathname + link.search + link.hash);
     }

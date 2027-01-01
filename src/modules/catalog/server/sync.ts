@@ -4,7 +4,14 @@ import { cardImageUrl, isKnownCardImage, limitlessImage } from "@/integrations/c
 import { mapLimited, request } from "@/integrations/http";
 import { artworkIdFor } from "@/integrations/pokeapi/artwork-id";
 import { fetchArtworkIndex } from "@/integrations/pokeapi/artworks";
-import { fetchCards, fetchCardsByMark, fetchSets, type TcgdexBrief, type TcgdexCard, type TcgdexSet } from "@/integrations/tcgdex/client";
+import {
+  fetchCards,
+  fetchCardsByMark,
+  fetchSets,
+  type TcgdexBrief,
+  type TcgdexCard,
+  type TcgdexSet,
+} from "@/integrations/tcgdex/client";
 import type { Card, CardSet, PrismaClient } from "@/generated/prisma/client";
 import { db } from "@/shared/db";
 import { isBasicEnergyName } from "../domain/basic-energy";
@@ -25,8 +32,18 @@ const categories = { Pokemon: "pokemon", Trainer: "trainer", Energy: "energy" } 
  * Prefere a imagem em português, de qualquer fonte, e só depois a em inglês.
  * A TCGdex anuncia algumas que não existem; por isso toda imagem é conferida, menos as já conferidas antes.
  */
-async function findImage(code: string, english: TcgdexBrief, portuguese: TcgdexBrief | undefined, checked: ReadonlySet<string>) {
-  const candidates = [portuguese?.image, limitlessImage(code, english.localId, "PT"), english.image, limitlessImage(code, english.localId, "EN")];
+async function findImage(
+  code: string,
+  english: TcgdexBrief,
+  portuguese: TcgdexBrief | undefined,
+  checked: ReadonlySet<string>,
+) {
+  const candidates = [
+    portuguese?.image,
+    limitlessImage(code, english.localId, "PT"),
+    english.image,
+    limitlessImage(code, english.localId, "EN"),
+  ];
   for (const url of candidates) {
     if (!url) continue;
     if (!isKnownCardImage(url)) throw new Error(`Imagem de fonte não liberada na carta ${english.id}: ${url}`);
@@ -36,7 +53,10 @@ async function findImage(code: string, english: TcgdexBrief, portuguese: TcgdexB
 }
 
 /** Monta o catálogo inteiro na memória. Qualquer falha interrompe tudo, antes de tocar no banco. */
-export async function downloadCatalog(marks: readonly string[], checkedImages: ReadonlySet<string> = new Set()): Promise<Catalog> {
+export async function downloadCatalog(
+  marks: readonly string[],
+  checkedImages: ReadonlySet<string> = new Set(),
+): Promise<Catalog> {
   const [english, portuguese, artworks] = await Promise.all([
     Promise.all(marks.map((mark) => fetchCardsByMark("en", mark))).then((lists) => lists.flat()),
     Promise.all(marks.map((mark) => fetchCardsByMark("pt", mark))).then((lists) => lists.flat()),
@@ -60,9 +80,13 @@ export async function downloadCatalog(marks: readonly string[], checkedImages: R
       },
     ]),
   );
-  const energies = setsEn.filter((set) => ENERGY_SETS.includes(set.id)).flatMap((set) => set.cards.map((card) => energyDetail(card, set)));
+  const energies = setsEn
+    .filter((set) => ENERGY_SETS.includes(set.id))
+    .flatMap((set) => set.cards.map((card) => energyDetail(card, set)));
   const briefEn = new Map([...english, ...setsEn.flatMap((set) => set.cards)].map((card) => [card.id, card]));
-  const briefPt = new Map([...portuguese, ...[...setsPt.values()].flatMap((set) => set.cards)].map((card) => [card.id, card]));
+  const briefPt = new Map(
+    [...portuguese, ...[...setsPt.values()].flatMap((set) => set.cards)].map((card) => [card.id, card]),
+  );
   const all = [...new Map([...details, ...energies].map((card) => [card.id, card])).values()];
   // Pelo nome: a impressão promocional de uma ACE SPEC vem com outra raridade.
   const aceSpecs = new Set(all.filter((card) => card.rarity?.startsWith("ACE SPEC")).map((card) => card.name));
@@ -99,7 +123,13 @@ function gameplayKeyOf(card: TcgdexCard) {
   if (isBasicEnergy(card)) return null;
   const { name, hp, types = [], attacks = [], abilities = [] } = card;
   // Tipo só de Pokémon: nas energias especiais a fonte ora informa, ora não.
-  const rules = [name, hp ?? null, card.category === "Pokemon" ? types : [], attacks.map((attack) => [attack.name ?? null, attack.damage ?? null]), abilities.map((ability) => ability.name ?? null)];
+  const rules = [
+    name,
+    hp ?? null,
+    card.category === "Pokemon" ? types : [],
+    attacks.map((attack) => [attack.name ?? null, attack.damage ?? null]),
+    abilities.map((ability) => ability.name ?? null),
+  ];
   return createHash("sha256").update(JSON.stringify(rules)).digest("hex").slice(0, 16);
 }
 
@@ -109,12 +139,34 @@ const printedTotal = ({ name, cardCount }: TcgdexSet) => (/\bpromos?\b/i.test(na
 /** Expansão sem nenhuma carta em português nem é consultada nesse idioma. */
 function fetchSetsInPortuguese(setIds: readonly string[], portuguese: readonly TcgdexBrief[]) {
   const translated = new Set(portuguese.map((card) => card.id.slice(0, card.id.lastIndexOf("-"))));
-  return fetchSets("pt", setIds.filter((id) => translated.has(id) || ENERGY_SETS.includes(id)));
+  return fetchSets(
+    "pt",
+    setIds.filter((id) => translated.has(id) || ENERGY_SETS.includes(id)),
+  );
 }
 
-const energyDetail = (card: TcgdexBrief, set: TcgdexSet): TcgdexCard => ({ ...card, category: "Energy", set: { id: set.id } });
+const energyDetail = (card: TcgdexBrief, set: TcgdexSet): TcgdexCard => ({
+  ...card,
+  category: "Energy",
+  set: { id: set.id },
+});
 
-const fields = ["setId", "number", "nameEn", "namePt", "category", "regulationMark", "isBasicEnergy", "artworkId", "energyType", "imageUrl", "gameplayKey", "stage", "trainerType", "isAceSpec"] as const;
+const fields = [
+  "setId",
+  "number",
+  "nameEn",
+  "namePt",
+  "category",
+  "regulationMark",
+  "isBasicEnergy",
+  "artworkId",
+  "energyType",
+  "imageUrl",
+  "gameplayKey",
+  "stage",
+  "trainerType",
+  "isAceSpec",
+] as const;
 
 /** Grava só o que mudou, tudo junto ou nada. Carta que não veio fica inativa. */
 export async function saveCatalog({ sets, cards }: Catalog, client: PrismaClient = db) {
@@ -134,14 +186,23 @@ export async function saveCatalog({ sets, cards }: Catalog, client: PrismaClient
 
   await client.$transaction(
     async (transaction) => {
-      for (const { id, ...data } of sets) await transaction.cardSet.upsert({ where: { id }, create: { id, ...data }, update: data });
+      for (const { id, ...data } of sets)
+        await transaction.cardSet.upsert({ where: { id }, create: { id, ...data }, update: data });
       if (created.length > 0) await transaction.card.createMany({ data: created });
-      for (const { id, ...data } of updated) await transaction.card.update({ where: { id }, data: { ...data, active: true } });
-      if (retired.length > 0) await transaction.card.updateMany({ where: { id: { in: retired } }, data: { active: false } });
+      for (const { id, ...data } of updated)
+        await transaction.card.update({ where: { id }, data: { ...data, active: true } });
+      if (retired.length > 0)
+        await transaction.card.updateMany({ where: { id: { in: retired } }, data: { active: false } });
     },
     { timeout: 120_000 },
   );
-  return { total: cards.length, created: created.length, updated: updated.length, retired: retired.length, withoutImage: cards.filter((card) => !card.imageUrl).length };
+  return {
+    total: cards.length,
+    created: created.length,
+    updated: updated.length,
+    retired: retired.length,
+    withoutImage: cards.filter((card) => !card.imageUrl).length,
+  };
 }
 
 export async function syncCatalog() {

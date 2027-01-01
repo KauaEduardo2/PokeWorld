@@ -17,7 +17,7 @@ import { HistoryDialog, StockCardDialog } from "./dialogs";
 import { StockCard } from "./stock-card";
 import { StockScene } from "./stock-scene";
 import { StockTabs } from "./stock-tabs";
-import { useStock, type StockData } from "./use-stock";
+import { useStock, type StockData } from "@/modules/workspace/use-stock";
 
 const keys = ["modo", "busca", "expansao", "categoria", "situacao", "ordem"] as const;
 /** No catálogo inteiro, a ordem natural é a das expansões. */
@@ -41,7 +41,8 @@ export function StockView({ data, picks }: { data: StockData; picks: readonly Sa
   // Dados novos do servidor também a refazem, menos com um erro à vista: a carta dele poderia sumir.
   const { loadedAt } = data;
   const [arranged, setArranged] = useState({ query, loadedAt, stock: stock.index });
-  if (arranged.query !== query || (arranged.loadedAt !== loadedAt && stock.errors.size === 0)) setArranged({ query, loadedAt, stock: stock.index });
+  if (arranged.query !== query || (arranged.loadedAt !== loadedAt && stock.errors.size === 0))
+    setArranged({ query, loadedAt, stock: stock.index });
   const found = useMemo(
     () =>
       filterStock(
@@ -49,12 +50,33 @@ export function StockView({ data, picks }: { data: StockData; picks: readonly Sa
         new Map([...stock.index, ...arranged.stock]),
         neededCopies,
         demands,
-        { search: values.busca, set: values.expansao, category: values.categoria, situation: values.situacao, order: values.ordem },
+        {
+          search: values.busca,
+          set: values.expansao,
+          category: values.categoria,
+          situation: values.situacao,
+          order: values.ordem,
+        },
         { all: adding },
       ),
-    [cards, stock.index, arranged.stock, neededCopies, demands, values.busca, values.expansao, values.categoria, values.situacao, values.ordem, adding],
+    [
+      cards,
+      stock.index,
+      arranged.stock,
+      neededCopies,
+      demands,
+      values.busca,
+      values.expansao,
+      values.categoria,
+      values.situacao,
+      values.ordem,
+      adding,
+    ],
   );
-  const sets = useMemo(() => [["", "Todas"] as const, ...setNames(cards).map((name) => [name, name] as const)], [cards]);
+  const sets = useMemo(
+    () => [["", "Todas"] as const, ...setNames(cards).map((name) => [name, name] as const)],
+    [cards],
+  );
 
   const box = boxCards(cards, stock.index);
   const star = box.find((card) => card.pokemonId !== null);
@@ -75,14 +97,47 @@ export function StockView({ data, picks }: { data: StockData; picks: readonly Sa
       {adding && <AddCards stock={stock} focused={startedEmpty} />}
 
       <div className="flex flex-wrap gap-3">
-        <SearchField key={resetCount} label="Buscar por nome, sigla ou número" defaultValue={values.busca} onChange={(value) => set("busca", value)} />
-        <SelectField label="Expansão" value={values.expansao} onChange={(value) => set("expansao", value)} options={sets} short />
-        {!adding && <SelectField label="Mostrar" value={values.situacao} onChange={(value) => set("situacao", value)} options={situations} />}
-        <SelectField label="Ordem" value={adding && values.ordem === "expansao" ? "" : values.ordem} onChange={(value) => set("ordem", value)} options={adding ? addingOrders : orders} />
+        <SearchField
+          key={resetCount}
+          label="Buscar por nome, sigla ou número"
+          defaultValue={values.busca}
+          onChange={(value) => set("busca", value)}
+        />
+        <SelectField
+          label="Expansão"
+          value={values.expansao}
+          onChange={(value) => set("expansao", value)}
+          options={sets}
+          short
+        />
+        {!adding && (
+          <SelectField
+            label="Mostrar"
+            value={values.situacao}
+            onChange={(value) => set("situacao", value)}
+            options={situations}
+          />
+        )}
+        <SelectField
+          label="Ordem"
+          value={adding && values.ordem === "expansao" ? "" : values.ordem}
+          onChange={(value) => set("ordem", value)}
+          options={adding ? addingOrders : orders}
+        />
       </div>
       <div className="mt-3 mb-8 flex flex-wrap items-center gap-x-5">
-        <CategoryTabs label="Tipo de carta" value={values.categoria} onChange={(key) => set("categoria", key)} className="-ml-1" />
-        <ResultCount count={found.length} one="carta diferente" many="cartas diferentes" onClear={filtered ? () => remove("busca", "expansao", "categoria", "situacao") : undefined} />
+        <CategoryTabs
+          label="Tipo de carta"
+          value={values.categoria}
+          onChange={(key) => set("categoria", key)}
+          className="-ml-1"
+        />
+        <ResultCount
+          count={found.length}
+          one="carta diferente"
+          many="cartas diferentes"
+          onClear={filtered ? () => remove("busca", "expansao", "categoria", "situacao") : undefined}
+        />
       </div>
 
       {found.length > 0 ? (
@@ -90,7 +145,16 @@ export function StockView({ data, picks }: { data: StockData; picks: readonly Sa
           {(visible) => (
             <ul className="-mb-8 grid grid-cols-2 gap-x-6 pr-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
               {visible.map((card) => (
-                <StockCard key={card.id} card={card} stock={stock} demand={demandOf(card.id)} before={copiesOf(arranged.stock, card.id)} marks={marks} fade={!adding} onOpen={() => setOpenId(card.id)} />
+                <StockCard
+                  key={card.id}
+                  card={card}
+                  stock={stock}
+                  demand={demandOf(card.id)}
+                  before={copiesOf(arranged.stock, card.id)}
+                  marks={marks}
+                  fade={!adding}
+                  onOpen={() => setOpenId(card.id)}
+                />
               ))}
             </ul>
           )}

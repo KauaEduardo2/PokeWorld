@@ -18,7 +18,9 @@ export function shortDecks({ decks }: DeckDemand) {
 
 /** O que a lista pede ou, se for mais, o que já foi separado: a sobra de uma lista que mudou só fica livre ao sair do deck. */
 const heldCopies = (listed: PickIndex, packed: PickIndex): PickIndex =>
-  new Map([...listed, ...packed].map(([cardId]) => [cardId, Math.max(listed.get(cardId) ?? 0, packed.get(cardId) ?? 0)]));
+  new Map(
+    [...listed, ...packed].map(([cardId]) => [cardId, Math.max(listed.get(cardId) ?? 0, packed.get(cardId) ?? 0)]),
+  );
 
 /**
  * O que as encomendas querem de cada carta. Em montagem o deck segura a lista inteira, separada ou não: vender o que falta
@@ -28,12 +30,27 @@ export function cardDemands(sales: readonly Sale[], picks: readonly SalePick[]):
   const decks = sales.filter(({ status }) => status === "assembling" || status === "done");
   const packed = new Map(decks.map((sale) => [sale.id, copiesInDeck(sale, picks)]));
   const held = usesByCard(decks, (sale) => heldCopies(listedCopies(sale), packed.get(sale.id)!));
-  const quoted = usesByCard(sales.filter(({ status }) => status === "quote"), listedCopies);
+  const quoted = usesByCard(
+    sales.filter(({ status }) => status === "quote"),
+    listedCopies,
+  );
   return new Map(
     [...held, ...quoted].map(([cardId]) => {
-      const uses = (held.get(cardId) ?? []).map((use) => ({ ...use, picked: packed.get(use.sale.id)!.get(cardId) ?? 0 }));
+      const uses = (held.get(cardId) ?? []).map((use) => ({
+        ...use,
+        picked: packed.get(use.sale.id)!.get(cardId) ?? 0,
+      }));
       const quotes = quoted.get(cardId) ?? [];
-      return [cardId, { reserved: countCopies(uses), packed: uses.reduce((sum, { picked }) => sum + picked, 0), quoted: countCopies(quotes), decks: uses, quotes }];
+      return [
+        cardId,
+        {
+          reserved: countCopies(uses),
+          packed: uses.reduce((sum, { picked }) => sum + picked, 0),
+          quoted: countCopies(quotes),
+          decks: uses,
+          quotes,
+        },
+      ];
     }),
   );
 }

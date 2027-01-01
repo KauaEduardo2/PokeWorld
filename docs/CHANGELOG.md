@@ -6,6 +6,8 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Corrigido
 
+- 2027-01-01: depois de cancelar uma venda ou mudar a situação dela, o foco do teclado podia se perder; agora ele espera a tela mudar.
+- 2027-01-01: "Limpar filtros" perdia o foco e podia apagar o que a pessoa começava a digitar na busca logo em seguida. Vale para Vendas, Cartas, Estoque e Compras.
 - 2026-12-31: em campo estreito, a opção comprida de um dropdown passava por baixo da seta.
 - 2026-12-31: com Esc repetido, o navegador fechava uma janela que ainda estava salvando, e um erro passava sem ser visto. Vale para todas as janelas.
 - 2026-12-30: os dropdowns abriam para cima mesmo com lugar abaixo.
@@ -15,6 +17,8 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Alterado
 
+- 2027-01-01: as páginas carregam só as encomendas abertas e os últimos 6 meses de vendas; as antigas vêm quando o filtro pede (039).
+- 2027-01-01: código formatado com o Prettier, camadas conferidas por teste e testes de navegador divididos por assunto (040).
 - 2027-01-01: novo visual da tela de entrar: seis Pokémon chegam a um campo que muda com a hora, viram-se enquanto a senha é digitada e pulam ao toque; a tela "Sem negócio" usa o mesmo campo, parado (038).
 - 2026-12-31: o Pokémon do canto do menu deixa de mudar com o deck mais vendido e passa a ser o parceiro escolhido (035).
 - 2026-12-31: a janela da carta no Estoque foi redesenhada: carta no centro, quantas há e quantas dá para vender dos lados, decks, orçamentos e histórico embaixo.
@@ -25,6 +29,9 @@ Mudanças relevantes, mais recente primeiro. Categorias: Adicionado, Alterado, C
 
 ### Adicionado
 
+- 2027-01-01: cópia diária do banco ao abrir o sistema, conferida por restauração, e comando para restaurar (041).
+- 2027-01-01: verificações automáticas no GitHub, ainda sem a primeira execução (040).
+- 2027-01-01: README do projeto, com imagens das telas em `docs/images`, feitas com os dados fictícios dos testes.
 - 2026-12-31: fichário: as cartas do estoque em páginas de nove bolsos, que viram por botão, teclado ou dedo, organizadas por expansão, tipo ou custo, com a logo da expansão escolhida e a carta ampliada ao tocar (037).
 - 2026-12-31: "Testar mão" no Deck Builder: embaralha o deck de 60 cartas, mostra as 7 da mão inicial e os 6 prêmios, compra as próximas e diz a chance exata de sair sem Pokémon Básico (036).
 - 2026-12-31: Pokémon parceiro: escolhido em uma lista de oito, evolui com 10 e com 30 decks entregues, com uma animação que aparece uma vez só, e comemora junto as insígnias novas (035).

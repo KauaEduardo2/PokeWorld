@@ -19,7 +19,9 @@ async function check(name: string, context: BusinessContext, reward: (context: B
  * `runAction` para o que pode completar uma insígnia ou fazer o parceiro evoluir. Só confere depois que a gravação terminou,
  * cada um por si. O que falhar sai na próxima conferência, se o que o completou ainda valer.
  */
-export async function runRewardedAction<Value>(action: (context: BusinessContext) => Promise<Value>): Promise<ActionResult<Value>> {
+export async function runRewardedAction<Value>(
+  action: (context: BusinessContext) => Promise<Value>,
+): Promise<ActionResult<Value>> {
   let earned = false;
   const result = await runAction(async (context) => {
     const value = await action(context);

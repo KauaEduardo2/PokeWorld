@@ -21,7 +21,11 @@ export function FormField({ label, hint, error, className, children }: FormField
       </label>
       {children({ id, "aria-describedby": message ? messageId : undefined, "aria-invalid": error ? true : undefined })}
       {message && (
-        <p id={messageId} role={error ? "alert" : undefined} className={`mt-1.5 text-sm ${error ? "text-danger" : "text-ink-soft"}`}>
+        <p
+          id={messageId}
+          role={error ? "alert" : undefined}
+          className={`mt-1.5 text-sm ${error ? "text-danger" : "text-ink-soft"}`}
+        >
           {message}
         </p>
       )}

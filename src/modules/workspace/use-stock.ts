@@ -2,13 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
-import { send } from "@/modules/workspace/store";
+import { send } from "./store";
 import { without } from "@/shared/map";
 import { useRefreshIfStale } from "@/shared/ui/use-refresh-if-stale";
 import { useSaveOnLeave } from "@/shared/ui/use-save-on-leave";
-import { copiesOf, type Balance, type StockIndex, type StockItem } from "../domain/stock";
-import type { StockChange } from "../domain/stock-input";
-import { changeStockAction } from "../server/actions";
+import { copiesOf, type Balance, type StockIndex, type StockItem } from "@/modules/stock/domain/stock";
+import type { StockChange } from "@/modules/stock/domain/stock-input";
+import { changeStockAction } from "@/modules/stock/server/actions";
 
 /** `loadedAt`: hora do servidor antes da leitura; o que foi gravado aqui depois dela ainda não está nos dados. */
 export type StockData = { items: StockItem[]; loadedAt: number };
@@ -25,14 +25,24 @@ export function useSavedStock({ items, loadedAt }: StockData) {
   useRefreshIfStale(loadedAt);
   const [saved, setSaved] = useState<StockIndex>(new Map());
   const index: StockIndex = useMemo(
-    () => new Map([...items.map(({ cardId, ...item }) => [cardId, item] as const), ...[...saved].filter(([, { movedAt }]) => movedAt >= loadedAt)]),
+    () =>
+      new Map([
+        ...items.map(({ cardId, ...item }) => [cardId, item] as const),
+        ...[...saved].filter(([, { movedAt }]) => movedAt >= loadedAt),
+      ]),
     [items, loadedAt, saved],
   );
 
   return {
     index,
     keep: (balances: readonly Balance[], savedAt: number) =>
-      setSaved((current) => new Map([...current, ...balances.map(({ cardId, quantity }) => [cardId, { quantity, movedAt: savedAt }] as const)])),
+      setSaved(
+        (current) =>
+          new Map([
+            ...current,
+            ...balances.map(({ cardId, quantity }) => [cardId, { quantity, movedAt: savedAt }] as const),
+          ]),
+      ),
   };
 }
 
@@ -51,14 +61,17 @@ export function useStock(data: StockData) {
 
   const index: StockIndex = useMemo(() => {
     const current = new Map(saved);
-    for (const [cardId, { delta, movedAt }] of pending) current.set(cardId, { quantity: Math.max(0, copiesOf(current, cardId) + delta), movedAt });
+    for (const [cardId, { delta, movedAt }] of pending)
+      current.set(cardId, { quantity: Math.max(0, copiesOf(current, cardId) + delta), movedAt });
     return current;
   }, [saved, pending]);
 
   function addPending(cardId: string, delta: number) {
     setPending((current) => {
       const total = (current.get(cardId)?.delta ?? 0) + delta;
-      return total === 0 ? without(current, cardId) : new Map(current).set(cardId, { delta: total, movedAt: Date.now() });
+      return total === 0
+        ? without(current, cardId)
+        : new Map(current).set(cardId, { delta: total, movedAt: Date.now() });
     });
   }
 
@@ -86,7 +99,12 @@ export function useStock(data: StockData) {
       return;
     }
     Object.assign(waiting, { delta: 0, expected: undefined, sending: true });
-    const error = await submit({ key: crypto.randomUUID(), reason: expected === undefined ? "manual" : "count", moves: [{ cardId, delta }], expected });
+    const error = await submit({
+      key: crypto.randomUUID(),
+      reason: expected === undefined ? "manual" : "count",
+      moves: [{ cardId, delta }],
+      expected,
+    });
     waiting.sending = false;
     if (error === null) {
       addPending(cardId, -delta);
@@ -121,10 +139,17 @@ export function useStock(data: StockData) {
 
   /** Grava várias cartas de uma vez e só então as mostra. Devolve o motivo quando não consegue. */
   async function add(reason: "manual" | "list", cards: readonly { cardId: string; quantity: number }[]) {
-    const entry = cards.map(({ cardId, quantity }) => `${quantity} ${cardId}`).toSorted().join();
+    const entry = cards
+      .map(({ cardId, quantity }) => `${quantity} ${cardId}`)
+      .toSorted()
+      .join();
     const before = failed.current.get(entry);
     const key = before && Date.now() - before.at < RETRY_MS ? before.key : crypto.randomUUID();
-    const error = await submit({ key, reason, moves: cards.map(({ cardId, quantity }) => ({ cardId, delta: quantity })) });
+    const error = await submit({
+      key,
+      reason,
+      moves: cards.map(({ cardId, quantity }) => ({ cardId, delta: quantity })),
+    });
     if (error === null) failed.current.delete(entry);
     else failed.current.set(entry, { key, at: Date.now() });
     return error;

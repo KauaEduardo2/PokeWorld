@@ -49,29 +49,44 @@ export function PartnerPicker({ mascot, onClose }: { mascot: Mascot | null; onCl
           <h2 className="absolute top-5 left-6 text-[22px] font-semibold tracking-tight">{title}</h2>
           <div className={styles.stage}>
             {/* A chave refaz a entrada a cada Pokémon. */}
-            <div key={chosen} className={`${styles.current} ${stage === 3 ? styles.final : ""}`} style={{ "--grow": growth[stage] } as React.CSSProperties}>
+            <div
+              key={chosen}
+              className={`${styles.current} ${stage === 3 ? styles.final : ""}`}
+              style={{ "--grow": growth[stage] } as React.CSSProperties}
+            >
               <MascotArt form={form} size={250} className="aspect-square w-full" />
             </div>
             <ul className={styles.next}>
-              {stages.filter((step) => step > stage).map((step) => (
-                <li key={step}>
-                  <MascotArt form={formAt(chosen, step)} size={92} look="hidden" className="mx-auto size-21" />
-                  <span className="sr-only">Próxima forma com </span>
-                  {deliveriesFor[step]} entregas
-                </li>
-              ))}
+              {stages
+                .filter((step) => step > stage)
+                .map((step) => (
+                  <li key={step}>
+                    <MascotArt form={formAt(chosen, step)} size={92} look="hidden" className="mx-auto size-21" />
+                    <span className="sr-only">Próxima forma com </span>
+                    {deliveriesFor[step]} entregas
+                  </li>
+                ))}
             </ul>
           </div>
         </Scene>
         <div className="px-4 pt-4 pb-5 md:p-6">
           <p className="text-[17px] leading-snug">
-            {mascot ? "O progresso é das suas entregas: trocar não perde nada." : `Ele evolui com ${deliveriesFor[2]} e com ${deliveriesFor[3]} decks entregues. Dá para trocar quando quiser.`}
+            {mascot
+              ? "O progresso é das suas entregas: trocar não perde nada."
+              : `Ele evolui com ${deliveriesFor[2]} e com ${deliveriesFor[3]} decks entregues. Dá para trocar quando quiser.`}
           </p>
           <fieldset className="mt-3.5 grid grid-cols-4 gap-1.5 max-[359px]:-mx-1.5 max-[359px]:gap-1 md:gap-2">
             <legend className="sr-only">Pokémon</legend>
             {partnerIds.map((id) => (
               <label key={id} className={styles.option}>
-                <input ref={id === chosen ? current : undefined} type="radio" name="partner" value={id} checked={id === chosen} onChange={() => !saving && setChosen(id)} />
+                <input
+                  ref={id === chosen ? current : undefined}
+                  type="radio"
+                  name="partner"
+                  value={id}
+                  checked={id === chosen}
+                  onChange={() => !saving && setChosen(id)}
+                />
                 <MascotArt form={formAt(id, 1)} size={76} className="mx-auto mb-1 h-17 w-full md:h-19" />
                 {formAt(id, 1).name}
               </label>

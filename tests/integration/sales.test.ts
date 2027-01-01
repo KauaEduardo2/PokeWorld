@@ -4,9 +4,16 @@ import { loadCatalog } from "@/modules/catalog/server/catalog";
 import { setCardCost } from "@/modules/catalog/server/costs";
 import { saveCatalog } from "@/modules/catalog/server/sync";
 import type { BusinessContext } from "@/modules/identity/server/context";
-import { periodTotals } from "@/modules/sales/domain/sale";
+import { isOlder, periodTotals, recentSince } from "@/modules/sales/domain/sale";
 import { saleContentSchema, type SaleContent } from "@/modules/sales/domain/sale-input";
-import { changeStatus, createSale, editSale, getSale, listSales } from "@/modules/sales/server/sales";
+import {
+  countOlderSales,
+  getSale,
+  listOlderSales,
+  listRecentSales,
+  listSales,
+} from "@/modules/sales/server/read-sales";
+import { changeStatus, createSale, editSale } from "@/modules/sales/server/sales";
 import { businessDay, dayToDate } from "@/shared/date";
 import { db } from "@/shared/db";
 import { testCatalog } from "../support/catalog";
@@ -15,12 +22,18 @@ import { createContext, resetTestDatabase } from "../support/database";
 const dragapult = "sv06-130";
 const dreepy = "sv06-128";
 const content = (changes: Partial<SaleContent> = {}): SaleContent => ({
-  deckName: "Dragapult ex", customer: "Ana", dueOn: "2027-01-05", priceCents: 10000, notes: "Em mãos",
+  deckName: "Dragapult ex",
+  customer: "Ana",
+  dueOn: "2027-01-05",
+  priceCents: 10000,
+  notes: "Em mãos",
   list: { text: "Pokémon: 2\n2 Dragapult ex TWM 130\n3 Dreepy TWM 128\n1 Dreepy TWM 128", choices: {} },
   ...changes,
 });
-const create = (context: BusinessContext, changes?: Partial<SaleContent>) => createSale(context, randomUUID(), content(changes));
-const costOf = async (context: BusinessContext, cardId: string) => (await loadCatalog(context)).cards.find((card) => card.id === cardId)?.costCents;
+const create = (context: BusinessContext, changes?: Partial<SaleContent>) =>
+  createSale(context, randomUUID(), content(changes));
+const costOf = async (context: BusinessContext, cardId: string) =>
+  (await loadCatalog(context)).cards.find((card) => card.id === cardId)?.costCents;
 
 /** Leva uma venda com custos completos até "concluído". */
 async function readyToDeliver(context: BusinessContext) {
@@ -62,8 +75,22 @@ describe("criação e edição", () => {
   it("devolve do banco exatamente o que foi salvo", async () => {
     const saved = await create(shop);
     expect(saved).toMatchObject({
-      id: 1, version: 1, status: "quote", quotedOn: businessDay(), deliveredOn: null, coverCardId: dragapult, soldCostCents: null, ...content(),
-      list: { ...content().list, cards: [{ cardId: dragapult, quantity: 2 }, { cardId: dreepy, quantity: 4 }], pendingLines: [] },
+      id: 1,
+      version: 1,
+      status: "quote",
+      quotedOn: businessDay(),
+      deliveredOn: null,
+      coverCardId: dragapult,
+      soldCostCents: null,
+      ...content(),
+      list: {
+        ...content().list,
+        cards: [
+          { cardId: dragapult, quantity: 2 },
+          { cardId: dreepy, quantity: 4 },
+        ],
+        pendingLines: [],
+      },
     });
     expect(await getSale(shop, 1)).toEqual(saved);
     expect(await listSales(shop)).toMatchObject([{ id: 1, list: { cards: saved.list.cards, pendingLines: [] } }]);
@@ -71,10 +98,18 @@ describe("criação e edição", () => {
   it("guarda pendências, linhas não entendidas e a escolha da pessoa", async () => {
     const text = "3 Boss's Orders PAL 172\nlinha solta";
     const pending = await create(shop, { list: { text, choices: {} } });
-    expect(pending.list).toEqual({ text, choices: {}, cards: [], pendingLines: ["3 Boss's Orders PAL 172", "linha solta"] });
+    expect(pending.list).toEqual({
+      text,
+      choices: {},
+      cards: [],
+      pendingLines: ["3 Boss's Orders PAL 172", "linha solta"],
+    });
     const choices = { "3 Boss's Orders PAL 172": "me01-114" };
     const chosen = await editSale(shop, pending, content({ list: { text, choices } }));
-    expect(chosen).toMatchObject({ version: 2, list: { choices, cards: [{ cardId: "me01-114", quantity: 3 }], pendingLines: ["linha solta"] } });
+    expect(chosen).toMatchObject({
+      version: 2,
+      list: { choices, cards: [{ cardId: "me01-114", quantity: 3 }], pendingLines: ["linha solta"] },
+    });
   });
   it("não aceita do navegador uma carta que a linha não permite", async () => {
     const text = "3 Boss's Orders PAL 172";
@@ -88,15 +123,24 @@ describe("criação e edição", () => {
   it("o mesmo envio repetido não cria outra venda", async () => {
     const key = randomUUID();
     const twice = await Promise.all([createSale(shop, key, content()), createSale(shop, key, content())]);
-    expect(twice.map(({ id, version }) => [id, version])).toEqual([[1, 1], [1, 1]]);
+    expect(twice.map(({ id, version }) => [id, version])).toEqual([
+      [1, 1],
+      [1, 1],
+    ]);
     // A resposta se perdeu e a pessoa corrigiu o valor antes de salvar de novo.
-    expect(await createSale(shop, key, content({ priceCents: 12000 }))).toMatchObject({ id: 1, version: 2, priceCents: 12000 });
+    expect(await createSale(shop, key, content({ priceCents: 12000 }))).toMatchObject({
+      id: 1,
+      version: 2,
+      priceCents: 12000,
+    });
     await expect(createSale(shop, key, content({ priceCents: 1 }))).rejects.toThrow(/já foi criada, com o número 1/);
     expect(await db.sale.count()).toBe(1);
   });
   it("uma aba antiga não passa por cima da edição mais nova", async () => {
     const seen = await create(shop);
-    const results = await Promise.allSettled([1000, 2000].map((priceCents) => editSale(shop, seen, content({ priceCents }))));
+    const results = await Promise.allSettled(
+      [1000, 2000].map((priceCents) => editSale(shop, seen, content({ priceCents }))),
+    );
     expect(results.map((result) => result.status).toSorted()).toEqual(["fulfilled", "rejected"]);
     expect((await getSale(shop, 1))?.version).toBe(2);
   });
@@ -108,7 +152,9 @@ describe("criação e edição", () => {
   });
   it("depois de uma rotação, mudar só o cliente não mexe nas cartas já definidas", async () => {
     const seen = await create(shop);
-    const rotation = await db.formatRotation.create({ data: { effectiveFrom: dayToDate("2026-06-01"), sourceUrl: "teste", marks: { create: [{ mark: "J" }] } } });
+    const rotation = await db.formatRotation.create({
+      data: { effectiveFrom: dayToDate("2026-06-01"), sourceUrl: "teste", marks: { create: [{ mark: "J" }] } },
+    });
     try {
       const edited = await editSale(shop, seen, content({ customer: "Bia" }));
       expect(edited).toMatchObject({ customer: "Bia", coverCardId: dragapult, list: seen.list });
@@ -130,7 +176,14 @@ describe("criação e edição", () => {
   it("recusa conteúdo inválido", () => {
     // Sem este controle, uma base inválida faria todos os casos passarem.
     expect(saleContentSchema.safeParse({ ...content(), customer: "" }).success).toBe(true);
-    for (const wrong of [{ priceCents: -1 }, { priceCents: 1.5 }, { deckName: "  " }, { dueOn: "2026-02-30" }, { dueOn: "0026-12-01" }, { list: { text: "x".repeat(10_001), choices: {} } }]) {
+    for (const wrong of [
+      { priceCents: -1 },
+      { priceCents: 1.5 },
+      { deckName: "  " },
+      { dueOn: "2026-02-30" },
+      { dueOn: "0026-12-01" },
+      { list: { text: "x".repeat(10_001), choices: {} } },
+    ]) {
       expect(saleContentSchema.safeParse({ ...content(), customer: "", ...wrong }).success).toBe(false);
     }
   });
@@ -139,7 +192,11 @@ describe("criação e edição", () => {
 describe("entrega", () => {
   it("congela nome e custo; mudar a carta depois não altera a venda", async () => {
     const delivered = await changeStatus(shop, await readyToDeliver(shop), "delivered");
-    expect(delivered).toMatchObject({ status: "delivered", deliveredOn: businessDay(), soldCostCents: 2 * 1850 + 4 * 90 });
+    expect(delivered).toMatchObject({
+      status: "delivered",
+      deliveredOn: businessDay(),
+      soldCostCents: 2 * 1850 + 4 * 90,
+    });
 
     await setCardCost(shop, dragapult, 9999);
     await db.card.update({ where: { id: dragapult }, data: { namePt: "Outro nome", active: false } });
@@ -147,7 +204,11 @@ describe("entrega", () => {
     const sales = await listSales(shop);
     expect(sales).toMatchObject([{ soldCostCents: 4060, list: null }]);
     // Conta feita à mão: 100,00 - (2 x 18,50 + 4 x 0,90) = 59,40.
-    expect(periodTotals(sales, businessDay(), businessDay())).toEqual({ revenueCents: 10000, cardCostCents: 4060, salesCount: 1 });
+    expect(periodTotals(sales, businessDay(), businessDay())).toEqual({
+      revenueCents: 10000,
+      cardCostCents: 4060,
+      salesCount: 1,
+    });
     // A carta saiu de uso, mas a venda antiga ainda precisa dela.
     expect((await loadCatalog(shop)).cards.some((card) => card.id === dragapult)).toBe(true);
     expect((await loadCatalog(await createContext("Loja B"))).cards.some((card) => card.id === dragapult)).toBe(false);
@@ -169,7 +230,10 @@ describe("entrega", () => {
   });
   it("dois cliques entregam uma vez só", async () => {
     const done = await readyToDeliver(shop);
-    const results = await Promise.allSettled([changeStatus(shop, done, "delivered"), changeStatus(shop, done, "delivered")]);
+    const results = await Promise.allSettled([
+      changeStatus(shop, done, "delivered"),
+      changeStatus(shop, done, "delivered"),
+    ]);
     expect(results.map((result) => result.status).toSorted()).toEqual(["fulfilled", "rejected"]);
     expect(await db.auditLog.count({ where: { action: "entregou" } })).toBe(1);
   });
@@ -190,7 +254,11 @@ describe("isolamento e permissão", () => {
   it("um negócio não vê nem altera o do outro, e cada um tem a própria numeração", async () => {
     const mine = await readyToDeliver(shop);
     const other = await createContext("Loja B");
-    expect([await listSales(other), await getSale(other, mine.id), await costOf(other, dragapult)]).toEqual([[], null, 500]);
+    expect([await listSales(other), await getSale(other, mine.id), await costOf(other, dragapult)]).toEqual([
+      [],
+      null,
+      500,
+    ]);
     await expect(editSale(other, mine, content())).rejects.toThrow(/não existe/);
     await expect(changeStatus(other, mine, "cancelled")).rejects.toThrow(/não existe/);
 
@@ -220,20 +288,46 @@ describe("isolamento e permissão", () => {
 
 describe("regras do próprio banco", () => {
   const sale = (changes: object = {}) => ({
-    businessId: shop.businessId, number: 1, creationKey: randomUUID(), deckName: "X", quotedOn: dayToDate("2026-12-01"), priceCents: 1, listText: "", ...changes,
+    businessId: shop.businessId,
+    number: 1,
+    creationKey: randomUUID(),
+    deckName: "X",
+    quotedOn: dayToDate("2026-12-01"),
+    priceCents: 1,
+    listText: "",
+    ...changes,
   });
-  const line = (changes: object = {}) => ({ businessId: shop.businessId, saleNumber: 1, position: 1, originalLine: "x", quantity: 1, ...changes });
+  const line = (changes: object = {}) => ({
+    businessId: shop.businessId,
+    saleNumber: 1,
+    position: 1,
+    originalLine: "x",
+    quantity: 1,
+    ...changes,
+  });
 
   it("recusa valor negativo, situação inventada e entrega sem data", async () => {
-    await expect(db.cardCost.create({ data: { businessId: shop.businessId, cardId: dreepy, unitCostCents: -1 } })).rejects.toThrow();
-    for (const wrong of [{ priceCents: -1 }, { status: "outra" }, { status: "delivered" }, { status: "quote", deliveredOn: dayToDate("2026-12-01") }]) {
+    await expect(
+      db.cardCost.create({ data: { businessId: shop.businessId, cardId: dreepy, unitCostCents: -1 } }),
+    ).rejects.toThrow();
+    for (const wrong of [
+      { priceCents: -1 },
+      { status: "outra" },
+      { status: "delivered" },
+      { status: "quote", deliveredOn: dayToDate("2026-12-01") },
+    ]) {
       await expect(db.sale.create({ data: sale(wrong) }), JSON.stringify(wrong)).rejects.toThrow();
     }
     await db.sale.create({ data: sale() });
   });
   it("recusa linha incoerente ou congelada pela metade", async () => {
     await db.sale.create({ data: sale() });
-    for (const wrong of [{ cardId: dreepy, quantity: 0 }, { chosen: true }, { cardId: dreepy, unitCostCents: 90 }, { cardName: "X", setCode: "X", cardNumber: "1", unitCostCents: 1 }]) {
+    for (const wrong of [
+      { cardId: dreepy, quantity: 0 },
+      { chosen: true },
+      { cardId: dreepy, unitCostCents: 90 },
+      { cardName: "X", setCode: "X", cardNumber: "1", unitCostCents: 1 },
+    ]) {
       await expect(db.saleCard.create({ data: line(wrong) }), JSON.stringify(wrong)).rejects.toThrow();
     }
     await db.saleCard.create({ data: line({ quantity: 0 }) });
@@ -242,6 +336,45 @@ describe("regras do próprio banco", () => {
     await create(shop);
     const other = await createContext("Loja B");
     await expect(db.saleCard.create({ data: line({ businessId: other.businessId, position: 99 }) })).rejects.toThrow();
-    await expect(db.sale.delete({ where: { businessId_number: { businessId: shop.businessId, number: 1 } } })).rejects.toThrow();
+    await expect(
+      db.sale.delete({ where: { businessId_number: { businessId: shop.businessId, number: 1 } } }),
+    ).rejects.toThrow();
+  });
+});
+
+describe("vendas recentes e antigas", () => {
+  const today = "2027-01-15";
+  const since = recentSince(today);
+
+  it("toda venda cai em uma parte só, e a aberta nunca é antiga", async () => {
+    const other = await createContext("Loja B");
+    const cases = [
+      { status: "quote", quotedOn: "2025-01-01", deliveredOn: null },
+      { status: "delivered", quotedOn: "2026-07-20", deliveredOn: "2026-08-01" },
+      { status: "delivered", quotedOn: "2026-07-20", deliveredOn: "2026-07-31" },
+      // Cancelada sem entrega vale pelo dia do orçamento.
+      { status: "cancelled", quotedOn: "2026-08-01", deliveredOn: null },
+      { status: "cancelled", quotedOn: "2026-07-31", deliveredOn: null },
+      { status: "cancelled", quotedOn: "2026-07-01", deliveredOn: "2026-08-02" },
+    ];
+    for (const shopOf of [shop, other]) {
+      for (const { status, quotedOn, deliveredOn } of cases) {
+        const { id } = await create(shopOf);
+        await db.sale.update({
+          where: { businessId_number: { businessId: shopOf.businessId, number: id } },
+          data: { status, quotedOn: dayToDate(quotedOn), deliveredOn: deliveredOn && dayToDate(deliveredOn) },
+        });
+      }
+    }
+    const [all, recent, older] = await Promise.all([
+      listSales(shop),
+      listRecentSales(shop, since),
+      listOlderSales(shop, since),
+    ]);
+    expect(recent.map(({ id }) => id)).toEqual([1, 2, 4, 6]);
+    expect(older.map(({ id }) => id)).toEqual([3, 5]);
+    // A regra da tela e a do banco precisam separar do mesmo jeito.
+    expect(all.filter((sale) => isOlder(sale, today)).map(({ id }) => id)).toEqual([3, 5]);
+    expect(await countOlderSales(shop, since)).toEqual({ total: 2, active: 1, delivered: 1 });
   });
 });

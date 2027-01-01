@@ -85,7 +85,11 @@ export function usePageTurn({ start, last, two, onArrive }: Options) {
   }
   function letGo({ id, target }: HeldLeaf, arrive: boolean) {
     if (id !== turns.current) return;
-    setState((current) => (current.turn?.id === id ? { page: arrive ? target : current.page, turn: { ...current.turn, held: false } } : current));
+    setState((current) =>
+      current.turn?.id === id
+        ? { page: arrive ? target : current.page, turn: { ...current.turn, held: false } }
+        : current,
+    );
     if (arrive) onArrive(target);
   }
 

@@ -86,18 +86,41 @@ export const copiesInOtherPrints = (card: Card, cards: readonly Card[], stock: S
 export type SparePrint = { card: Card; copies: number };
 
 /** Outras impressões da mesma carta com cópias que nenhuma encomenda aberta usa. `needed` conta todas as abertas. */
-export const sparePrints = (card: Card, cards: readonly Card[], stock: StockIndex, needed: ReadonlyMap<string, number>): SparePrint[] =>
+export const sparePrints = (
+  card: Card,
+  cards: readonly Card[],
+  stock: StockIndex,
+  needed: ReadonlyMap<string, number>,
+): SparePrint[] =>
   otherPrints(card, cards)
     .map((other) => ({ card: other, copies: copiesOf(stock, other.id) - (needed.get(other.id) ?? 0) }))
     .filter(({ copies }) => copies > 0);
 
-export const situations = [["", "Tudo que tenho"], ["vender", "Pode vender"], ["faltam", "Faltam para encomendas"], ["quatro", "4 cópias ou mais"], ["uma", "Só 1 cópia"]] as const;
-export const orders = [["", "Mexidas por último"], ["mais", "Mais cópias"], ["nome", "Nome"], ["expansao", "Por expansão"]] as const;
+export const situations = [
+  ["", "Tudo que tenho"],
+  ["vender", "Pode vender"],
+  ["faltam", "Faltam para encomendas"],
+  ["quatro", "4 cópias ou mais"],
+  ["uma", "Só 1 cópia"],
+] as const;
+export const orders = [
+  ["", "Mexidas por último"],
+  ["mais", "Mais cópias"],
+  ["nome", "Nome"],
+  ["expansao", "Por expansão"],
+] as const;
 
 export type StockFilter = BasicFilter & { situation: string; order: string };
 
 /** `all`: o catálogo inteiro, para adicionar; sem ele, só o que há no estoque ou falta para as encomendas. */
-export function filterStock(cards: readonly Card[], stock: StockIndex, needed: ReadonlyMap<string, number>, demands: ReadonlyMap<string, CardDemand>, filter: StockFilter, { all = false } = {}) {
+export function filterStock(
+  cards: readonly Card[],
+  stock: StockIndex,
+  needed: ReadonlyMap<string, number>,
+  demands: ReadonlyMap<string, CardDemand>,
+  filter: StockFilter,
+  { all = false } = {},
+) {
   const fits = (card: Card) => {
     if (all) return true;
     const quantity = copiesOf(stock, card.id);
@@ -107,15 +130,12 @@ export function filterStock(cards: readonly Card[], stock: StockIndex, needed: R
     if (filter.situation === "uma") return quantity === 1;
     return quantity > 0;
   };
-  const found = cards.filter(
-    (card) =>
-      fits(card) &&
-      matchesCard(card, filter),
-  );
+  const found = cards.filter((card) => fits(card) && matchesCard(card, filter));
   // O catálogo já vem por expansão e número, da mais nova para a mais antiga.
   if (filter.order === "mais") return found.toSorted((a, b) => copiesOf(stock, b.id) - copiesOf(stock, a.id));
   if (filter.order === "nome") return found.toSorted((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-  if (filter.order === "" && !all) return found.toSorted((a, b) => (stock.get(b.id)?.movedAt ?? 0) - (stock.get(a.id)?.movedAt ?? 0));
+  if (filter.order === "" && !all)
+    return found.toSorted((a, b) => (stock.get(b.id)?.movedAt ?? 0) - (stock.get(a.id)?.movedAt ?? 0));
   return found;
 }
 

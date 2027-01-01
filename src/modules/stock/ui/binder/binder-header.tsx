@@ -23,16 +23,27 @@ export function BinderHeader({ totals, order, sections, only, onArrange, onChoos
           Voltar ao Estoque
         </BackLink>
         <h1 className="text-[22px] leading-tight font-semibold tracking-tight md:text-3xl">Fichário</h1>
-        <p className="text-tone tabular-nums transition-colors duration-500 max-md:ml-auto max-md:text-sm">{totals.copies > 0 ? amountOf(totals.copies, totals.kinds) : "Nenhuma carta"}</p>
+        <p className="text-tone tabular-nums transition-colors duration-500 max-md:ml-auto max-md:text-sm">
+          {totals.copies > 0 ? amountOf(totals.copies, totals.kinds) : "Nenhuma carta"}
+        </p>
       </div>
       {sections.length > 0 && (
         <>
-          <SelectField label="Organizar por" value={order} options={arrangements} onChange={onArrange} className={`md:w-48 ${divided ? "" : "max-md:col-span-2"}`} />
+          <SelectField
+            label="Organizar por"
+            value={order}
+            options={arrangements}
+            onChange={onArrange}
+            className={`md:w-48 ${divided ? "" : "max-md:col-span-2"}`}
+          />
           {divided && (
             <SelectField
               label="Mostrar"
               value={only?.name ?? ""}
-              options={[["", order === "tipo" ? "Todos os tipos" : "Todas as expansões"], ...sections.map(({ name }) => [name, name] as const)]}
+              options={[
+                ["", order === "tipo" ? "Todos os tipos" : "Todas as expansões"],
+                ...sections.map(({ name }) => [name, name] as const),
+              ]}
               onChange={onChoose}
               short
               className="min-w-0 md:w-72"

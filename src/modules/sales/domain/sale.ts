@@ -26,9 +26,17 @@ const transitions: Record<SaleStatus, SaleStatus[]> = {
 };
 
 /** Cópia da carta no momento da entrega. */
-export type SoldCard = { cardId: string; quantity: number; name: string; setCode: string; number: string; unitCostCents: number };
+export type SoldCard = {
+  cardId: string;
+  quantity: number;
+  name: string;
+  setCode: string;
+  number: string;
+  unitCostCents: number;
+};
 
-export const soldCost = (cards: readonly SoldCard[]) => cards.reduce((sum, card) => sum + card.unitCostCents * card.quantity, 0);
+export const soldCost = (cards: readonly SoldCard[]) =>
+  cards.reduce((sum, card) => sum + card.unitCostCents * card.quantity, 0);
 
 /** Uma venda nas listas e no painel. */
 export type Sale = {
@@ -64,14 +72,16 @@ export const canEdit = isOpen;
 export const isDelivered = (sale: Pick<Sale, "status">) => sale.status === "delivered";
 
 function assertMove(sale: Pick<Sale, "status">, to: SaleStatus) {
-  if (!transitions[sale.status].includes(to)) throw new BusinessError(`Não dá para ir de ${statusLabels[sale.status]} para ${statusLabels[to]}.`);
+  if (!transitions[sale.status].includes(to))
+    throw new BusinessError(`Não dá para ir de ${statusLabels[sale.status]} para ${statusLabels[to]}.`);
 }
 
 /** O que impede a entrega; vazio quando pode entregar. */
 export function deliveryBlockers(list: DeckList, cards: CardIndex, marks: readonly string[]) {
   const { size } = summarizeDeck(list, cards, marks);
   const blockers: string[] = [];
-  if (list.pendingLines.length > 0) blockers.push(`A lista tem ${list.pendingLines.length} linha(s) sem carta definida.`);
+  if (list.pendingLines.length > 0)
+    blockers.push(`A lista tem ${list.pendingLines.length} linha(s) sem carta definida.`);
   if (size === 0) blockers.push("A lista está sem cartas.");
   return blockers;
 }
@@ -82,7 +92,12 @@ export function deliverSale(sale: SaleDetail, cards: CardIndex, marks: readonly 
   const blockers = deliveryBlockers(sale.list, cards, marks);
   if (blockers.length > 0) throw new BusinessError(blockers.join(" "));
   const soldCards = resolveCards(sale.list.cards, cards).map(({ card, quantity }) => ({
-    cardId: card.id, quantity, name: card.name, setCode: card.setCode, number: card.number, unitCostCents: card.costCents,
+    cardId: card.id,
+    quantity,
+    name: card.name,
+    setCode: card.setCode,
+    number: card.number,
+    unitCostCents: card.costCents,
   }));
   return { ...sale, status: "delivered", deliveredOn: day, soldCards, soldCostCents: soldCost(soldCards) };
 }
@@ -94,7 +109,11 @@ export function moveSale<Kind extends Sale>(sale: Kind, to: Exclude<SaleStatus, 
 }
 
 /** Valores da venda: custo congelado depois da entrega, custo atual da lista antes dela. */
-export function saleFigures(sale: Pick<Sale, "list" | "soldCostCents" | "priceCents">, cards: CardIndex, marks: readonly string[]) {
+export function saleFigures(
+  sale: Pick<Sale, "list" | "soldCostCents" | "priceCents">,
+  cards: CardIndex,
+  marks: readonly string[],
+) {
   const costCents = sale.soldCostCents ?? (sale.list && summarizeDeck(sale.list, cards, marks).costCents);
   return { costCents, profitCents: costCents === null ? null : sale.priceCents - costCents };
 }
@@ -105,7 +124,14 @@ export type PeriodTotals = { revenueCents: number; cardCostCents: number; salesC
 export function periodTotals(sales: readonly Sale[], from: string, to: string): PeriodTotals {
   const totals = { revenueCents: 0, cardCostCents: 0, salesCount: 0 };
   for (const sale of sales) {
-    if (!isDelivered(sale) || !sale.deliveredOn || sale.soldCostCents === null || sale.deliveredOn < from || sale.deliveredOn > to) continue;
+    if (
+      !isDelivered(sale) ||
+      !sale.deliveredOn ||
+      sale.soldCostCents === null ||
+      sale.deliveredOn < from ||
+      sale.deliveredOn > to
+    )
+      continue;
     totals.revenueCents += sale.priceCents;
     totals.cardCostCents += sale.soldCostCents;
     totals.salesCount += 1;
@@ -113,7 +139,8 @@ export function periodTotals(sales: readonly Sale[], from: string, to: string): 
   return totals;
 }
 
-export const netProfit = (totals: Pick<PeriodTotals, "revenueCents" | "cardCostCents">) => totals.revenueCents - totals.cardCostCents;
+export const netProfit = (totals: Pick<PeriodTotals, "revenueCents" | "cardCostCents">) =>
+  totals.revenueCents - totals.cardCostCents;
 
 /** Sem vendas não existe ticket médio. */
 export const averageTicket = (totals: Pick<PeriodTotals, "revenueCents" | "salesCount">) =>
@@ -124,7 +151,9 @@ export type BestSeller = { key: string; name: string; coverCardId: string | null
 /** Entregues desde um dia, agrupadas pelo nome escrito. Nome e capa vêm da venda mais recente do grupo. */
 export function bestSellers(sales: readonly Sale[], from: string): BestSeller[] {
   const groups = new Map<string, BestSeller>();
-  for (const sale of sales.filter((sale) => isDelivered(sale) && (sale.deliveredOn ?? "") >= from).toSorted(newestFirst)) {
+  for (const sale of sales
+    .filter((sale) => isDelivered(sale) && (sale.deliveredOn ?? "") >= from)
+    .toSorted(newestFirst)) {
     const key = normalizeText(sale.deckName);
     const group = groups.get(key) ?? { key, name: sale.deckName, coverCardId: sale.coverCardId, sold: 0 };
     groups.set(key, { ...group, coverCardId: group.coverCardId ?? sale.coverCardId, sold: group.sold + 1 });
@@ -141,6 +170,21 @@ export function periodRange(period: string, today: string): [from: string, to: s
   return monthRange((period === "mes-passado" ? previous : current)!);
 }
 
+/** Meses que toda página carrega, contando o atual. É o que o Painel mostra; o resto só vem quando Vendas pede. */
+export const RECENT_MONTHS = 6;
+/** Primeiro dia desses meses. */
+export const recentSince = (today: string) => monthRange(lastMonths(today, RECENT_MONTHS)[0]!)[0];
+
+/** Quantas vendas ficaram de fora do que foi carregado. */
+export type OlderCounts = { total: number; active: number; delivered: number };
+
+/** Venda encerrada antes dos meses recentes. Encomenda aberta nunca é antiga. */
+export const isOlder = (sale: Sale, today: string) => !isOpen(sale) && saleDay(sale) < recentSince(today);
+
+/** Se a lista pedida pode ter vendas que ainda não foram carregadas. */
+export const needsOlder = (filter: Pick<SaleFilter, "period" | "status">) =>
+  filter.period === "tudo" || filter.status === "cancelled";
+
 type SaleFilter = { search: string; period: string; status: string };
 
 /** A venda pertence ao dia da entrega; antes dela, ao dia em que foi feita. */
@@ -148,16 +192,22 @@ export const saleDay = (sale: Sale) => sale.deliveredOn ?? sale.quotedOn;
 export const newestFirst = (a: Sale, b: Sale) => saleDay(b).localeCompare(saleDay(a)) || b.id - a.id;
 
 /** Sem situação escolhida valem as vendas em uso: cancelada fica de fora. */
-export const isListed = (sale: Pick<Sale, "status">, status = "") => (status ? sale.status === status : sale.status !== "cancelled");
+export const isListed = (sale: Pick<Sale, "status">, status = "") =>
+  status ? sale.status === status : sale.status !== "cancelled";
 
 export function filterSales(sales: readonly Sale[], filter: SaleFilter, today: string) {
   const [from, to] = periodRange(filter.period, today);
   // Encomenda aberta é trabalho deste mês, mesmo que tenha começado em outro.
   // Cancelada é consulta de arquivo: quem a pede vê todas, para não sumir a que acabou de sair de "em aberto".
   const inPeriod = (sale: Sale) =>
-    filter.status === "cancelled" || (saleDay(sale) >= from && saleDay(sale) <= to) || (filter.period === "este-mes" && isOpen(sale));
+    filter.status === "cancelled" ||
+    (saleDay(sale) >= from && saleDay(sale) <= to) ||
+    (filter.period === "este-mes" && isOpen(sale));
   return sales
-    .filter((sale) => matchesSearch(filter.search, sale.customer, sale.deckName) && inPeriod(sale) && isListed(sale, filter.status))
+    .filter(
+      (sale) =>
+        matchesSearch(filter.search, sale.customer, sale.deckName) && inPeriod(sale) && isListed(sale, filter.status),
+    )
     .toSorted(newestFirst);
 }
 

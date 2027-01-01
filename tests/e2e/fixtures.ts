@@ -10,7 +10,29 @@ export const testAdmin = {
 };
 
 /** Um negócio por teste que grava: rodam ao mesmo tempo sem mudar os dados uns dos outros. "leitura" serve aos que só olham. */
-export const shops = ["leitura", "cartas", "nova-venda", "entrega", "duas-abas", "lixeira", "estoque", "cartas-livres", "janela-da-carta", "compras", "compras-falha", "montagem", "montagem-falha", "insignias", "insignias-calma", "parceiro", "parceiro-evolui", "parceiro-insignia", "parceiro-imagem", "vazia"] as const;
+export const shops = [
+  "leitura",
+  "cartas",
+  "nova-venda",
+  "entrega",
+  "duas-abas",
+  "lixeira",
+  "estoque",
+  "cartas-livres",
+  "janela-da-carta",
+  "compras",
+  "compras-falha",
+  "montagem",
+  "montagem-falha",
+  "insignias",
+  "insignias-calma",
+  "parceiro",
+  "parceiro-evolui",
+  "parceiro-insignia",
+  "parceiro-imagem",
+  "antigas",
+  "vazia",
+] as const;
 export type Shop = (typeof shops)[number];
 /** "sem-negocio": a pessoa entrou, mas não participa do negócio da sessão. */
 export const sessionFile = (shop: Shop | "sem-negocio") => `test-results/sessions/${shop}.json`;

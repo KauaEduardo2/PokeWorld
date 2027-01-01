@@ -26,23 +26,62 @@ export function animateCelebration(felt: HTMLElement) {
     const center = (grow: number, turn: number) => `translate3d(${x}px, ${y}px, 0) scale(${grow}) rotateY(${turn}deg)`;
     const inSlot = (grow: number) => `translate3d(0, 0, 0) scale(${grow}) rotateY(720deg)`;
 
-    play(coin, [
-      { transform: center(scale * 0.2, 0), opacity: 0, easing: "cubic-bezier(.2,.8,.3,1)" },
-      { transform: center(scale, 560), opacity: 1, offset: 0.36, easing: "cubic-bezier(.2,.7,.3,1)" },
-      { transform: center(scale, 720), opacity: 1, offset: CENTER },
-      { transform: center(scale, 720), opacity: 1, offset: LEAVE + late, easing: "cubic-bezier(.6,0,.85,.4)" },
-      { transform: inSlot(1), opacity: 1, offset: LAND + late, easing: "ease-out" },
-      { transform: inSlot(1.14), opacity: 1, offset: LAND + late + 0.05 },
-      { transform: inSlot(1), opacity: 1 },
-    ], { duration: DURATION, fill: "both" });
-    play(coin.querySelector("[data-glint]"), [{ transform: "translateX(-10px)" }, { transform: "translateX(165px)" }], { duration: 620, delay: 1420, easing: "ease-in-out", fill: "both" });
-    play(coin.parentElement, [{ opacity: 0, transform: "scale(.7)" }, { opacity: 1, transform: "scale(1)", offset: 0.3 }, { opacity: 0, transform: "scale(1.5)" }], {
-      duration: 650, delay: DURATION * (LAND + late), pseudoElement: "::before",
+    play(
+      coin,
+      [
+        { transform: center(scale * 0.2, 0), opacity: 0, easing: "cubic-bezier(.2,.8,.3,1)" },
+        { transform: center(scale, 560), opacity: 1, offset: 0.36, easing: "cubic-bezier(.2,.7,.3,1)" },
+        { transform: center(scale, 720), opacity: 1, offset: CENTER },
+        { transform: center(scale, 720), opacity: 1, offset: LEAVE + late, easing: "cubic-bezier(.6,0,.85,.4)" },
+        { transform: inSlot(1), opacity: 1, offset: LAND + late, easing: "ease-out" },
+        { transform: inSlot(1.14), opacity: 1, offset: LAND + late + 0.05 },
+        { transform: inSlot(1), opacity: 1 },
+      ],
+      { duration: DURATION, fill: "both" },
+    );
+    play(coin.querySelector("[data-glint]"), [{ transform: "translateX(-10px)" }, { transform: "translateX(165px)" }], {
+      duration: 620,
+      delay: 1420,
+      easing: "ease-in-out",
+      fill: "both",
     });
+    play(
+      coin.parentElement,
+      [
+        { opacity: 0, transform: "scale(.7)" },
+        { opacity: 1, transform: "scale(1)", offset: 0.3 },
+        { opacity: 0, transform: "scale(1.5)" },
+      ],
+      {
+        duration: 650,
+        delay: DURATION * (LAND + late),
+        pseudoElement: "::before",
+      },
+    );
   });
   for (const old of felt.querySelectorAll("[data-owned]")) {
-    play(old, [{ opacity: 1 }, { opacity: 0.22, offset: 0.15 }, { opacity: 0.22, offset: LEAVE }, { opacity: 1, offset: LAND }, { opacity: 1 }], { duration: DURATION });
+    play(
+      old,
+      [
+        { opacity: 1 },
+        { opacity: 0.22, offset: 0.15 },
+        { opacity: 0.22, offset: LEAVE },
+        { opacity: 1, offset: LAND },
+        { opacity: 1 },
+      ],
+      { duration: DURATION },
+    );
   }
-  play(felt.querySelector("[data-halo]"), [{ opacity: 0 }, { opacity: 0.9, offset: 0.3 }, { opacity: 0.75, offset: LEAVE }, { opacity: 0, offset: 0.8 }, { opacity: 0 }], { duration: DURATION });
+  play(
+    felt.querySelector("[data-halo]"),
+    [
+      { opacity: 0 },
+      { opacity: 0.9, offset: 0.3 },
+      { opacity: 0.75, offset: LEAVE },
+      { opacity: 0, offset: 0.8 },
+      { opacity: 0 },
+    ],
+    { duration: DURATION },
+  );
   return () => running.forEach((animation) => animation.cancel());
 }

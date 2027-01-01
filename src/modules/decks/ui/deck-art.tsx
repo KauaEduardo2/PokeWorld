@@ -3,7 +3,12 @@ import { artworkUrl } from "@/integrations/pokeapi/images";
 import type { Card } from "@/modules/catalog/domain/card";
 import { CardImage } from "@/modules/catalog/ui/card-image";
 
-type DeckArtProps = { cover: Card | null | undefined; quality?: "low" | "high"; cardClass?: string; pokemonClass?: string };
+type DeckArtProps = {
+  cover: Card | null | undefined;
+  quality?: "low" | "high";
+  cardClass?: string;
+  pokemonClass?: string;
+};
 
 /** Pokémon à frente da carta, no canto direito de uma cena. Sem carta, a cena fica só com a paisagem. As classes trocam lugar e tamanho. */
 export function DeckArt({

@@ -27,6 +27,7 @@ export const copies = (count: number) => (count === 1 ? "1 cópia" : `${count.to
 
 export const countCards = (count: number) => (count === 1 ? "1 carta" : `${count.toLocaleString("pt-BR")} cartas`);
 
-export const countKinds = (count: number) => (count === 1 ? "1 diferente" : `${count.toLocaleString("pt-BR")} diferentes`);
+export const countKinds = (count: number) =>
+  count === 1 ? "1 diferente" : `${count.toLocaleString("pt-BR")} diferentes`;
 
 export const missingCards = (count: number) => `${count === 1 ? "Falta" : "Faltam"} ${countCards(count)}`;

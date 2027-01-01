@@ -9,16 +9,83 @@ import styles from "./team.module.css";
 
 /** `x`, `y` e `size` em porcentagem do espaço do grupo; `feet`, do próprio desenho, que tem sobra embaixo dos pés. */
 type Name = "charizard" | "dragapult" | "gardevoir" | "gengar" | "lucario" | "squirtle";
-type Member = { name: Name; pokemonId: number; type: string; arrival: string | undefined; x: number; y: number; size: number; feet: number; depth: number; flies?: boolean; mirrored?: boolean };
+type Member = {
+  name: Name;
+  pokemonId: number;
+  type: string;
+  arrival: string | undefined;
+  x: number;
+  y: number;
+  size: number;
+  feet: number;
+  depth: number;
+  flies?: boolean;
+  mirrored?: boolean;
+};
 
 /** De trás para a frente, na ordem em que chegam. Lista fixa: a tela é aberta a quem não entrou. */
 const members: readonly Member[] = [
   { name: "charizard", pokemonId: 6, type: "fire", arrival: styles.swoop, x: 52, y: 22, size: 68, feet: 14, depth: 20 },
-  { name: "dragapult", pokemonId: 887, type: "dragon", arrival: styles.dash, x: 17, y: 50, size: 43, feet: 7, depth: 15, flies: true, mirrored: true },
-  { name: "gardevoir", pokemonId: 282, type: "psychic", arrival: styles.teleport, x: 83, y: 13, size: 45, feet: 5, depth: 26, mirrored: true },
-  { name: "gengar", pokemonId: 94, type: "darkness", arrival: styles.surface, x: 21, y: 8, size: 40, feet: 5, depth: 30 },
-  { name: "lucario", pokemonId: 448, type: "fighting", arrival: styles.leap, x: 50, y: 1, size: 52, feet: 5, depth: 36, mirrored: true },
-  { name: "squirtle", pokemonId: 7, type: "water", arrival: styles.roll, x: 75, y: -1, size: 29, feet: 5, depth: 44, mirrored: true },
+  {
+    name: "dragapult",
+    pokemonId: 887,
+    type: "dragon",
+    arrival: styles.dash,
+    x: 17,
+    y: 50,
+    size: 43,
+    feet: 7,
+    depth: 15,
+    flies: true,
+    mirrored: true,
+  },
+  {
+    name: "gardevoir",
+    pokemonId: 282,
+    type: "psychic",
+    arrival: styles.teleport,
+    x: 83,
+    y: 13,
+    size: 45,
+    feet: 5,
+    depth: 26,
+    mirrored: true,
+  },
+  {
+    name: "gengar",
+    pokemonId: 94,
+    type: "darkness",
+    arrival: styles.surface,
+    x: 21,
+    y: 8,
+    size: 40,
+    feet: 5,
+    depth: 30,
+  },
+  {
+    name: "lucario",
+    pokemonId: 448,
+    type: "fighting",
+    arrival: styles.leap,
+    x: 50,
+    y: 1,
+    size: 52,
+    feet: 5,
+    depth: 36,
+    mirrored: true,
+  },
+  {
+    name: "squirtle",
+    pokemonId: 7,
+    type: "water",
+    arrival: styles.roll,
+    x: 75,
+    y: -1,
+    size: 29,
+    feet: 5,
+    depth: 44,
+    mirrored: true,
+  },
 ];
 const energies = members.map(({ type }) => type);
 
@@ -57,7 +124,9 @@ export function Team({ ref, lookAway }: { ref?: React.Ref<TeamHandle>; lookAway:
   useImperativeHandle(ref, () => {
     const everyone = (frames: Keyframe[], step: number) => {
       if (prefersCalm()) return;
-      group.current?.querySelectorAll("[data-body]").forEach((body, place) => body.animate(frames, { duration: 620, delay: place * step, easing: "ease-out" }));
+      group.current
+        ?.querySelectorAll("[data-body]")
+        .forEach((body, place) => body.animate(frames, { duration: 620, delay: place * step, easing: "ease-out" }));
     };
     return { shakeHeads: () => everyone(headShake, 35), cheer: () => everyone(hop, 50) };
   }, []);

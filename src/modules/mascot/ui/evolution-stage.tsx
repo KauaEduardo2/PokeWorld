@@ -8,7 +8,10 @@ import { growth, MascotArt } from "./mascot-art";
 const sparks = Array.from({ length: 12 }, (_, index) => {
   const angle = (Math.PI * 2 * index) / 12 + 0.2;
   const reach = index % 2 ? 200 : 150;
-  return { "--x": `${(Math.cos(angle) * reach).toFixed(0)}px`, "--y": `${(Math.sin(angle) * reach * 0.8).toFixed(0)}px` } as React.CSSProperties;
+  return {
+    "--x": `${(Math.cos(angle) * reach).toFixed(0)}px`,
+    "--y": `${(Math.sin(angle) * reach * 0.8).toFixed(0)}px`,
+  } as React.CSSProperties;
 });
 
 /** Imagem que não responde não segura a evolução, que não se repete. */
@@ -61,7 +64,9 @@ export function EvolutionStage({ evolution, onReady }: { evolution: Evolution; o
           </div>
         </Scene>
       </div>
-      <h2 className={`mt-6 text-[27px] leading-tight font-semibold tracking-tight ${styles.title} ${ready ? "" : styles.waiting}`}>
+      <h2
+        className={`mt-6 text-[27px] leading-tight font-semibold tracking-tight ${styles.title} ${ready ? "" : styles.waiting}`}
+      >
         <span aria-hidden="true" className={styles.titleBefore}>
           {evolvingTitle(evolution)}
         </span>

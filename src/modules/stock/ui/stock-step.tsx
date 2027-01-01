@@ -5,7 +5,7 @@ import { printName, type Card } from "@/modules/catalog/domain/card";
 import { useSpoken } from "@/shared/ui/use-spoken";
 import { MAX_STOCK, readQuantity } from "../domain/stock";
 import { StepField } from "./step-field";
-import type { Stock } from "./use-stock";
+import type { Stock } from "@/modules/workspace/use-stock";
 
 /** Cópias de uma carta: somar, tirar ou digitar a contagem, que grava ao sair do campo ou com Enter; Esc desfaz. */
 export function StockStep({ card, stock }: { card: Card; stock: Stock }) {

@@ -23,7 +23,10 @@ export type Deal = { hand: Card[]; prizes: Card[]; pile: Card[] };
 export function dealFrom(lines: readonly DeckLine[], random: Random): Deal {
   const size = countCopies(lines);
   if (size !== DECK_SIZE) throw new Error(`A mão inicial precisa de ${DECK_SIZE} cartas, e o deck tem ${size}.`);
-  const order = shuffle(lines.flatMap(({ card, quantity }) => Array<Card>(quantity).fill(card)), random);
+  const order = shuffle(
+    lines.flatMap(({ card, quantity }) => Array<Card>(quantity).fill(card)),
+    random,
+  );
   const pileStart = HAND_SIZE + PRIZE_COUNT;
   return { hand: order.slice(0, HAND_SIZE), prizes: order.slice(HAND_SIZE, pileStart), pile: order.slice(pileStart) };
 }
@@ -40,14 +43,20 @@ const isFossil = (card: Card) => card.trainerType === "item" && card.nameEn.ends
 /** O que o deck tem para começar o jogo. `basics` e `fossils` são cópias; `unknown` são os Pokémon sem estágio na fonte: com eles, a chance é incerta. */
 export function openingOf(lines: readonly DeckLine[]) {
   const copiesOf = (test: (card: Card) => boolean) => countCopies(lines.filter(({ card }) => test(card)));
-  return { basics: copiesOf(isBasicPokemon), starters: lines.filter(({ card }) => isStarter(card)), fossils: copiesOf(isFossil), unknown: lines.filter(({ card }) => hasUnknownStage(card)).map(({ card }) => card) };
+  return {
+    basics: copiesOf(isBasicPokemon),
+    starters: lines.filter(({ card }) => isStarter(card)),
+    fossils: copiesOf(isFossil),
+    unknown: lines.filter(({ card }) => hasUnknownStage(card)).map(({ card }) => card),
+  };
 }
 export type Opening = ReturnType<typeof openingOf>;
 
 /** Chance exata de nenhuma das `wanted` cartas vir na mão: C(60 − n, 7) ÷ C(60, 7). */
 export function noBasicChance(wanted: number) {
   let chance = 1;
-  for (let drawn = 0; drawn < HAND_SIZE; drawn++) chance *= Math.max(0, DECK_SIZE - wanted - drawn) / (DECK_SIZE - drawn);
+  for (let drawn = 0; drawn < HAND_SIZE; drawn++)
+    chance *= Math.max(0, DECK_SIZE - wanted - drawn) / (DECK_SIZE - drawn);
   return chance;
 }
 
@@ -64,13 +73,19 @@ export function roughOdds(chance: number): { hands: number; of: number } | null 
     const hands = Math.min(of - 1, Math.max(1, Math.round(chance * of)));
     return { hands, of, error: Math.abs(hands / of - chance) };
   });
-  const { hands, of } = options.find(({ error }) => error < CLOSE_ENOUGH) ?? options.reduce((best, option) => (option.error < best.error ? option : best));
+  const { hands, of } =
+    options.find(({ error }) => error < CLOSE_ENOUGH) ??
+    options.reduce((best, option) => (option.error < best.error ? option : best));
   return { hands, of };
 }
 
 /** Se a mão começa o jogo e com quais cartas. `unsure`: só com um Pokémon de estágio desconhecido. */
 export function readHand(hand: readonly Card[]): { kind: "basics" | "starter" | "unsure" | "none"; cards: Card[] } {
-  for (const [kind, test] of [["basics", isBasicPokemon], ["starter", isStarter], ["unsure", hasUnknownStage]] as const) {
+  for (const [kind, test] of [
+    ["basics", isBasicPokemon],
+    ["starter", isStarter],
+    ["unsure", hasUnknownStage],
+  ] as const) {
     const cards = hand.filter(test);
     if (cards.length > 0) return { kind, cards };
   }

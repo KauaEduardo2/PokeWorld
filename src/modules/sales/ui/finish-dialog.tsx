@@ -19,13 +19,23 @@ type FinishDialogProps = {
 };
 
 /** Antes de concluir um deck incompleto: o que falta, à vista. Avisa, mas não impede. */
-export function FinishDialog({ progress: { missing, remaining, leftovers }, pendingLines, detailOf, saving, onConfirm, onClose, stay }: FinishDialogProps) {
+export function FinishDialog({
+  progress: { missing, remaining, leftovers },
+  pendingLines,
+  detailOf,
+  saving,
+  onConfirm,
+  onClose,
+  stay,
+}: FinishDialogProps) {
   const { cardIndex } = useWorkspace();
   const extra = countCopies(leftovers);
   return (
     <Dialog label="Marcar como concluído" onClose={onClose}>
       <h2 className="text-2xl font-semibold tracking-tight">
-        {missing > 0 ? `Falta separar ${countCards(missing)}` : `${extra === 1 ? "Sobrou" : "Sobraram"} ${countCards(extra)} no deck`}
+        {missing > 0
+          ? `Falta separar ${countCards(missing)}`
+          : `${extra === 1 ? "Sobrou" : "Sobraram"} ${countCards(extra)} no deck`}
       </h2>
       <p className="mt-2 text-ink-soft">
         {missing > 0

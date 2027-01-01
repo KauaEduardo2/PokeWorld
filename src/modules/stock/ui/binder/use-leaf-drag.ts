@@ -19,7 +19,15 @@ type Options = {
   follow: (leaf: HeldLeaf, progress: number) => void;
   letGo: (leaf: HeldLeaf, arrive: boolean) => void;
 };
-type Drag = { pointer: number; x: number; y: number; at: number; direction: 1 | -1; leaf: HeldLeaf | null; progress: number };
+type Drag = {
+  pointer: number;
+  x: number;
+  y: number;
+  at: number;
+  direction: 1 | -1;
+  leaf: HeldLeaf | null;
+  progress: number;
+};
 
 /** Folhear com o dedo ou o mouse. Devolve os eventos do elemento que recebe o gesto. */
 export function useLeafDrag({ reach, hold, follow, letGo }: Options) {
@@ -52,7 +60,15 @@ export function useLeafDrag({ reach, hold, follow, letGo }: Options) {
     onPointerDown(event: React.PointerEvent) {
       dragged.current = false;
       if (event.button !== 0 || !event.isPrimary || prefersCalm()) return;
-      drag.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, direction: 1, leaf: null, progress: 0 };
+      drag.current = {
+        pointer: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        at: event.timeStamp,
+        direction: 1,
+        leaf: null,
+        progress: 0,
+      };
     },
     onPointerMove(event: React.PointerEvent<HTMLElement>) {
       const current = drag.current;

@@ -2,7 +2,12 @@ import type { Card } from "@/modules/catalog/domain/card";
 import { exportLine } from "./export-list";
 import { isIgnoredLine, textLines, type ListLine } from "./import-list";
 
-const exactLine = (card: Card, quantity: number): ListLine => ({ raw: exportLine(card, quantity), quantity, cardId: card.id, chosen: false });
+const exactLine = (card: Card, quantity: number): ListLine => ({
+  raw: exportLine(card, quantity),
+  quantity,
+  cardId: card.id,
+  chosen: false,
+});
 
 /**
  * Troca cópias de uma impressão por outra da mesma carta, no texto e nas linhas da lista.

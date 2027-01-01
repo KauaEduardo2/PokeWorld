@@ -8,7 +8,10 @@ const adding = (
     Adicionar<span className="max-sm:sr-only">&nbsp;cartas</span>
   </>
 );
-const modes = [["", "Meu estoque"], ["adicionar", adding]] as const;
+const modes = [
+  ["", "Meu estoque"],
+  ["adicionar", adding],
+] as const;
 
 type StockTabsProps = {
   /** Vazio na lista de compras, que é outra página. */
@@ -21,7 +24,13 @@ export function StockTabs({ stock }: StockTabsProps) {
     <div role="group" aria-label="O que mostrar" className="my-5 flex rounded-full bg-neutral-soft p-1 sm:w-max">
       {modes.map(([mode, label]) =>
         stock ? (
-          <button key={mode} type="button" aria-pressed={stock.mode === mode} onClick={() => stock.onChange(mode)} className={tab}>
+          <button
+            key={mode}
+            type="button"
+            aria-pressed={stock.mode === mode}
+            onClick={() => stock.onChange(mode)}
+            className={tab}
+          >
             {label}
           </button>
         ) : (

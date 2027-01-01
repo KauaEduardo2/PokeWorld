@@ -7,17 +7,34 @@ import type { OwnCost } from "../domain/card";
 import { assertInCatalog } from "./catalog";
 
 /** O custo próprio de cada carta. A que está no custo padrão não aparece. */
-export async function readCosts(tx: Prisma.TransactionClient, businessId: string, cardIds: readonly string[]): Promise<ReadonlyMap<string, number>> {
-  const rows = await tx.cardCost.findMany({ where: { businessId, cardId: { in: [...cardIds] } }, select: { cardId: true, unitCostCents: true } });
+export async function readCosts(
+  tx: Prisma.TransactionClient,
+  businessId: string,
+  cardIds: readonly string[],
+): Promise<ReadonlyMap<string, number>> {
+  const rows = await tx.cardCost.findMany({
+    where: { businessId, cardId: { in: [...cardIds] } },
+    select: { cardId: true, unitCostCents: true },
+  });
   return new Map(rows.map(({ cardId, unitCostCents }) => [cardId, unitCostCents]));
 }
 
 /** Troca o custo de várias cartas e devolve os anteriores. Só dentro de `writeInBusiness`; quem chama registra a alteração. */
-export async function replaceCosts(tx: Prisma.TransactionClient, businessId: string, costs: readonly OwnCost[]): Promise<ReadonlyMap<string, number>> {
-  const before = await readCosts(tx, businessId, costs.map(({ cardId }) => cardId));
+export async function replaceCosts(
+  tx: Prisma.TransactionClient,
+  businessId: string,
+  costs: readonly OwnCost[],
+): Promise<ReadonlyMap<string, number>> {
+  const before = await readCosts(
+    tx,
+    businessId,
+    costs.map(({ cardId }) => cardId),
+  );
   const reset = costs.filter(({ costCents }) => costCents === null).map(({ cardId }) => cardId);
   if (reset.length > 0) await tx.cardCost.deleteMany({ where: { businessId, cardId: { in: reset } } });
-  const set = costs.flatMap(({ cardId, costCents }) => (costCents === null ? [] : [Prisma.sql`(${businessId}, ${cardId}, ${costCents}, ${new Date()})`]));
+  const set = costs.flatMap(({ cardId, costCents }) =>
+    costCents === null ? [] : [Prisma.sql`(${businessId}, ${cardId}, ${costCents}, ${new Date()})`],
+  );
   // Um comando só: uma compra pode trazer centenas de cartas, e o negócio fica travado enquanto isso.
   if (set.length > 0) {
     await tx.$executeRaw`
@@ -35,6 +52,12 @@ export async function setCardCost(context: BusinessContext, cardId: string, unit
     await assertInCatalog(tx, [cardId]);
     const before = (await replaceCosts(tx, businessId, [{ cardId, costCents: unitCostCents }])).get(cardId) ?? null;
     if (before === unitCostCents) return;
-    await recordAudit(tx, context, { entity: "card_cost", entityId: cardId, action: "alterou", before: { unitCostCents: before }, after: { unitCostCents } });
+    await recordAudit(tx, context, {
+      entity: "card_cost",
+      entityId: cardId,
+      action: "alterou",
+      before: { unitCostCents: before },
+      after: { unitCostCents },
+    });
   });
 }

@@ -27,7 +27,9 @@ const cardDetail = z.object({
   stage: z.string().optional(),
   trainerType: z.string().optional(),
   hp: z.number().optional(),
-  attacks: z.array(z.object({ name: z.string().optional(), damage: z.union([z.number(), z.string()]).optional() })).optional(),
+  attacks: z
+    .array(z.object({ name: z.string().optional(), damage: z.union([z.number(), z.string()]).optional() }))
+    .optional(),
   abilities: z.array(z.object({ name: z.string().optional() })).optional(),
   set: z.object({ id: z.string() }),
 });
@@ -41,7 +43,11 @@ export const fetchCardsByMark = async (language: Language, mark: string) =>
   z.array(brief).parse(await requestJson(`${API}/${language}/cards?regulationMark=eq:${encodeURIComponent(mark)}`));
 
 export const fetchSets = (language: Language, ids: readonly string[]) =>
-  mapLimited(ids, PARALLEL, async (id) => setDetail.parse(await requestJson(`${API}/${language}/sets/${encodeURIComponent(id)}`)));
+  mapLimited(ids, PARALLEL, async (id) =>
+    setDetail.parse(await requestJson(`${API}/${language}/sets/${encodeURIComponent(id)}`)),
+  );
 
 export const fetchCards = (ids: readonly string[]) =>
-  mapLimited(ids, PARALLEL, async (id) => cardDetail.parse(await requestJson(`${API}/en/cards/${encodeURIComponent(id)}`)));
+  mapLimited(ids, PARALLEL, async (id) =>
+    cardDetail.parse(await requestJson(`${API}/en/cards/${encodeURIComponent(id)}`)),
+  );

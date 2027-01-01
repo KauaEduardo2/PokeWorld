@@ -7,11 +7,18 @@ import { useWorkspace } from "@/modules/workspace/store";
 import { Dialog } from "@/shared/ui/dialog";
 import { readStockList } from "../domain/read-stock";
 import { MAX_MOVES, MAX_STOCK, tooManyCopies } from "../domain/stock";
-import type { Stock } from "./use-stock";
+import type { Stock } from "@/modules/workspace/use-stock";
 
-const texts = { label: "Cartas para somar", hint: "Uma por linha, com sigla e número, como 4 TWM 128. A lista de um deck também serve." };
+const texts = {
+  label: "Cartas para somar",
+  hint: "Uma por linha, com sigla e número, como 4 TWM 128. A lista de um deck também serve.",
+};
 
-type PasteDialogProps = { stock: Stock; onClose: () => void; onAdded: (cards: readonly { cardId: string; quantity: number }[]) => void };
+type PasteDialogProps = {
+  stock: Stock;
+  onClose: () => void;
+  onAdded: (cards: readonly { cardId: string; quantity: number }[]) => void;
+};
 
 /** Soma ao estoque as cartas de uma lista. Só grava com todas as linhas resolvidas: nenhuma some sem aviso. */
 export function PasteDialog({ stock, onClose, onAdded }: PasteDialogProps) {
@@ -57,8 +64,13 @@ export function PasteDialog({ stock, onClose, onAdded }: PasteDialogProps) {
       <p role="status" className="mt-4 min-h-6">
         {lines.length > 0 && (
           <>
-            <strong className="font-semibold">{total === 1 ? "1 carta reconhecida." : `${total} cartas reconhecidas.`}</strong>{" "}
-            {pendingLines.length > 0 && (pendingLines.length === 1 ? "Escolha a versão ou apague a linha pendente." : `Escolha a versão ou apague as ${pendingLines.length} linhas pendentes.`)}
+            <strong className="font-semibold">
+              {total === 1 ? "1 carta reconhecida." : `${total} cartas reconhecidas.`}
+            </strong>{" "}
+            {pendingLines.length > 0 &&
+              (pendingLines.length === 1
+                ? "Escolha a versão ou apague a linha pendente."
+                : `Escolha a versão ou apague as ${pendingLines.length} linhas pendentes.`)}
           </>
         )}
       </p>
@@ -74,9 +86,19 @@ export function PasteDialog({ stock, onClose, onAdded }: PasteDialogProps) {
           ))}
         </ul>
       )}
-      {problem && <p role="alert" className="panel-danger mt-4">{problem}</p>}
+      {problem && (
+        <p role="alert" className="panel-danger mt-4">
+          {problem}
+        </p>
+      )}
       <div className="mt-6 flex flex-wrap gap-2">
-        <button type="button" onClick={save} disabled={!ready} aria-disabled={saving} className="btn-primary disabled:cursor-not-allowed">
+        <button
+          type="button"
+          onClick={save}
+          disabled={!ready}
+          aria-disabled={saving}
+          className="btn-primary disabled:cursor-not-allowed"
+        >
           {saving ? "Salvando" : "Somar ao estoque"}
         </button>
         <button type="button" onClick={close} aria-disabled={saving} className="btn-secondary">

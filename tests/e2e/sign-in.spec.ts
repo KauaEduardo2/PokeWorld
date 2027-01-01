@@ -62,20 +62,30 @@ const controls = (page: Page) => [page.getByLabel("E-mail"), page.getByLabel("Se
 const artwork = /official-artwork/;
 const shape = `<svg xmlns="http://www.w3.org/2000/svg" width="475" height="475"><circle cx="237" cy="237" r="200" fill="gray"/></svg>`;
 /** As artes vêm de outro site: onde só importa que tenham chegado, um círculo no lugar delas. */
-const localArtwork = (page: Page) => page.route(artwork, (route) => route.fulfill({ contentType: "image/svg+xml", body: shape }));
+const localArtwork = (page: Page) =>
+  page.route(artwork, (route) => route.fulfill({ contentType: "image/svg+xml", body: shape }));
 
 /** Resposta sem login real. Este arquivo já faz 4 dos 5 que o sistema aceita por minuto. */
-const answer = (page: Page, status: number) => page.route("**/api/auth/sign-in/email", (route) => route.fulfill({ status, json: {} }));
+const answer = (page: Page, status: number) =>
+  page.route("**/api/auth/sign-in/email", (route) => route.fulfill({ status, json: {} }));
 
 /** O React assumiu a tela: antes disso, o que o servidor desenhou ainda não reage. */
 const hydrated = (page: Page) =>
-  page.waitForFunction(() => Object.keys(document.querySelector("main")!).some((key) => key.startsWith("__reactProps")));
+  page.waitForFunction(() =>
+    Object.keys(document.querySelector("main")!).some((key) => key.startsWith("__reactProps")),
+  );
 
 /** Animações em curso, sem contar a troca de cor da hora, que é uma transição. */
 const moving = (page: Page) =>
-  page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === "running" && !(animation instanceof CSSTransition)).length);
+  page.evaluate(
+    () =>
+      document
+        .getAnimations()
+        .filter((animation) => animation.playState === "running" && !(animation instanceof CSSTransition)).length,
+  );
 /** Pulos e balanços, feitos em código. */
-const reacting = (page: Page) => page.locator("[data-body]").evaluateAll((bodies) => bodies.filter((body) => body.getAnimations().length > 0).length);
+const reacting = (page: Page) =>
+  page.locator("[data-body]").evaluateAll((bodies) => bodies.filter((body) => body.getAnimations().length > 0).length);
 
 test("sem o script, a senha não vai parar no endereço", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
@@ -83,7 +93,10 @@ test("sem o script, a senha não vai parar no endereço", async ({ browser }) =>
   await page.goto("/entrar");
   await page.getByLabel("E-mail").fill("ana@teste.local");
   await page.getByLabel("Senha").fill("segredo-no-formulario");
-  const [sent] = await Promise.all([page.waitForRequest((request) => request.isNavigationRequest()), enter(page).click()]);
+  const [sent] = await Promise.all([
+    page.waitForRequest((request) => request.isNavigationRequest()),
+    enter(page).click(),
+  ]);
   expect(sent.method()).toBe("POST");
   expect(sent.url()).not.toContain("segredo");
   await context.close();
@@ -136,7 +149,8 @@ test("o grupo se vira na senha e balança a cabeça no erro, sem revelar o que f
 
   await password.focus();
   await page.waitForTimeout(2600); // fim da chegada e da virada
-  const look = () => scenery(page).evaluate((element) => [element.outerHTML, element.getAnimations({ subtree: true }).length]);
+  const look = () =>
+    scenery(page).evaluate((element) => [element.outerHTML, element.getAnimations({ subtree: true }).length]);
   const before = await look();
   await password.pressSequentially("senha-errada");
   expect(await look()).toEqual(before);
@@ -203,7 +217,15 @@ test("com menos movimento, o grupo já está no lugar, parado", async ({ page })
 });
 
 // 720 x 450 e 683 x 384 são computadores com zoom de 200%; 844 x 390, um celular deitado.
-for (const [width, height] of [[320, 568], [375, 667], [768, 1024], [1366, 650], [720, 450], [683, 384], [844, 390]] as const) {
+for (const [width, height] of [
+  [320, 568],
+  [375, 667],
+  [768, 1024],
+  [1366, 650],
+  [720, 450],
+  [683, 384],
+  [844, 390],
+] as const) {
   test(`formulário à vista e legível em ${width} x ${height}`, async ({ page }) => {
     await localArtwork(page);
     await answer(page, 429); // a mensagem mais comprida
@@ -229,7 +251,9 @@ for (const [width, height] of [[320, 568], [375, 667], [768, 1024], [1366, 650],
       await item.scrollIntoViewIfNeeded();
       const onPaper = await item.evaluate((element) => {
         const { left, top, bottom } = element.getBoundingClientRect();
-        return [top, bottom - 1].every((y) => document.elementsFromPoint(left, y).some((under) => under.hasAttribute("data-curve")));
+        return [top, bottom - 1].every((y) =>
+          document.elementsFromPoint(left, y).some((under) => under.hasAttribute("data-curve")),
+        );
       });
       expect(onPaper, await item.innerText()).toBe(true);
     }
@@ -242,11 +266,14 @@ test("com o teclado do celular aberto, os campos e o botão continuam à vista",
   await hydrated(page);
   await page.getByLabel("Senha").focus();
   const view = (height: number, scale = 1) =>
-    page.evaluate(([height, scale]) => {
-      Object.defineProperty(window.visualViewport, "height", { configurable: true, value: height });
-      Object.defineProperty(window.visualViewport, "scale", { configurable: true, value: scale });
-      window.visualViewport?.dispatchEvent(new Event("resize"));
-    }, [height, scale] as const);
+    page.evaluate(
+      ([height, scale]) => {
+        Object.defineProperty(window.visualViewport, "height", { configurable: true, value: height });
+        Object.defineProperty(window.visualViewport, "scale", { configurable: true, value: scale });
+        window.visualViewport?.dispatchEvent(new Event("resize"));
+      },
+      [height, scale] as const,
+    );
   const bottom = () => enter(page).evaluate((button) => button.getBoundingClientRect().bottom);
   const closed = await bottom();
 
@@ -270,10 +297,13 @@ test("ao acertar, o Painel é pedido na hora e a Poké Bola cobre a espera", asy
   await page.goto("/entrar");
   await expect(arrived(page)).toHaveCount(6);
   let asked = 0;
-  await page.route((url) => url.pathname === "/", async (route) => {
-    asked = Date.now();
-    await route.fulfill({ status: 204 }); // sem conteúdo, o navegador fica onde está: dá para ver a espera
-  });
+  await page.route(
+    (url) => url.pathname === "/",
+    async (route) => {
+      asked = Date.now();
+      await route.fulfill({ status: 204 }); // sem conteúdo, o navegador fica onde está: dá para ver a espera
+    },
+  );
   await page.getByLabel("E-mail").fill("ana@teste.local");
   await page.getByLabel("Senha").fill("qualquer-uma");
   const answered = page.waitForResponse("**/api/auth/sign-in/email").then(() => Date.now());
@@ -299,7 +329,11 @@ test("quem não participa do negócio vê o mesmo campo, sem o grupo", async ({ 
   await context.close();
 });
 
-for (const [hour, time] of [[8, "morning"], [15, "afternoon"], [22, "night"]] as const) {
+for (const [hour, time] of [
+  [8, "morning"],
+  [15, "afternoon"],
+  [22, "night"],
+] as const) {
   test(`o campo às ${hour} h, sem divergir do servidor`, async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (message) => message.type() === "error" && errors.push(message.text()));

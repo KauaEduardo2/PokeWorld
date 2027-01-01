@@ -7,4 +7,7 @@ import { energyTypeOf, type PartnerId } from "../domain/mascot";
 export const partnerTone = (id: PartnerId) => toneStyle(toneOf({ energyType: energyTypeOf(id) }));
 
 /** Decks entregues, já com a entrega que acabou de ser gravada nesta tela. */
-export const useDelivered = () => useWorkspace().sales.filter(isDelivered).length;
+export function useDelivered() {
+  const { sales, older } = useWorkspace();
+  return sales.filter(isDelivered).length + older.delivered;
+}

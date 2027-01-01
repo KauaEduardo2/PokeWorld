@@ -25,8 +25,8 @@ export function ResultsChart({ months }: { months: MonthTotals[] }) {
   return (
     <div>
       <p className="mb-3 text-sm text-ink-soft">
-        <span className="font-semibold text-ink">{monthName(current.month, "short")}</span>: {formatCents(current.revenueCents)}{" "}
-        faturados, {formatCents(netProfit(current))} de lucro
+        <span className="font-semibold text-ink">{monthName(current.month, "short")}</span>:{" "}
+        {formatCents(current.revenueCents)} faturados, {formatCents(netProfit(current))} de lucro
       </p>
       <Plot months={months} active={active} onHover={setActive} width={340} className="md:hidden" />
       <Plot months={months} active={active} onHover={setActive} width={640} className="hidden md:block" />
@@ -53,7 +53,13 @@ export function ResultsChart({ months }: { months: MonthTotals[] }) {
   );
 }
 
-type PlotProps = { months: MonthTotals[]; active: number; onHover: (index: number) => void; width: number; className: string };
+type PlotProps = {
+  months: MonthTotals[];
+  active: number;
+  onHover: (index: number) => void;
+  width: number;
+  className: string;
+};
 
 function Plot({ months, active, onHover, width, className }: PlotProps) {
   const profits = months.map(netProfit);
@@ -62,7 +68,8 @@ function Plot({ months, active, onHover, width, className }: PlotProps) {
   const gap = (width - LEFT - RIGHT) / Math.max(months.length - 1, 1);
   const x = (index: number) => LEFT + index * gap;
   const y = (cents: number) => BASE - ((cents - floor) / (ceiling - floor)) * 170;
-  const line = (values: number[]) => values.map((value, index) => `${index ? "L" : "M"}${x(index)} ${y(value)}`).join("");
+  const line = (values: number[]) =>
+    values.map((value, index) => `${index ? "L" : "M"}${x(index)} ${y(value)}`).join("");
   const last = months.length - 1;
   const series = [
     { label: "Faturado", values: months.map((totals) => totals.revenueCents), color: "text-[#6b7280]" },
@@ -83,7 +90,14 @@ function Plot({ months, active, onHover, width, className }: PlotProps) {
       {series.map(({ label, values, color }) => (
         <g key={label} className={color}>
           <path d={line(values)} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-          <circle cx={x(active)} cy={y(values[active] ?? 0)} r="4.5" fill="currentColor" stroke="#fcfcfd" strokeWidth="2" />
+          <circle
+            cx={x(active)}
+            cy={y(values[active] ?? 0)}
+            r="4.5"
+            fill="currentColor"
+            stroke="#fcfcfd"
+            strokeWidth="2"
+          />
           <text x={x(last) + 10} y={y(values[last] ?? 0) + 4} className="fill-ink">
             {label}
           </text>
@@ -91,10 +105,22 @@ function Plot({ months, active, onHover, width, className }: PlotProps) {
       ))}
       {months.map((totals, index) => (
         <g key={totals.month}>
-          <text x={x(index)} y="212" textAnchor="middle" className={index === active ? "fill-ink font-semibold" : "fill-ink-soft"}>
+          <text
+            x={x(index)}
+            y="212"
+            textAnchor="middle"
+            className={index === active ? "fill-ink font-semibold" : "fill-ink-soft"}
+          >
             {monthName(totals.month, "short")}
           </text>
-          <rect x={x(index) - gap / 2} width={gap} height={HEIGHT} fill="transparent" onPointerEnter={() => onHover(index)} onPointerDown={() => onHover(index)} />
+          <rect
+            x={x(index) - gap / 2}
+            width={gap}
+            height={HEIGHT}
+            fill="transparent"
+            onPointerEnter={() => onHover(index)}
+            onPointerDown={() => onHover(index)}
+          />
         </g>
       ))}
     </svg>

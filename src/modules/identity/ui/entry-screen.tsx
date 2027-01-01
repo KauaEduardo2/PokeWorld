@@ -16,7 +16,11 @@ export function EntryScreen({ team, children }: EntryScreenProps) {
   const keyboard = useKeyboardHeight();
 
   return (
-    <main className={styles.screen} data-keyboard={keyboard > 0 || undefined} style={{ "--keyboard": `${keyboard}px` } as React.CSSProperties}>
+    <main
+      className={styles.screen}
+      data-keyboard={keyboard > 0 || undefined}
+      style={{ "--keyboard": `${keyboard}px` } as React.CSSProperties}
+    >
       <Scenery className={styles.scene}>{team}</Scenery>
       <div aria-hidden="true" className={styles.backdrop}>
         <div data-curve className={styles.curve} />

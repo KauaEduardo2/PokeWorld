@@ -5,7 +5,12 @@ export const tabClass =
 
 const tabs = [["", "Todas"], ...categories.map((key) => [key, categoryLabels[key]] as const)] as const;
 
-type CategoryTabsProps = { label: string; value: string; onChange: (category: (typeof tabs)[number][0]) => void; className?: string };
+type CategoryTabsProps = {
+  label: string;
+  value: string;
+  onChange: (category: (typeof tabs)[number][0]) => void;
+  className?: string;
+};
 
 /** Todas, Pokémon, Treinador ou Energia. */
 export function CategoryTabs({ label, value, onChange, className = "" }: CategoryTabsProps) {

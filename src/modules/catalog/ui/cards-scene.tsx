@@ -27,9 +27,16 @@ export function CardsScene({ showcase, pending, onlyPending, onTogglePending }: 
     <Scene className="mb-8 flex flex-col gap-5 p-6 md:min-h-68 md:flex-row md:items-center md:justify-between md:p-8">
       <div className="relative max-w-sm">
         <h1 className="text-4xl font-semibold tracking-tight">Cartas</h1>
-        <p className="mt-2 text-tone transition-colors duration-500">Mude o custo direto na lista. Vale para todas as vendas ainda não entregues.</p>
+        <p className="mt-2 text-tone transition-colors duration-500">
+          Mude o custo direto na lista. Vale para todas as vendas ainda não entregues.
+        </p>
         {pending > 0 && (
-          <button type="button" aria-pressed={onlyPending} onClick={onTogglePending} className="btn-secondary mt-5 text-left leading-tight">
+          <button
+            type="button"
+            aria-pressed={onlyPending}
+            onClick={onTogglePending}
+            className="btn-secondary mt-5 text-left leading-tight"
+          >
             {pending === 1 ? "1 carta em aberto no custo padrão" : `${pending} cartas em aberto no custo padrão`}
           </button>
         )}

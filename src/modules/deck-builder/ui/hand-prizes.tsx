@@ -5,7 +5,15 @@ import { FlipCard } from "./hand-card";
 import styles from "./hand-dialog.module.css";
 
 /** As cartas de prêmio, viradas até a pessoa pedir para ver. */
-export function HandPrizes({ cards, onZoom, className }: { cards: readonly Card[]; onZoom: (card: Card) => void; className: string }) {
+export function HandPrizes({
+  cards,
+  onZoom,
+  className,
+}: {
+  cards: readonly Card[];
+  onZoom: (card: Card) => void;
+  className: string;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <section className={`border-t border-line pt-3 ${className}`}>
@@ -18,7 +26,11 @@ export function HandPrizes({ cards, onZoom, className }: { cards: readonly Card[
       <ul aria-label="Prêmios" className="grid grid-cols-6 gap-2">
         {cards.map((card, place) =>
           isOpen ? (
-            <li key={place} style={{ "--place": place } as React.CSSProperties} className={`${styles.card} ${styles.prize}`}>
+            <li
+              key={place}
+              style={{ "--place": place } as React.CSSProperties}
+              className={`${styles.card} ${styles.prize}`}
+            >
               <FlipCard card={card} onZoom={onZoom} />
             </li>
           ) : (

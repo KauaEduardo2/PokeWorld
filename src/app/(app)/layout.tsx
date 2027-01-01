@@ -5,19 +5,28 @@ import { requireBusinessContext } from "@/modules/identity/server/context";
 import { SignOutButton } from "@/modules/identity/ui/sign-out-button";
 import { readMascot } from "@/modules/mascot/server/mascot";
 import { MenuPartner } from "@/modules/mascot/ui/partner";
-import { listSales } from "@/modules/sales/server/sales";
+import { recentSince } from "@/modules/sales/domain/sale";
+import { countOlderSales, listRecentSales } from "@/modules/sales/server/read-sales";
 import { WorkspaceProvider } from "@/modules/workspace/store";
 import { businessDay } from "@/shared/date";
+import { toTable } from "@/shared/table";
 import { Logo } from "@/shared/ui/logo";
 import { MainNav } from "@/shared/ui/main-nav";
 import { menuCornerId } from "@/shared/ui/menu-corner";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const business = await requireBusinessContext();
-  const [catalog, sales, mascot] = await Promise.all([loadCatalog(business), listSales(business), readMascot(business)]);
+  const today = businessDay();
+  const since = recentSince(today);
+  const [catalog, sales, older, mascot] = await Promise.all([
+    loadCatalog(business),
+    listRecentSales(business, since),
+    countOlderSales(business, since),
+    readMascot(business),
+  ]);
 
   return (
-    <WorkspaceProvider data={{ ...catalog, sales, today: businessDay() }}>
+    <WorkspaceProvider data={{ ...catalog, cards: toTable(catalog.cards), sales, older, today }}>
       <ClimateProvider>
         {/* `--chrome`: o que o cabeçalho e as margens tiram da altura, para as páginas que ocupam a tela sem rolar. */}
         <div className="[--chrome:10.75rem] md:[--chrome:1.5rem] md:grid md:min-h-dvh md:grid-cols-[208px_minmax(0,1fr)]">
@@ -34,7 +43,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
           </header>
           <main className="p-3 md:pr-6">
-            {catalog.cards.length === 0 && <p className="panel-warning mb-3">O catálogo de cartas está vazio. Rode npm run cards:sync.</p>}
+            {catalog.cards.length === 0 && (
+              <p className="panel-warning mb-3">O catálogo de cartas está vazio. Rode npm run cards:sync.</p>
+            )}
             {children}
           </main>
         </div>

@@ -4,7 +4,15 @@ import { CardImage } from "@/modules/catalog/ui/card-image";
 import { useWorkspace } from "@/modules/workspace/store";
 import { formatCents, parseReais } from "@/shared/money";
 import { Dialog } from "@/shared/ui/dialog";
-import { completeLine, draftCards, draftSummary, readLine, type Draft, type DraftLine, type PurchasedCard } from "../domain/purchase";
+import {
+  completeLine,
+  draftCards,
+  draftSummary,
+  readLine,
+  type Draft,
+  type DraftLine,
+  type PurchasedCard,
+} from "../domain/purchase";
 import { DraftFields } from "./draft-fields";
 
 type ReviewDialogProps = {
@@ -21,7 +29,9 @@ export function ReviewDialog({ draft, onChange, onRegister, onClose }: ReviewDia
   const shippingId = useId();
   const content = useRef<HTMLDivElement>(null);
   /** As que chegaram incompletas ficam com os campos abertos: não podem sumir enquanto a pessoa digita. */
-  const [open] = useState(() => new Set([...draft].filter(([, line]) => completeLine(line) === null).map(([cardId]) => cardId)));
+  const [open] = useState(
+    () => new Set([...draft].filter(([, line]) => completeLine(line) === null).map(([cardId]) => cardId)),
+  );
   const [shipping, setShipping] = useState("");
   const [checked, setChecked] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -52,7 +62,9 @@ export function ReviewDialog({ draft, onChange, onRegister, onClose }: ReviewDia
     <Dialog label="Conferir compra" onClose={close}>
       <div ref={content}>
         <h2 className="text-2xl font-semibold tracking-tight">Conferir compra</h2>
-        <p className="mt-1.5 text-ink-soft">Ao registrar, as cartas entram no estoque e o custo de cada uma passa a ser o que você pagou.</p>
+        <p className="mt-1.5 text-ink-soft">
+          Ao registrar, as cartas entram no estoque e o custo de cada uma passa a ser o que você pagou.
+        </p>
         <ul className="mt-4 divide-y divide-line border-y border-line" aria-label="Cartas compradas">
           {[...draft].map(([cardId, line]) => {
             const card = cardIndex.get(cardId)!;
@@ -69,12 +81,19 @@ export function ReviewDialog({ draft, onChange, onRegister, onClose }: ReviewDia
                   <p className="text-sm text-ink-soft tabular-nums">
                     {card.setCode} {card.number}
                     {unitCostCents !== null &&
-                      (same ? `, custo continua ${formatCents(unitCostCents)}` : `, custo de ${formatCents(card.costCents)}${card.standardCost ? " (padrão)" : ""} para ${formatCents(unitCostCents)}`)}
+                      (same
+                        ? `, custo continua ${formatCents(unitCostCents)}`
+                        : `, custo de ${formatCents(card.costCents)}${card.standardCost ? " (padrão)" : ""} para ${formatCents(unitCostCents)}`)}
                   </p>
                 </div>
                 {open.has(cardId) || !complete ? (
                   <div className="w-full sm:w-44">
-                    <DraftFields card={card} line={line} showErrors={checked} onChange={(next) => onChange(cardId, next)} />
+                    <DraftFields
+                      card={card}
+                      line={line}
+                      showErrors={checked}
+                      onChange={(next) => onChange(cardId, next)}
+                    />
                   </div>
                 ) : (
                   <p className="text-right tabular-nums">
@@ -94,7 +113,8 @@ export function ReviewDialog({ draft, onChange, onRegister, onClose }: ReviewDia
         </div>
         <div className="mt-2 flex items-center justify-between gap-4">
           <label htmlFor={shippingId}>
-            Frete, se teve <span className="block text-sm text-ink-soft">Fica anotado, mas não entra no custo das cartas.</span>
+            Frete, se teve{" "}
+            <span className="block text-sm text-ink-soft">Fica anotado, mas não entra no custo das cartas.</span>
           </label>
           <input
             id={shippingId}

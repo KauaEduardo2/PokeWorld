@@ -31,7 +31,10 @@ const tuft = (place: number) =>
     const top = 6 + Math.round(scatter(place * 5 + blade, 0.754878) * 26);
     return `M${x - 5} 62Q${x} 40 ${tip} ${top}Q${x + 5} 42 ${x + 6} 62z`;
   }).join("");
-const tufts = Array.from({ length: 20 }, (_, place) => ({ path: tuft(place), left: Math.round(place * 52 + scatter(place, 0.618034) * 30 - 40) / 10 }));
+const tufts = Array.from({ length: 20 }, (_, place) => ({
+  path: tuft(place),
+  left: Math.round(place * 52 + scatter(place, 0.618034) * 30 - 40) / 10,
+}));
 
 /** O campo, nas cores da hora. `children` fica entre os morros e a grama; sem ninguém, tudo fica parado. */
 export function Scenery({ className, children }: { className: string | undefined; children?: React.ReactNode }) {
@@ -64,8 +67,18 @@ export function Scenery({ className, children }: { className: string | undefined
       <div className={`${styles.layer} ${styles.clouds}`} data-depth="7">
         <Sky clouds={clouds} />
       </div>
-      <Hill depth={9} height="66%" fill="var(--far)" d="M0 150C110 60 190 40 300 120S500 10 660 70 930 0 1200 100V400H0z" />
-      <Hill depth={14} height="52%" fill="var(--middle)" d="M0 110C170 10 320 90 470 120S760 20 900 70 1090 40 1200 120V400H0z" />
+      <Hill
+        depth={9}
+        height="66%"
+        fill="var(--far)"
+        d="M0 150C110 60 190 40 300 120S500 10 660 70 930 0 1200 100V400H0z"
+      />
+      <Hill
+        depth={14}
+        height="52%"
+        fill="var(--middle)"
+        d="M0 110C170 10 320 90 470 120S760 20 900 70 1090 40 1200 120V400H0z"
+      />
       <Hill depth={20} height="37%" fill="var(--near)" d="M0 190C230 90 420 20 640 30S1010 100 1200 180V400H0z" />
       {children}
       <Hill depth={56} height="12%" fill="var(--ground)" d="M0 240C260 80 480 280 700 200S1020 80 1200 200V400H0z" />
@@ -75,7 +88,14 @@ export function Scenery({ className, children }: { className: string | undefined
             key={place}
             viewBox="0 0 76 60"
             className={styles.tuft}
-            style={{ left: `${left}%`, animationDuration: `${3 + (place % 5) * 0.4}s`, animationDelay: `${-place * 0.7}s`, "--lean": place % 2 ? "5deg" : "-4deg" } as React.CSSProperties}
+            style={
+              {
+                left: `${left}%`,
+                animationDuration: `${3 + (place % 5) * 0.4}s`,
+                animationDelay: `${-place * 0.7}s`,
+                "--lean": place % 2 ? "5deg" : "-4deg",
+              } as React.CSSProperties
+            }
           >
             <path d={path} />
           </svg>

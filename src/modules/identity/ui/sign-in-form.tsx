@@ -64,7 +64,9 @@ export function SignInForm({ onPasswordUse, onRefused, onEntered }: SignInFormPr
     // method="post": se enviado antes de o script carregar, a senha não vai parar no endereço da página.
     <form method="post" onSubmit={handleSubmit} className="space-y-4 beside:tall:mt-6">
       <FormField label="E-mail">
-        {(field) => <input {...field} name="email" type="email" required autoComplete="username" className="field w-full" />}
+        {(field) => (
+          <input {...field} name="email" type="email" required autoComplete="username" className="field w-full" />
+        )}
       </FormField>
       <FormField label="Senha" error={error}>
         {(field) => (

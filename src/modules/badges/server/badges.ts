@@ -2,17 +2,27 @@ import "server-only";
 import type { BusinessContext } from "@/modules/identity/server/context";
 import { writeInBusiness } from "@/modules/identity/server/write";
 import { listPicks } from "@/modules/sales/server/picking";
-import { listSales } from "@/modules/sales/server/sales";
+import { listSales } from "@/modules/sales/server/read-sales";
 import { businessDay } from "@/shared/date";
 import { db } from "@/shared/db";
-import { badges, earnedBadges, isBadgeId, progressOf, type BadgeFacts, type BadgeId, type BadgeProgress } from "../domain/badge";
+import {
+  badges,
+  earnedBadges,
+  isBadgeId,
+  progressOf,
+  type BadgeFacts,
+  type BadgeId,
+  type BadgeProgress,
+} from "../domain/badge";
 
 /** Uma insígnia ganha, com o dia em que isso foi notado. */
 export type Award = { id: BadgeId; earnedOn: string };
 
 export async function listAwards({ businessId }: BusinessContext): Promise<Award[]> {
   const rows = await db.badgeAward.findMany({ where: { businessId }, select: { badge: true, earnedAt: true } });
-  return rows.flatMap(({ badge, earnedAt }) => (isBadgeId(badge) ? [{ id: badge, earnedOn: businessDay(earnedAt) }] : []));
+  return rows.flatMap(({ badge, earnedAt }) =>
+    isBadgeId(badge) ? [{ id: badge, earnedOn: businessDay(earnedAt) }] : [],
+  );
 }
 
 async function readFacts(context: BusinessContext): Promise<BadgeFacts> {
@@ -26,7 +36,8 @@ async function readFacts(context: BusinessContext): Promise<BadgeFacts> {
   return { sales, picks, stockCopies: stock._sum.quantity ?? 0, purchases, today: businessDay() };
 }
 
-export const readProgress = async (context: BusinessContext): Promise<BadgeProgress> => progressOf(await readFacts(context));
+export const readProgress = async (context: BusinessContext): Promise<BadgeProgress> =>
+  progressOf(await readFacts(context));
 
 /**
  * Grava as insígnias que os dados já mostram como ganhas e diz se há alguma nova. Nenhuma é tirada depois.
@@ -38,7 +49,10 @@ export async function awardBadges(context: BusinessContext): Promise<boolean> {
   const earned = earnedBadges(await readFacts(context)).filter((id) => !owned.has(id));
   if (earned.length === 0) return false;
   const { count } = await writeInBusiness(context, (tx) =>
-    tx.badgeAward.createMany({ data: earned.map((badge) => ({ businessId: context.businessId, badge })), skipDuplicates: true }),
+    tx.badgeAward.createMany({
+      data: earned.map((badge) => ({ businessId: context.businessId, badge })),
+      skipDuplicates: true,
+    }),
   );
   return count > 0;
 }

@@ -13,14 +13,28 @@ export function MenuTeam({ team, cover }: { team: readonly Card[]; cover: Card |
   const corner = document.getElementById(menuCornerId);
   if (!corner) return null;
   return createPortal(
-    <div aria-hidden="true" style={toneStyle(toneOf(cover))} className="mb-3 rounded-3xl bg-linear-to-b from-sky from-55% to-hill to-55% px-2 pt-3.5 pb-2.5">
+    <div
+      aria-hidden="true"
+      style={toneStyle(toneOf(cover))}
+      className="mb-3 rounded-3xl bg-linear-to-b from-sky from-55% to-hill to-55% px-2 pt-3.5 pb-2.5"
+    >
       <div className={`grid grid-cols-3 gap-1 ${styles.team}`}>
         {Array.from({ length: TEAM_SIZE }, (_, place) => {
           const pokemonId = team[place]?.pokemonId;
           return (
-            <span key={pokemonId ?? `bola-${place}`} style={{ "--place": place } as React.CSSProperties} className="grid h-12.5 place-items-end justify-center">
+            <span
+              key={pokemonId ?? `bola-${place}`}
+              style={{ "--place": place } as React.CSSProperties}
+              className="grid h-12.5 place-items-end justify-center"
+            >
               {pokemonId ? (
-                <Image src={artworkUrl(pokemonId)} alt="" width={100} height={100} className="size-12.5 object-contain object-bottom drop-shadow-md" />
+                <Image
+                  src={artworkUrl(pokemonId)}
+                  alt=""
+                  width={100}
+                  height={100}
+                  className="size-12.5 object-contain object-bottom drop-shadow-md"
+                />
               ) : (
                 <PokeBall className="mb-1.5 size-5.5" />
               )}

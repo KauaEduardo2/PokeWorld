@@ -8,7 +8,7 @@ import type { BusinessContext } from "@/modules/identity/server/context";
 import { chooseMascotAction } from "@/modules/mascot/server/actions";
 import { chooseMascot, evolveMascot, readMascot, takeEvolution } from "@/modules/mascot/server/mascot";
 import { changeStatusAction } from "@/modules/sales/server/actions";
-import { getSale } from "@/modules/sales/server/sales";
+import { getSale } from "@/modules/sales/server/read-sales";
 import { businessDay, dayToDate } from "@/shared/date";
 import { db } from "@/shared/db";
 import { testCatalog } from "../support/catalog";
@@ -28,7 +28,15 @@ async function delivered({ businessId }: BusinessContext, count: number) {
   const from = 1000 + (await db.sale.count({ where: { businessId } }));
   await db.sale.createMany({
     data: Array.from({ length: count }, (_, index) => ({
-      businessId, number: from + index, creationKey: randomUUID(), deckName: "Gible", status: "delivered", quotedOn: today, deliveredOn: today, priceCents: 1000, listText: "",
+      businessId,
+      number: from + index,
+      creationKey: randomUUID(),
+      deckName: "Gible",
+      status: "delivered",
+      quotedOn: today,
+      deliveredOn: today,
+      priceCents: 1000,
+      listText: "",
     })),
   });
 }
@@ -81,12 +89,17 @@ describe("evolução", () => {
     expect(await changeStatusAction(await readyToDeliver(shop), "delivered")).not.toHaveProperty("earned");
     expect(await changeStatusAction(await readyToDeliver(shop), "delivered")).toMatchObject({ ok: true, earned: true });
     expect([await stagesOf(shop), await readMascot(shop)]).toEqual([[2, 1], { id: "gible", stage: 1 }]);
-    expect(await takeCelebrationAction()).toMatchObject({ ok: true, value: { fresh: [], evolution: { id: "gible", from: 1, to: 2 } } });
+    expect(await takeCelebrationAction()).toMatchObject({
+      ok: true,
+      value: { fresh: [], evolution: { id: "gible", from: 1, to: 2 } },
+    });
     expect(await readMascot(shop)).toEqual({ id: "gible", stage: 2 });
   });
   it("continua com o estojo completo", async () => {
     await chooseMascot(shop, "gible");
-    await db.badgeAward.createMany({ data: badges.map(({ id }) => ({ businessId: shop.businessId, badge: id, celebratedAt: new Date() })) });
+    await db.badgeAward.createMany({
+      data: badges.map(({ id }) => ({ businessId: shop.businessId, badge: id, celebratedAt: new Date() })),
+    });
     await delivered(shop, 29);
     await takeEvolution(shop);
     expect(await changeStatusAction(await readyToDeliver(shop), "delivered")).toMatchObject({ ok: true, earned: true });
@@ -95,7 +108,11 @@ describe("evolução", () => {
   it("insígnia e evolução saem juntas, e dois marcos viram uma evolução", async () => {
     await chooseMascot(shop, "riolu");
     await delivered(shop, 30);
-    expect(await takeCelebration(shop)).toEqual({ fresh: ["journey"], owned: ["journey"], evolution: { id: "riolu", from: 1, to: 3 } });
+    expect(await takeCelebration(shop)).toEqual({
+      fresh: ["journey"],
+      owned: ["journey"],
+      evolution: { id: "riolu", from: 1, to: 3 },
+    });
     expect(await takeCelebration(shop)).toEqual({ fresh: [], owned: [], evolution: null });
   });
   it("cancelar uma entrega não tira o estágio nem deixa comemorar de novo", async () => {
@@ -129,7 +146,11 @@ describe("falha", () => {
     await delivered(shop, 9);
     const sale = await readyToDeliver(shop);
     vi.spyOn(db.mascot, "findUnique").mockRejectedValueOnce(new Error("banco fora"));
-    expect(await changeStatusAction(sale, "delivered")).toMatchObject({ ok: true, earned: true, value: { status: "delivered" } });
+    expect(await changeStatusAction(sale, "delivered")).toMatchObject({
+      ok: true,
+      earned: true,
+      value: { status: "delivered" },
+    });
     expect(log).toHaveBeenCalledOnce();
     expect([(await getSale(shop, sale.id))?.status, await stagesOf(shop)]).toEqual(["delivered", [1, 1]]);
     expect(await takeCelebration(shop)).toMatchObject({ fresh: ["journey"], evolution: { from: 1, to: 2 } });
@@ -149,7 +170,10 @@ describe("quem pode", () => {
     await delivered(shop, 10);
     expect([await readMascot(other), await takeEvolution(other)]).toEqual([null, null]);
     await chooseMascot(other, "riolu");
-    expect([await readMascot(shop), await readMascot(other)]).toEqual([{ id: "gible", stage: 1 }, { id: "riolu", stage: 1 }]);
+    expect([await readMascot(shop), await readMascot(other)]).toEqual([
+      { id: "gible", stage: 1 },
+      { id: "riolu", stage: 1 },
+    ]);
     expect(await takeEvolution(shop)).toMatchObject({ id: "gible", to: 2 });
   });
   it("sem sessão ou só com leitura, não escolhe nem gasta a comemoração", async () => {
@@ -165,8 +189,14 @@ describe("quem pode", () => {
   });
   it("o banco recusa estágio fora de 1 a 3 e comemorado acima do alcançado", async () => {
     const { businessId } = shop;
-    for (const [stage, celebratedStage] of [[0, 0], [4, 1], [1, 2]] as const) {
-      await expect(db.mascot.create({ data: { businessId, pokemon: "gible", stage, celebratedStage } })).rejects.toThrow();
+    for (const [stage, celebratedStage] of [
+      [0, 0],
+      [4, 1],
+      [1, 2],
+    ] as const) {
+      await expect(
+        db.mascot.create({ data: { businessId, pokemon: "gible", stage, celebratedStage } }),
+      ).rejects.toThrow();
     }
   });
 });

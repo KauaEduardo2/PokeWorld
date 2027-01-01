@@ -39,7 +39,11 @@ function speciesId(name: string, idByName: ArtworkIndex["idByName"]) {
 }
 
 /** Número da arte de um Pokémon. Forma sem arte própria usa a comum; sem nenhuma, fica vazio. */
-export function artworkIdFor(cardName: string, dexId: number | undefined, { idByName, available }: ArtworkIndex): number | null {
+export function artworkIdFor(
+  cardName: string,
+  dexId: number | undefined,
+  { idByName, available }: ArtworkIndex,
+): number | null {
   const name = pokemonName(cardName);
   const candidates = [...formNames(name).map((form) => idByName.get(form)), dexId ?? speciesId(name, idByName)];
   return candidates.find((id) => id !== undefined && available.has(id)) ?? null;

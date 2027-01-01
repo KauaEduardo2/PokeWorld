@@ -9,11 +9,17 @@ import { listPurchases, registerPurchase, undoPurchase } from "./purchases";
 
 /** Devolve o que ficou gravado e a hora da gravação, no relógio do servidor. */
 export async function registerPurchaseAction(purchase: PurchaseInput) {
-  return runRewardedAction(async (context) => ({ ...(await registerPurchase(context, purchaseSchema.parse(purchase))), savedAt: Date.now() }));
+  return runRewardedAction(async (context) => ({
+    ...(await registerPurchase(context, purchaseSchema.parse(purchase))),
+    savedAt: Date.now(),
+  }));
 }
 
 export async function undoPurchaseAction(number: number) {
-  return runAction(async (context) => ({ ...(await undoPurchase(context, recordNumberSchema.parse(number))), savedAt: Date.now() }));
+  return runAction(async (context) => ({
+    ...(await undoPurchase(context, recordNumberSchema.parse(number))),
+    savedAt: Date.now(),
+  }));
 }
 
 export async function listPurchasesAction(query: z.input<typeof purchasesQuerySchema>) {

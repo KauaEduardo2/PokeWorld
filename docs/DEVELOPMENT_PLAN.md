@@ -2,6 +2,8 @@
 
 ## Onde paramos
 
+2027-01-01: **qualidade de portfólio (039, 040 e 041)** prontas, vindas da branch `chore/qualidade` e reunidas na `develop` e na `main`, com o README novo: carregamento menor, camadas conferidas por teste, testes de navegador divididos, cópia diária do banco, Prettier e verificações no GitHub. Sem migração. As verificações do GitHub nunca rodaram: só dá para saber se passam depois do primeiro envio. Falta o usuário escolher uma pasta fora deste disco para as cópias (`BACKUP_DIR`).
+
 2027-01-01: **tela de entrar (038)** pronta, vinda da branch `feature/tela-de-entrar` e reunida na `develop`; o usuário já viu a tela, falta usar no celular. Sem migração e sem mudança no login. Os três protótipos estão em `docs/design/previas/tela-de-entrar.html`, só no disco. O teclado do celular foi testado só por simulação no navegador.
 
 2026-12-31: **fichário (037)** pronto, vindo da branch `feature/fichario` e reunido na `develop`; falta o usuário conferir com as cartas dele. Sem migração. O protótipo está em `docs/design/previas/fichario.html`, só no disco. Segunda etapa, se ele quiser: página de favoritas, que pede tabela nova. A fluidez da virada não foi medida em um celular de verdade.
@@ -32,13 +34,13 @@ O banco `pokeworld` recebeu, a pedido do usuário, 8 vendas de exemplo (números
 
 Os exemplos saíram das telas e ficam em `tests/support/example`. O sistema é entregue sem vendas e com custo padrão nas cartas (022).
 
-**Próximo passo:** backup de rotina. Em 2026-12-31 uma cópia feita à mão (`backups/pokeworld-antes-das-compras-20261231.sql`) foi restaurada no banco auxiliar, com todas as tabelas iguais. **Ainda não há rotina**: até lá, não registrar vendas nem compras que não possam ser perdidas.
+**Próximo passo:** uso real, depois de limpar os dados de teste do banco. A cópia de rotina já existe (041).
 
 **Do usuário:** usar a lista de compras com encomendas reais; conferir a importação com listas dele; ele também citou outros detalhes da tela de vendas.
 
 **Limite aceito na lista de compras (2026-12-31):** se um deck foi concluído sem as cartas dele no estoque, as próximas compradas contam primeiro para ele, e a lista continua pedindo a carta. O usuário decidiu não mudar a regra: as vendas atuais são de teste, e ele vai limpar o banco antes do uso real. Se acontecer depois, dar entrada das cartas do deck resolve.
 
-**Conhecido:** abrir "Editar" logo após mudar a situação da venda, antes de a mudança gravar, abre o formulário com a versão anterior; ao salvar, o sistema recusa e diz que a venda mudou em outra aba. Nada se perde, mas é preciso recarregar. ao abrir para o celular, `useRefreshIfStale` compara o relógio do servidor com o do aparelho; com diferença acima de 5 s, recarrega demais ou de menos. A lista de compras sugere também versões fora da rotação, que a lista da venda não aceita. a lista de compras passa da largura em telas de 320 px. o teste de navegador de busca em Cartas falhou uma vez e passou nas 5 repetições; suspeita (não confirmada) de o campo ser recriado logo após "Limpar filtros". O teste do lixinho em Vendas falhou três vezes na suíte completa, a última em 2026-12-31 (a lista não recebeu o foco depois de cancelar), e passa nas repetições; causa não investigada, suspeita no `requestAnimationFrame` de `sales-view.tsx`. Três testes de navegador da Wishlist que baixam imagens falharam juntos em duas suítes completas, em 2026-12-31, e passaram na terceira; na segunda, o computador suspendeu no meio, e a causa da primeira não foi confirmada. "Limpar filtros" perde o foco do teclado em Vendas e Cartas; o botão Voltar do navegador não avisa sobre formulário preenchido. No Deck Builder, arrastar o painel com mouse se perde se o primeiro movimento já sai do cabeçalho (inferido do teste; no toque não deve ocorrer).
+**Conhecido:** abrir "Editar" logo após mudar a situação da venda, antes de a mudança gravar, abre o formulário com a versão anterior; ao salvar, o sistema recusa e diz que a venda mudou em outra aba. Nada se perde, mas é preciso recarregar. ao abrir para o celular, `useRefreshIfStale` compara o relógio do servidor com o do aparelho; com diferença acima de 5 s, recarrega demais ou de menos. A lista de compras sugere também versões fora da rotação, que a lista da venda não aceita. a lista de compras passa da largura em telas de 320 px. Os testes de navegador instáveis (busca em Cartas, lixinho de Vendas e Wishlist) foram tratados em 2027-01-01; as causas vieram da leitura do código, sem reproduzir as falhas antigas. O botão Voltar do navegador não avisa sobre formulário preenchido. No Deck Builder, arrastar o painel com mouse se perde se o primeiro movimento já sai do cabeçalho (inferido do teste; no toque não deve ocorrer).
 
 ## Etapas do MVP
 
@@ -57,7 +59,7 @@ Os exemplos saíram das telas e ficam em `tests/support/example`. O sistema é e
   - *Pronto quando:* as listas reais do usuário importam sem nenhuma escolha errada silenciosa
 - [ ] **4. Vendas**
   - Feito: orçamento, montagem com cartas separadas, entrega com Pix, cancelamento, custo congelado
-  - Falta: backup de rotina (a restauração já foi testada à mão)
+  - Falta: o usuário conferir com vendas reais
   - *Pronto quando:* mudar custo não altera venda antiga, e o lucro confere com cálculo manual
 - [ ] **5. Painel com dados reais**
   - Despesas, indicadores, períodos, evolução, encomendas
